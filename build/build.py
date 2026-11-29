@@ -385,7 +385,13 @@ PX_LINE = "Hand-painted on wood."
 # build/listings_live.txt is empty today, so the built site is the same as before.
 LST_CSV = os.environ.get("WK_LISTINGS_CSV", "/home/user/agency-research/businesses/woodkari/site/listings_22nov.csv")
 LST_PHOTOS = os.environ.get("WK_LISTINGS_PHOTOS", "/home/user/agency-research/businesses/woodkari/photos/ai")  # np/NP-01-a.png, n100/N100-001-a.png
+LST_CSV2 = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "listings_29nov.csv")  # the 82 READY pieces of 29 Nov (D-573), same columns
+LST_PHOTOS2 = os.environ.get("WK_LISTINGS_PHOTOS2", "/home/user/agency-research/businesses/woodkari/items_200/pics")  # flat folder: SB-001-a.png
 LST_VIEWS = {"a": "", "b": ", close view", "e": ", with its size marked"}
+
+
+def lst_src(sub, fn):
+    return os.path.join(LST_PHOTOS2, fn) if sub == "flat" else os.path.join(LST_PHOTOS, sub, fn)
 
 
 def load_listings():
@@ -401,6 +407,9 @@ def load_listings():
         return []
     with open(LST_CSV, newline="", encoding="utf-8") as f:
         rows = {r["code"].strip(): r for r in csv.DictReader(f)}
+    if os.path.exists(LST_CSV2):
+        with open(LST_CSV2, newline="", encoding="utf-8") as f:
+            rows.update({r["code"].strip(): r for r in csv.DictReader(f)})
     with open(os.path.join(base, "build", "photo_pass.csv"), newline="", encoding="utf-8") as f:
         passed = {r["image_file"].strip() for r in csv.DictReader(f) if r["passed_by"].strip()}
     out = []
@@ -412,8 +421,8 @@ def load_listings():
             print("LISTING NOT LIVE (status is not READY):", c); continue
         files = r["photos"].split()
         pics = [(x[:-4].rsplit("-", 1)[1], f"m-{c.lower()}-{x[:-4].rsplit('-', 1)[1]}", x) for x in files]  # (view letter, photo_pass key, source file)
-        sub = "np" if c.startswith("NP-") else "n100"
-        pics = [t for t in pics if t[1] in passed and os.path.exists(os.path.join(LST_PHOTOS, sub, t[2]))]  # per picture: only those with a photo_pass row are shown
+        sub = "np" if c.startswith("NP-") else ("flat" if c[:3] in ("SB-", "DR-") else "n100")
+        pics = [t for t in pics if t[1] in passed and os.path.exists(lst_src(sub, t[2]))]  # per picture: only those with a photo_pass row are shown
         if not any(t[0] == "a" for t in pics):
             print("LISTING NOT LIVE (main picture a not in photo_pass.csv or file missing):", c); continue
         m = re.search(r"₹\s*([\d,]+)", r["price_text"])
@@ -449,7 +458,7 @@ def lst_images():
         for _, key, fn in it["pics"]:
             if os.path.exists(os.path.join(imgdir, key + ".webp")) and os.path.exists(os.path.join(imgdir, key + "-600.webp")):
                 continue
-            im = Image.open(os.path.join(LST_PHOTOS, it["sub"], fn)).convert("RGB")
+            im = Image.open(lst_src(it["sub"], fn)).convert("RGB")
             if im.width != im.height:
                 n = max(im.size); sq = Image.new("RGB", (n, n), im.getpixel((0, 0))); sq.paste(im, ((n - im.width) // 2, (n - im.height) // 2)); im = sq
             for size, suf in ((1200, ""), (600, "-600")):
@@ -1606,7 +1615,7 @@ def sub_of(key, name="", cat=""):
              "d-coaster": "coasters", "d-tissue": "tissue-boxes", "d-roundbox": "gift-and-storage-boxes", "d-board": "boards", "d-cutlery": "kitchen-and-bar", "d-trivet": "kitchen-and-bar",
              "OW-01": "wooden-trays", "OW-18": "wooden-trays", "OW-32": "wooden-trays", "OW-33": "wooden-trays", "OW-37": "wooden-trays", "OW-03": "bowls", "OW-08": "boards",
              "OW-16": "coasters", "OW-25": "candle-holders", "OW-36": "gift-and-storage-boxes", "IC-N01": "jewellery-boxes",
-             "PT-6": "bowls", "PT-8": "boards", "N100-096": "kitchen-and-bar", "N100-097": "bathroom", "NP-30": "jars-and-jugs", "N100-093": "jars-and-jugs", "N100-094": "jars-and-jugs"}
+             "PT-6": "bowls", "PT-8": "boards", "N100-096": "kitchen-and-bar", "N100-097": "bathroom", "NP-30": "jars-and-jugs", "N100-093": "jars-and-jugs", "N100-094": "jars-and-jugs", "SB-080": "inlay-trays", "SB-103": "inlay-trays"}
     if key in fixed:
         return fixed[key]
     if key.startswith("PX-") or key.startswith("PT-"):

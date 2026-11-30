@@ -1451,10 +1451,30 @@ def pixel():
             f'<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={PIXEL_ID}&ev=PageView&noscript=1" alt=""></noscript>\n')
 
 
+GADS_ID = "AW-18603302540"  # Google Ads account 301-310-2423 (30 Nov, GOOGLE-TRACK); empty = no Ads code
+GADS_LABEL = "UeKKCKTWwMIdEIy936ZF"  # conversion action "WhatsApp click"
+GADS_PREFILL = "Hello Woodkari, I found you on Google. I want to know about your wooden boxes and trays."  # Checker GO 30 Nov, ops/checks/2026-11-30-ad-wa-prefill.md
+
+
+def google_ads():
+    """Google Ads tag: a tap on our WhatsApp link counts as a conversion; ad visitors (gclid or utm_source=google) get the prefilled line. Live site only."""
+    if PREVIEW or not GADS_ID:
+        return ""
+    js = ('gtag("config","%ID%");(function(){var re=/[?&](gclid=|utm_source=google(&|$))/,ad=re.test(location.search);'
+          'try{if(ad)sessionStorage.setItem("wkad","1");ad=ad||sessionStorage.getItem("wkad")==="1"}catch(x){}'
+          'var S=\'a[href*="wa.me/916397121223"]\';'
+          'function pre(a){if(ad)a.setAttribute("href",a.getAttribute("href").split("?")[0]+"?text="+encodeURIComponent("%LINE%"))}'
+          'document.addEventListener("DOMContentLoaded",function(){var l=document.querySelectorAll(S);for(var i=0;i<l.length;i++)pre(l[i])});'
+          'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(S);if(!a)return;pre(a);gtag("event","conversion",{send_to:"%ID%/%LABEL%"})},true)})()')
+    js = js.replace("%ID%", GADS_ID).replace("%LABEL%", GADS_LABEL).replace("%LINE%", GADS_PREFILL)
+    return "\n<script>" + js + "</script>"
+
+
 def head(title, desc, path, image):
     robots = '<meta name="robots" content="noindex">' if PREVIEW else ""
     # Google Analytics 4 (property "Woodkari Exports", stream "Woodkari Exports website", ID from Friday 17 Nov); live site only
     ga = "" if PREVIEW else '<script async src="https://www.googletagmanager.com/gtag/js?id=G-BMRGF7V5ZR"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-BMRGF7V5ZR")</script>'
+    ga = ga + google_ads()
     return f"""<!doctype html>
 <html lang="en-IN">
 <head>

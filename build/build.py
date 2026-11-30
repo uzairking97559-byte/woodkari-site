@@ -2464,7 +2464,7 @@ def page_privacy():
     return policy_page("Privacy Policy | Woodkari, India", "What Woodkari collects when you order, why, and how to ask us to delete it.", "privacy.html",
         "Privacy policy", "This page says what we collect when you contact or order from Woodkari Exports, and what we do with it.",
         [("What we collect", ["Your name, phone number and delivery address.", "The messages you send us on WhatsApp or by email, including pictures and videos you send for a damage claim.", "Online payments are processed by Razorpay; we receive your name, phone, email and delivery address from the payment page, never your card or bank details."]),
-         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We do not sell your details to anyone."]),
+         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We also use the Google Ads tag. It loads on every page of this site, so Google can see visits, not only visits from our ads. When a visitor taps a WhatsApp button here, Google records that tap as a WhatsApp click. Google counts it toward our Google ads only when the visitor came to this site from one of those ads. This tells us how many ad visitors tap WhatsApp. It does not read your WhatsApp messages.", "We do not sell your details to anyone."]),
          ("Delete your details", "To have your details deleted, message us on WhatsApp +91 63971 21223 or write to " + EMAIL + ".")])
 
 

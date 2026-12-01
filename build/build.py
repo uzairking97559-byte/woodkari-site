@@ -1182,7 +1182,12 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 @media(min-width:900px){.topline{font-size:14.5px;padding:9px 36px}.hero{min-height:min(calc(100svh - 170px),780px)}}
 .more-w{margin:36px 0 0;text-align:center}.more-w[hidden]{display:none}.more-w .btn{min-width:min(100%,330px)}
 .fig.eng{background:var(--stone)}.fig.eng img{mix-blend-mode:multiply}
-/* the workshop: words only until real workshop photos arrive */
+/* the workshop: text, then three real photos and a silent clip */
+.ws-media{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:36px}
+.ws-media figure{margin:0;border-radius:var(--r);overflow:hidden;background:var(--stone);aspect-ratio:4/3}
+.ws-media figure.wide{grid-column:1/-1;aspect-ratio:16/9}
+.ws-media img,.ws-media video{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:900px){.ws-media{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}}
 .ws{display:grid;gap:4px}
 .ws h2{font-size:clamp(40px,5.6vw,76px);line-height:.98}
 .split .fig.eng img{animation:none}
@@ -1362,6 +1367,10 @@ JS = r"""
     addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(lit)}},{passive:true});
     addEventListener('resize',function(){measure();lit()});
     if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){measure();lit()});}
+
+  /* the workshop clip (silent) plays only while it is on screen */
+  var wc=$('[data-ws-clip]');
+  if(wc&&!rm&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var p=wc.play();if(p&&p.catch)p.catch(function(){})}else wc.pause()})},{threshold:.4}).observe(wc)}
 
   /* the floating WhatsApp button steps aside where a WhatsApp button is already on screen */
   var fab=$('.fab');
@@ -1826,7 +1835,14 @@ def page_home():
 <section class="band stone" id="workshop"><div class="wrap ws">
 <div class="rv"><h2>The workshop</h2></div>
 <div class="rv">
-<p class="lead">Woodkari is a workshop in India, at work since 2008. Four karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+<p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+</div>
+<div class="ws-media">
+<figure class="wide"><img src="{UP}img/workshop-0-800.webp" srcset="{UP}img/workshop-0-800.webp 800w, {UP}img/workshop-0.webp 1600w" sizes="(min-width:900px) 1100px, 94vw" alt="Our workshop in Sambhal" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-1-800.webp" srcset="{UP}img/workshop-1-800.webp 800w, {UP}img/workshop-1.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-2-800.webp" srcset="{UP}img/workshop-2-800.webp 800w, {UP}img/workshop-2.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Joining planks for a tray in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-3-800.webp" srcset="{UP}img/workshop-3-800.webp 800w, {UP}img/workshop-3.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Wood held at a belt-driven wheel in our workshop" width="800" height="535" loading="lazy" decoding="async"></figure>
+<figure><video muted playsinline loop preload="none" poster="{UP}img/workshop-clip-poster.webp" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip.mp4" type="video/mp4"></video></figure>
 </div>
 </div></section>
 
@@ -2563,7 +2579,7 @@ def llms_txt():
              ("Payment", "50% advance to start the order"), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
-         "Woodkari is a workshop in India, at work since 2008. Four karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
+         "Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
          "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design, and the acacia pieces in any size.", "",
          'Pictures marked "Made to order" or "Styled picture" are made to show the look of a piece; wood grain and resin differ a little on every piece. Only pictures marked "plain photo" are photos of our own pieces.', "",
          "## Contact", "",

@@ -724,3 +724,12 @@ m-dr-19-a,DR-19,Checker 2026-11-28 ops/checks/2026-11-28-karen-box-pics.md + 202
 m-dr-23-a,DR-23,Checker 2026-11-28 ops/checks/2026-11-28-karen-box-pics.md + 2026-11-28-box-pics-batch2.md PASS; 2026-11-29 items_200/photo_check3_29nov.csv YES (latest check per file),yes
 m-dr-37-a,DR-37,Checker 2026-11-28 ops/checks/2026-11-28-karen-box-pics.md + 2026-11-28-box-pics-batch2.md PASS; 2026-11-29 items_200/photo_check3_29nov.csv YES (latest check per file),yes
 m-dr-39-a,DR-39,Checker 2026-11-28 ops/checks/2026-11-28-karen-box-pics.md + 2026-11-28-box-pics-batch2.md PASS; 2026-11-29 items_200/photo_check3_29nov.csv YES (latest check per file),yes
+workshop-1,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-1-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-2,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-2-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-3,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-3-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
+workshop-clip-poster,workshop,owner approved 1 Dec 2026 in Jarvis chat (poster of silent clip; no faces); Checker pending - Jarvis runs before merge,yes
+workshop-0,workshop,owner approved 1 Dec 2026 via Jarvis (whole-shed frame from v09 2.8s; faces small; Checker pending - Jarvis runs before merge),yes
+workshop-0-800,workshop,owner approved 1 Dec 2026 via Jarvis (whole-shed frame from v09 2.8s; faces small; Checker pending - Jarvis runs before merge),yes

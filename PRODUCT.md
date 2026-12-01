@@ -17,7 +17,7 @@ Most visitors arrive on a phone.
 Woodkari Exports is a small Sambhal (Uttar Pradesh) maker of wooden and resin trays and boxes. The site shows what we make, at what size and price, and turns a visitor into a WhatsApp chat or a mail to sales@woodkariexports.com. Success = bulk enquiries (25+ pieces) and some single orders.
 
 ## Positioning
-A real workshop in Sambhal, making these pieces since 2008, where most work is bulk orders. Four karigars; CNC router, laser engraving, resin. Finished by hand (owner, 14 Nov: sanding and polish by hand). A name or logo can be laser-engraved on orders of 50 pieces or more of one design. Acacia pieces (room tray, fluted box) can be made in any size.
+A real workshop in Sambhal, making these pieces since 2008, where most work is bulk orders. Seven karigars; CNC router, laser engraving, resin. Finished by hand (owner, 14 Nov: sanding and polish by hand). A name or logo can be laser-engraved on orders of 50 pieces or more of one design. Acacia pieces (room tray, fluted box) can be made in any size.
 
 ## Operating Context
 - Orders start on WhatsApp (+91 63971 21223) or by mail (sales@woodkariexports.com). No cart, no online payment on the site.

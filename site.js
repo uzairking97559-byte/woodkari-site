@@ -119,6 +119,10 @@
     addEventListener('resize',function(){measure();lit()});
     if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){measure();lit()});}
 
+  /* the workshop clip (silent) plays only while it is on screen */
+  var wc=$('[data-ws-clip]');
+  if(wc&&!rm&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var p=wc.play();if(p&&p.catch)p.catch(function(){})}else wc.pause()})},{threshold:.4}).observe(wc)}
+
   /* the floating WhatsApp button steps aside where a WhatsApp button is already on screen */
   var fab=$('.fab');
   if(fab&&'IntersectionObserver' in window){var near=[],fo=new IntersectionObserver(function(es){es.forEach(function(en){var i=near.indexOf(en.target);

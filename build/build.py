@@ -1185,7 +1185,6 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 /* the workshop: text, then three real photos and a silent clip */
 .ws-media{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:36px}
 .ws-media figure{margin:0;border-radius:var(--r);overflow:hidden;background:var(--stone);aspect-ratio:4/3}
-.ws-media figure.wide{grid-column:1/-1;aspect-ratio:16/9}
 .ws-media img,.ws-media video{display:block;width:100%;height:100%;object-fit:cover}
 @media(min-width:900px){.ws-media{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}}
 .ws{display:grid;gap:4px}
@@ -1838,9 +1837,8 @@ def page_home():
 <p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
 </div>
 <div class="ws-media">
-<figure class="wide"><img src="{UP}img/workshop-0-800.webp" srcset="{UP}img/workshop-0-800.webp 800w, {UP}img/workshop-0.webp 1600w" sizes="(min-width:900px) 1100px, 94vw" alt="Our workshop in Sambhal" width="800" height="450" loading="lazy" decoding="async"></figure>
 <figure><img src="{UP}img/workshop-1-800.webp" srcset="{UP}img/workshop-1-800.webp 800w, {UP}img/workshop-1.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
-<figure><img src="{UP}img/workshop-2-800.webp" srcset="{UP}img/workshop-2-800.webp 800w, {UP}img/workshop-2.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Joining planks for a tray in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-2-800.webp" srcset="{UP}img/workshop-2-800.webp 800w, {UP}img/workshop-2.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Joining planks in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
 <figure><img src="{UP}img/workshop-3-800.webp" srcset="{UP}img/workshop-3-800.webp 800w, {UP}img/workshop-3.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Wood held at a belt-driven wheel in our workshop" width="800" height="535" loading="lazy" decoding="async"></figure>
 <figure><video muted playsinline loop preload="none" poster="{UP}img/workshop-clip-poster.webp" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip.mp4" type="video/mp4"></video></figure>
 </div>

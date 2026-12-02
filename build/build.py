@@ -121,7 +121,7 @@ PRODUCTS = [
 PRODUCTS_OFF = {"fluted-box-tray", "room-tray"}
 PRODUCTS = [p for p in PRODUCTS if p["slug"] not in PRODUCTS_OFF]
 
-CATS = [("all", "Everything"), ("wood", "Acacia wood"), ("resin", "Resin trays"), ("u1500", "Under ₹1,500")]
+CATS = [("all", "Everything"), ("wood", "Mango wood"), ("resin", "Resin trays"), ("u1500", "Under ₹1,500")]
 
 # owner list 20 Nov, point 2: product pictures, not only food and drink scenes (each picture is already on its own product page)
 TILES = [("bw-front", "On the table", "Black & White Floral Tray Set", "black-white-floral-tray-set.html", "Black and white floral tray set, one round and one rectangular tray, on a wooden table", "Made to order"),
@@ -1293,8 +1293,8 @@ JS = r"""
     var im=$('.ph img',a);if(im)im.style.viewTransitionName='pic'})});
 
   /* shop filter from the category tabs. The page opens on the 12 "top" pieces; All pieces and Name & logo show every piece; Acacia wood and Resin go by material */
-  var cards=$$('#shop .p[data-cat]'),shop=d.getElementById('shop'),names={all:'Trays & boxes',wood:'Acacia wood',resin:'Resin',logo:'Name & logo'},
-    notes={top:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',all:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',wood:'Every acacia wood piece on the site.',resin:'Every resin piece on the site.',logo:'Any piece can carry your name or logo, on 50 pieces or more of one design.'};
+  var cards=$$('#shop .p[data-cat]'),shop=d.getElementById('shop'),names={all:'Trays & boxes',wood:'Mango wood',resin:'Resin',logo:'Name & logo'},
+    notes={top:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',all:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',wood:'Every mango wood piece on the site.',resin:'Every resin piece on the site.',logo:'Any piece can carry your name or logo, on 50 pieces or more of one design.'};
   function filter(k){if(k!=='top'&&!names[k])k='all';var tab=k==='top'?'all':k;
     curTab=tab;if(typeof light==='function')light('');
     var was=cards.filter(function(p){return !p.hidden}),from=was.map(function(p){return p.getBoundingClientRect()});
@@ -1442,7 +1442,7 @@ BULK_MSG = "Hello Woodkari, I want a bulk order.\nPiece:\nQuantity:\nCity: "
 # Every answer repeats a line already checked on this site (ops/checks/2026-11-14-site-v2.md).
 FAQ = [("What is the minimum for a bulk order?", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes are made in larger lots; ask us."),
        ("Can you put our name or logo on the pieces?", "Yes, on the wooden pieces, by laser, on 50 pieces or more of one design: a hotel name, a company logo or a couple's names."),
-       ("Can you change the size?", "The acacia pieces can be made in any size, on order."),
+       ("Can you change the size?", "The mango wood pieces can be made in any size, on order."),
        ("How long does an order take?", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you the time when you ask."),
        ("How does payment work?", ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. Payment is by UPI, card or bank transfer."),
        ("Can I cancel or return a piece?", "You can cancel for free until we start making. Every piece is made for you, so there are no returns for a change of mind. If a piece arrives damaged, tell us on WhatsApp within 48 hours with an uncut unboxing video, and we replace it. The full terms are on the Order terms page."),
@@ -1774,7 +1774,7 @@ def page_home():
         f'<a class="slide" href="{sl}.html"><img {LATER}="{UP}img/{k}.webp" alt="{e(next((a for kk, a, *_ in byslug[sl]["imgs"] if kk == k), byslug[sl]["name"]))}" width="1200" height="1200" decoding=async><span class="tag">Made to order</span><span class="nm">{e(byslug[sl]["name"])}<span>{bulk_line(sl) if byslug[sl].get("bulk_only") else rupee(byslug[sl]["price"])}</span></span></a>'
         for i, (k, sl) in enumerate(SLIDES))
     dots = '<button class="dot" type="button" data-i="0" aria-label="Show Inlay drum coffee table" aria-current=true><span>Inlay table</span></button>' + "".join(f'<button class="dot" type="button" data-i="{i + 1}" aria-label="Show {e(byslug[sl]["name"])}"><span>{e(byslug[sl]["name"].split(" Tray")[0].replace(" Floral", "").replace(" Resin", ""))}</span></button>' for i, (k, sl) in enumerate(SLIDES))
-    ribbon_items = ["Made in India since 2008", "Trays and boxes in bulk from 25 pieces", "Your name or logo from 50 pieces", "Acacia pieces in any size", "Finished by hand", "Order on WhatsApp"]
+    ribbon_items = ["Made in India since 2008", "Trays and boxes in bulk from 25 pieces", "Your name or logo from 50 pieces", "Mango wood pieces in any size", "Finished by hand", "Order on WhatsApp"]
     ribbon = "".join(f"<span>{e(t)}</span>" for t in ribbon_items * 2)
     # the strip under "Made on order, in bulk": the first design of each made-to-order group (the six loose design pictures moved up into the grid)
     first = {}
@@ -1783,7 +1783,7 @@ def page_home():
     dz = "".join(f'<a class="rv" href="{mto_page(code)}"><div class="ph"><img src="{UP}img/m-{f}-600.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div><b>{e(n)}</b><i>{e(mto_pr(code)[0])}</i></a>'
                  for code, f, n in (first[g] for g in ("painted", "bath", "bowls", "boards", "candles", "chests")))
     return head("Wooden & Resin Trays, Boxes in Bulk | Woodkari, India",
-                "Acacia wood and resin trays and boxes from India, making since 2008. Bulk from 25 pieces, name or logo from 50, single pieces on WhatsApp.",
+                "Mango wood and resin trays and boxes from India, making since 2008. Bulk from 25 pieces, name or logo from 50, single pieces on WhatsApp.",
                 "", "fluted-front.jpg") + f"""<body>
 {header('all')}
 <main id="main">
@@ -1811,7 +1811,7 @@ def page_home():
 <div class="fig wipe"><img src="{UP}img/navy-stack.webp" alt="Five navy and ivory floral trays stacked, for bulk orders" width="1200" height="1200" loading="lazy"><span class="tag">Made to order</span></div>
 <div class="rv">
 <h2>For hotels, shops and gifting.</h2>
-<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design, and the acacia pieces in any size.</p>
+<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design, and the mango wood pieces in any size.</p>
 <ol class="steps">
 <li><b>Send the piece and the number</b><span>On WhatsApp or by mail, with your city.</span></li>
 <li><b>We send the price</b><span>A 50% advance starts the order.</span></li>
@@ -2332,9 +2332,8 @@ def page_lst(it):
 def page_designs():
     OW_AC = [x for x in OW if ow_wood(x) == "acacia"]
     OW_MG = [x for x in OW if ow_wood(x) == "mango"]
-    chips = f'<a href="#g-{OW_GID}">{e(OW_CHIP)}<span>{len(OW_AC)}</span></a><a href="#g-mango">{e(MG_CHIP)}<span>{len(OW_MG)}</span></a>' + (f'<a href="#g-{BX_GID}">{e(BX_CHIP)}<span>{len(BX)}</span></a>' if BX else "") + "".join(f'<a href="#g-{gid}">{e(title)}<span>{len(items)}</span></a>' for gid, pre, title, line, items in MTO).replace('Painted trays and bowls<span>%d</span>' % 9, 'Painted trays and bowls<span>%d</span>' % (9 + len(PXL)))
-    groups = [f'<section class="sec mto" id="g-{OW_GID}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(OW_TITLE)}</h2><p>{e(OW_LINE)}</p></div></div>\n<div class="grid four">{"".join(ow_card(it, True) for it in OW_AC)}</div>\n</div></section>',
-              f'<section class="sec mto" id="g-mango"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(MG_TITLE)}</h2><p>{e(MG_LINE)}</p></div></div>\n<div class="grid four">{"".join(ow_card(it, True) for it in OW_MG)}</div>\n</div></section>',
+    chips = f'<a href="#g-{OW_GID}">{e(OW_CHIP)}<span>{len(OW_AC) + len(OW_MG)}</span></a>' + (f'<a href="#g-{BX_GID}">{e(BX_CHIP)}<span>{len(BX)}</span></a>' if BX else "") + "".join(f'<a href="#g-{gid}">{e(title)}<span>{len(items)}</span></a>' for gid, pre, title, line, items in MTO).replace('Painted trays and bowls<span>%d</span>' % 9, 'Painted trays and bowls<span>%d</span>' % (9 + len(PXL)))
+    groups = [f'<section class="sec mto" id="g-{OW_GID}"><span id="g-mango"></span><div class="wrap">\n<div class="hdr rv"><div><h2>{e(OW_TITLE)}</h2><p>{e(OW_LINE)}</p></div></div>\n<div class="grid four">{"".join(ow_card(it, True) for it in OW_AC + OW_MG)}</div>\n</div></section>',
               f'<section class="sec mto" id="g-{BX_GID}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(BX_TITLE)}</h2><p>{e(BX_LINE)}</p></div></div>\n<div class="grid four">{"".join(bx_card(it, True) for it in BX)}</div>\n</div></section>']
     if not BX:
         groups = [g for g in groups if f'id="g-{BX_GID}"' not in g]
@@ -2352,7 +2351,7 @@ def page_designs():
             line = line + " " + PX_LINE
         groups.append(f'<section class="sec mto" id="g-{gid}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(title)}</h2><p>{e(line)}</p></div></div>\n<div class="grid four">{cards}</div>\n</div></section>')
     return head("Made to Order Trays, Bowls, Boards, Candle Stands | Woodkari",
-                f"{ALL_N} designs made on order: acacia wood trays, painted trays and bowls, resin bathroom sets and tableware, wooden boards, candle stands and inlay chests.",
+                f"{ALL_N} designs made on order: mango wood trays, painted trays and bowls, resin bathroom sets and tableware, wooden boards, candle stands and inlay chests.",
                 "designs.html", "m-og.jpg") + f"""<body>
 {header('mto')}
 <main id="main">
@@ -2526,7 +2525,7 @@ def page_bulk():
 <p>Bulk is most of our work. We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}?subject=Bulk%20order">{MAIL}Email us</a></div>
 </div>
-<div class="fig wipe"><img src="{UP}img/bulk-hero.webp" alt="Acacia room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Styled picture</span></div>
+<div class="fig wipe"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Styled picture</span></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -2542,7 +2541,7 @@ def page_bulk():
 <h2>Terms</h2>
 <ul class="facts" style="margin-top:26px">
 <li><b>Minimum</b><span>Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us</span></li>
-<li><b>Size</b><span>Acacia pieces in any size</span></li>
+<li><b>Size</b><span>Mango wood pieces in any size</span></li>
 <li><b>Name or logo</b><span>By laser, from 50 pieces of one design</span></li>
 <li><b>Making time</b><span>Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you</span></li>
 <li><b>Payment</b><span>50% advance to start the order</span></li>
@@ -2576,19 +2575,19 @@ def llms_txt():
     def price(p):
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
     terms = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
-             ("Size", "Acacia pieces in any size"), ("Name or logo", "By laser, from 50 pieces of one design"),
+             ("Size", "Mango wood pieces in any size"), ("Name or logo", "By laser, from 50 pieces of one design"),
              ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you"),
              ("Payment", "50% advance to start the order"), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
          "Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
-         "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design, and the acacia pieces in any size.", "",
+         "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design, and the mango wood pieces in any size.", "",
          'Pictures marked "Made to order" or "Styled picture" are made to show the look of a piece; wood grain and resin differ a little on every piece. Only pictures marked "plain photo" are photos of our own pieces.', "",
          "## Contact", "",
          f"- WhatsApp: {WA_PRINTED} ({wa(HELLO).split('?')[0]})", f"- Email: {EMAIL}",
          "- How an order starts: send the piece and the number, on WhatsApp or by mail, with your city.", "",
          "## Main pages", "",
-         f"- [Home and shop]({SITE}/): trays and boxes, acacia wood from our workshop, and resin trays made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.",
+         f"- [Home and shop]({SITE}/): trays and boxes, mango wood from our workshop, and resin trays made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.",
          f"- [Bulk and hotel orders]({SITE}/bulk.html): bulk orders from 25 pieces, for hotels, gifting companies, shops and importers.",
          f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. Every design shows its price; order on WhatsApp.", "",
          "## Pieces", ""]

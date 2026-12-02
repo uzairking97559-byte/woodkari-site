@@ -281,8 +281,8 @@ def mto_msg(code, n):
 # (for a bulk-only item: the "from" price a piece). Sizes are NOT confirmed, so no size is stated anywhere.
 # what = one plain sentence that only restates the name. views = what pictures a-f show (alt text), read off the pictures.
 # Pictures: img/m-ow-01-a.webp ... -f.webp (+ -600), made by build/mto_images.py ow OW-01 ...
-OW_GID, OW_TITLE, OW_CHIP = "acacia", "Acacia wood, made to order", "Acacia wood"
-OW_LINE = "Trays, a bowl, a serving board, a coaster set and candle stands. Acacia wood; other woods on request. Each design shows its size; other sizes on request."
+OW_GID, OW_TITLE, OW_CHIP = "acacia", "Mango wood, made to order", "Mango wood"  # D-614: shown as mango; the id "acacia" stays so old links work
+OW_LINE = "Trays, a bowl, a serving board, a coaster set and candle stands. Mango wood; other woods on request. Each design shows its size; other sizes on request."
 OW_MATERIAL = "Mango wood. Other woods on request"
 MG_TITLE, MG_CHIP = "Mango wood, made to order", "Mango wood"
 MG_LINE = "A glass-lid box and an open tray, both with compartments. Mango wood; other woods on request. Each design shows its size."
@@ -594,7 +594,7 @@ def wa(text):
 
 # SEO (17 Nov, seo_plan_16nov.md rows 10-11): titles carry the product kind and "Made to Order", kept to about 60 characters.
 TITLE_MAX = 60
-SEO_KIND = {"painted": "Painted ", "bath": "Resin ", "bowls": "Resin ", "candles": "Wooden ", "chests": "", "tables": "", OW_GID: "Acacia ", "mango": "Mango wood "}
+SEO_KIND = {"painted": "Painted ", "bath": "Resin ", "bowls": "Resin ", "candles": "Wooden ", "chests": "", "tables": "", OW_GID: "Mango wood ", "mango": "Mango wood "}
 
 
 def seo_name(gid, n):
@@ -1529,7 +1529,7 @@ def search_data():
         items.append({"n": n, "s": "Made to order · in bulk", "u": wa("Hello Woodkari, I am asking about: " + n + "\nQuantity: "), "i": f"{UP}img/{k}.webp"})
     for it in OW:
         sub = rupee(it["price"]) if it["price"] and not it.get("pack") else ow_price_lines(it)[0]
-        items.append({"n": it["name"], "s": f"Design {it['code']} · {ow_wood(it)} wood, made to order · {sub}", "u": mto_page(it["code"]), "i": f"{UP}img/{ow_key(it['code'])}-600.webp"})
+        items.append({"n": it["name"], "s": f"Design {it['code']} · mango wood, made to order · {sub}", "u": mto_page(it["code"]), "i": f"{UP}img/{ow_key(it['code'])}-600.webp"})
     for it in NB:
         items.append({"n": it["name"], "s": f"Design {it['code']} · made to order, {bx_from(it)}", "u": mto_page(it["code"]), "i": f"{UP}img/{bx_key(it["code"])}-600.webp"})
     for it in LST:
@@ -2143,7 +2143,7 @@ def ow_card(it, anchor=False):
     pr = f'<p class="pr">{top}</p>'
     aid = f' id="{it["code"]}"' if anchor else ""
     return (f'<a class="p rv"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{ow_key(it["code"])}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
-            f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · {ow_wood(it)} wood</p>{pr}</a>')
+            f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · mango wood</p>{pr}</a>')
 
 
 def page_ow(it):
@@ -2218,7 +2218,7 @@ def page_ow(it):
         meta_price = ds["meta"]
         first_line = f'<p class="mto-line">{e(ds["first"])}</p>\n'
         order_block += "\n" + trust_block(live)
-    meta_wood = "Acacia wood, other woods on request." if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO
+    meta_wood = "Mango wood, other woods on request." if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO
     shown = [(x, v) for x, v in zip("abcdef", it["views"]) if x not in it.get("skip", "")]
     keys = [ow_key(code, x) for x, _ in shown]
     figs = "".join(
@@ -2238,7 +2238,7 @@ def page_ow(it):
         offer["description"] = f"Price is for a pack of {it['pack']} pieces, delivery in India included."
         offer["eligibleQuantity"] = {"@type": "QuantitativeValue", "value": it["pack"], "unitText": "pieces"}
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n + (f", pack of {it['pack']}" if it.get("pack") else ""), "sku": code,
-                     "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{lede} {OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO}", "material": ow_wood(it).capitalize() + " wood",
+                     "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{lede} {OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO}", "material": "Mango wood",
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
     stick = stick_ds if live else f'<div class="stick"><b>{e(stick_l)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{stick_btn}</a></div>'
     out = head(fit_title(seo_name(OW_GID if ow_wood(it) == "acacia" else "mango", n), code), fit(f"{it['what']} Design {code}. {meta_wood} Made to order. {meta_price}", f"{it['what']} {meta_wood} Made to order. {meta_price}"),
@@ -2256,7 +2256,7 @@ def page_ow(it):
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
-<section class="sec"><div class="hdr rv"><div><h2>{"More in acacia wood" if ow_wood(it) == "acacia" else "More made to order"}</h2></div></div><div class="grid more3">
+<section class="sec"><div class="hdr rv"><div><h2>{"More in mango wood" if ow_wood(it) == "acacia" else "More made to order"}</h2></div></div><div class="grid more3">
 {more}
 </div></section>
 </div></main>

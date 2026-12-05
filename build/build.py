@@ -981,6 +981,17 @@ body:has(dialog[open]){overflow:hidden}
 @media(min-width:900px){.end{padding-top:128px}}
 .end p{color:var(--soft);margin:14px auto 0;max-width:30em}
 .end .row{justify-content:center}
+/* registered business: two certificate crops in wood-tone frames, one line, town map */
+.reg{display:grid;gap:22px}
+@media(min-width:900px){.reg{grid-template-columns:1fr 1fr;gap:36px;align-items:start}}
+.cert{margin:0;padding:8px;background:var(--bg);border:6px solid var(--brass);border-radius:var(--r);box-shadow:0 18px 40px -24px rgba(23,32,27,.45)}
+.cert a{display:block}
+.cert img{display:block;width:100%;height:auto}
+.regline{margin:22px 0 4px;max-width:36em}
+#registered .lnk{display:inline-flex;align-items:center;min-height:44px}
+.where{margin-top:18px}
+.where iframe{display:block;width:100%;height:320px;border:0;border-radius:var(--r);background:var(--stone)}
+@media(min-width:900px){.where iframe{height:420px}}
 .ft{margin-top:88px;background:var(--green-d);color:#cfdcd3}
 @media(min-width:900px){.ft{margin-top:128px}}
 .ft .wrap{padding-top:52px;padding-bottom:40px;display:grid;gap:30px}
@@ -1759,6 +1770,29 @@ def home_picks():
     return keys, "\n".join(CARD_BY[k][2] for k in keys)
 
 
+MAP_URL = "https://www.google.com/maps?q=Sambhal,+Uttar+Pradesh"
+GST_SEARCH = "https://services.gst.gov.in/services/searchtp"
+TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh. Registered 3 Dec 2026."
+TRUST_PICS = [("gst-trust-crop", 900, 445, "Top part of the GST registration certificate (Form GST REG-06) of Woodkari Exports"),
+              ("udyam-trust-crop", 900, 376, "Top part of the Udyam (MSME) registration certificate of Woodkari Exports")]
+
+
+def registered_html():
+    """'Registered business' block (SITE-TRUST v2, 5 Dec 18:09): home, contact, about; always right above the footer.
+    Only the two cropped certificate pictures. Never the full certificates; the map shows Sambhal town only."""
+    pics = "".join(f'<figure class="cert"><a href="{UP}img/{k}.png" target="_blank" rel="noopener" aria-label="Open the picture: {e(alt)}"><img src="{UP}img/{k}-900.webp" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>' for k, w, h, alt in TRUST_PICS)
+    return f'''<section class="sec" id="registered"><div class="wrap">
+<div class="hdr"><div><h2>Registered business</h2></div></div>
+<div class="reg">{pics}</div>
+<p class="regline">{e(TRUST_LINE)}</p>
+<a class="lnk" href="{GST_SEARCH}" target="_blank" rel="noopener">Verify on the GST portal</a>
+<div class="where">
+<iframe src="{e(MAP_URL + "&output=embed")}" title="Map: Sambhal, Uttar Pradesh" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<a class="lnk" href="{e(MAP_URL)}" target="_blank" rel="noopener">Open in Google Maps</a>
+</div>
+</div></section>'''
+
+
 def faq_html():
     rows = "".join(f'<details name="faq"><summary>{e(q)}{PLUS}</summary><p>{e(a)}</p></details>' for q, a in FAQ)
     return f'<div class="faq rv">{rows}</div>'
@@ -1859,6 +1893,7 @@ def page_home():
 <p>The piece, the size and how many. We reply on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(HELLO))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}">{MAIL}{EMAIL}</a></div>
 </div></section>
+{registered_html()}
 </main>
 {footer()}
 <script type="application/ld+json">{ORG_LD}</script>
@@ -2462,7 +2497,7 @@ def page_terms():
 </body></html>"""
 
 
-def policy_page(title, desc, path, h1, intro, sections, extra=""):
+def policy_page(title, desc, path, h1, intro, sections, extra="", trust=False):
     body = "".join(f"<h2>{e(h)}</h2>" + (f"<ol>{''.join('<li>' + e(x) + '</li>' for x in xs)}</ol>" if isinstance(xs, list) else f"<p>{e(xs)}</p>") for h, xs in sections)
     return head(title, desc, path, "room-front.jpg") + f"""<body>
 {header('terms')}
@@ -2472,7 +2507,7 @@ def policy_page(title, desc, path, h1, intro, sections, extra=""):
 <p>{e(intro)}</p>
 {body}{extra}
 <div class="row"><a class="btn pri" href="{e(wa(HELLO))}">{WA_ICON}Ask on WhatsApp</a></div>
-</div></section>
+</div></section>{chr(10) + registered_html() if trust else ""}
 </main>
 {footer()}
 </body></html>"""
@@ -2503,14 +2538,14 @@ def page_shipping():
 def page_contact():
     return policy_page("Contact Us | Woodkari, India", "How to reach Woodkari Exports: WhatsApp and email.", "contact.html",
         "Contact us", "Woodkari Exports, Sambhal, Uttar Pradesh, India.",
-        [("WhatsApp", "+91 63971 21223"), ("Email", EMAIL)])
+        [("WhatsApp", "+91 63971 21223"), ("Email", EMAIL)], trust=True)
 
 
 def page_about():
     return policy_page("About Woodkari | India", "Woodkari Exports makes wooden and resin trays and boxes in India.", "about.html",
         "About Woodkari", "Woodkari Exports is a maker of wooden and resin trays and boxes in India.",
         [("What we make", "We make wooden trays and boxes. We cut the wood on a CNC router, engrave by laser and finish the wooden pieces by hand. Our resin trays are made with other makers near our workshop."),
-         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. Single pieces are welcome too. Orders start on WhatsApp or by email.")])
+         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. Single pieces are welcome too. Orders start on WhatsApp or by email.")], trust=True)
 
 
 def page_bulk():

@@ -731,3 +731,7 @@ workshop-2-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop 
 workshop-3,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
 workshop-3-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes
 workshop-clip-poster,workshop,owner approved 1 Dec 2026 in Jarvis chat (poster of silent clip; no faces); Checker pending - Jarvis runs before merge,yes
+gst-trust-crop,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,
+gst-trust-crop-900,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,
+udyam-trust-crop,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,
+udyam-trust-crop-900,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,

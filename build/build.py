@@ -390,7 +390,12 @@ LST_PHOTOS2 = os.environ.get("WK_LISTINGS_PHOTOS2", "/home/user/agency-research/
 LST_VIEWS = {"a": "", "b": ", close view", "e": ", with its size marked"}
 
 
+LST_PHOTOS_UZ = os.environ.get("WK_LISTINGS_PHOTOS_UZ", "/home/user/agency-research/businesses/woodkari/makers/uzaif/our_pics")  # U-07.png -> listing UZ-007-a.png
+
+
 def lst_src(sub, fn):
+    if sub == "uz":
+        return os.path.join(LST_PHOTOS_UZ, "U-%02d.png" % int(fn.split("-")[1]))
     return os.path.join(LST_PHOTOS2, fn) if sub == "flat" else os.path.join(LST_PHOTOS, sub, fn)
 
 
@@ -421,7 +426,7 @@ def load_listings():
             print("LISTING NOT LIVE (status is not READY):", c); continue
         files = r["photos"].split()
         pics = [(x[:-4].rsplit("-", 1)[1], f"m-{c.lower()}-{x[:-4].rsplit('-', 1)[1]}", x) for x in files]  # (view letter, photo_pass key, source file)
-        sub = "np" if c.startswith("NP-") else ("flat" if c[:3] in ("SB-", "DR-") else "n100")
+        sub = "uz" if c.startswith("UZ-") else "np" if c.startswith("NP-") else ("flat" if c[:3] in ("SB-", "DR-") else "n100")
         pics = [t for t in pics if t[1] in passed and os.path.exists(lst_src(sub, t[2]))]  # per picture: only those with a photo_pass row are shown
         if not any(t[0] == "a" for t in pics):
             print("LISTING NOT LIVE (main picture a not in photo_pass.csv or file missing):", c); continue

@@ -1,5 +1,6 @@
 # 3 Dec 2026: N100-025, N100-046, N100-047, N100-063, N100-099 hidden until re-sourced (material patch)
 # 27 Nov 2026: N100-020 (cot-shaped platter set) taken off, owner: charpai chhod dena
+# 11 Dec 2026 (D-793): N100-006 meena octagonal tray removed from catalogue (owner)
 # owner HAAN on the tick page, 22 Nov 12:10 UTC (121 codes, tick_ready_22nov.txt)
 NP-01
 NP-02
@@ -22,7 +23,6 @@ N100-002
 N100-003
 N100-004
 N100-005
-N100-006
 N100-007
 N100-008
 N100-009

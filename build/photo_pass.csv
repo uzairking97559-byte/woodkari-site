@@ -454,8 +454,6 @@ m-n100-003-e,N100-003,Checker 2026-11-22 ops/checks/2026-11-22-redo-eb.md PASS (
 m-n100-004-a,N100-004,Checker 2026-11-22 ops/checks/2026-11-21-n100-photos-batch2.md PASS (latest check),yes
 m-n100-005-a,N100-005,Checker 2026-11-22 ops/checks/2026-11-21-n100-photos-batch1.md PASS (latest check),yes
 m-n100-005-e,N100-005,Checker 2026-11-22 ops/checks/2026-11-22-redo-eb.md PASS (latest check),yes
-m-n100-006-a,N100-006,Checker 2026-11-22 ops/checks/2026-11-21-n100-photos-batch2.md PASS (latest check),yes
-m-n100-006-e,N100-006,Checker 2026-11-22 ops/checks/2026-11-22-redo-eb.md PASS (latest check),yes
 m-n100-007-a,N100-007,Checker 2026-11-22 ops/checks/2026-11-21-n100-photos-batch2.md PASS (latest check),yes
 m-n100-008-a,N100-008,Checker 2026-11-22 ops/checks/2026-11-21-n100-photos-batch2.md PASS (latest check),yes
 m-n100-008-e,N100-008,Checker 2026-11-22 ops/checks/2026-11-22-n100-e.md PASS (latest check),yes

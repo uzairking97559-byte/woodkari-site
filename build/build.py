@@ -617,7 +617,19 @@ def fit_title(seo, code):
     for t in (f"{seo} ({code}) | Made to Order", f"{seo} | Made to Order", f"{seo} ({code})"):
         if len(t) <= TITLE_MAX:
             return t
-    return seo
+    return short_title(seo)
+
+
+def short_title(t):
+    """a name over TITLE_MAX loses its last " with ..." part if 30+ characters stay (a cut at a comma would drop part of a set); else it stays long and Google cuts it (SEO 13 Dec)"""
+    if len(t) <= TITLE_MAX:
+        return t
+    best = ""
+    for sep in (" with ",):
+        i = t.rfind(sep, 0, TITLE_MAX + 1)
+        if i >= 30 and i > len(best):
+            best = t[:i]
+    return best or t
 
 
 def fit(*options):
@@ -1447,7 +1459,8 @@ WA_PRINTED = "+91 63971 21223"  # as printed in the footer
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Woodkari Exports", "alternateName": "Woodkari",
        "url": SITE + "/", "logo": SITE + "/icon-512.png", "email": EMAIL,
        "address": {"@type": "PostalAddress", "addressLocality": "Sambhal", "addressRegion": "Uttar Pradesh", "addressCountry": "IN"},
-       "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": WA_PRINTED, "email": EMAIL}}
+       "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": WA_PRINTED, "email": EMAIL},
+       "sameAs": ["https://www.instagram.com/woodkariexports/"]}  # the Instagram link in the header
 ORG_LD = json.dumps([
     {"@context": "https://schema.org", "@type": "WebSite", "name": "Woodkari", "alternateName": "Woodkari Exports", "url": SITE + "/"}, ORG])
 ORG_ONLY_LD = json.dumps(ORG)
@@ -2414,6 +2427,42 @@ def page_designs():
 """
 
 
+# SEO 13 Dec: the words people search for, per category page (title, h1, meta). Every word is true of the pieces on that page (read 13 Dec).
+CAT_SEO = {"trays": "Wooden, Resin, Painted and Inlay Trays", "resin-trays": "Resin Trays", "painted-trays": "Painted and Meena Trays",
+           "inlay-trays": "Bone and Mother-of-Pearl Inlay Trays", "wooden-trays": "Wooden Trays",
+           "tableware": "Tableware: Bowls, Boards and Coasters", "bowls": "Bowls and Platters", "boards": "Serving Boards", "coasters": "Coasters",
+           "napkin-rings": "Napkin Rings", "cake-stands": "Cake Stands", "jars-and-jugs": "Jars and Jugs", "kitchen-and-bar": "Kitchen and Bar Pieces",
+           "home-decor": "Home Decor: Candle Holders, Frames and Clocks", "candle-holders": "Candle Holders", "frames-and-mirrors": "Photo Frames and Mirrors",
+           "clocks": "Wooden Clocks", "lamps": "Wooden Lamps", "decor-and-stands": "Decor Pieces and Stands",
+           "boxes": "Jewellery, Tissue and Gift Boxes", "jewellery-boxes": "Jewellery Boxes", "tissue-boxes": "Tissue Boxes", "gift-and-storage-boxes": "Gift and Storage Boxes",
+           "furniture": "Inlay Furniture: Chests and Coffee Tables", "inlay-chests": "Inlay Chests of Drawers", "tables-and-stools": "Bone Inlay Tables and Stools",
+           "bathroom": "Bathroom Sets"}
+
+
+def cat_title(seo):
+    for t in (f"{seo}, Made to Order in India | Woodkari", f"{seo}, Made to Order | Woodkari", f"{seo} | Woodkari"):
+        if len(t) <= TITLE_MAX:
+            return t
+    return seo
+
+
+def crumb_ld(trail):
+    """BreadcrumbList data: trail = [(name, page)], the last one is the page itself"""
+    return json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE}/{pg}"} for i, (n, pg) in enumerate(trail)]})
+
+
+def cat_trail(slug):
+    """Home > group page > type page, from TAX (a group with one type page has no middle step)"""
+    for g, gp, subs in TAX:
+        if slug == gp:
+            return [("Home", ""), (g, gp + ".html")]
+        for n, p in subs:
+            if p == slug:
+                return [("Home", "")] + ([(g, gp + ".html")] if len(subs) > 1 else []) + [(g if len(subs) == 1 else n, p + ".html")]
+    return [("Home", "")]
+
+
 def cat_page(slug, title, subs, group=None):
     """one category page. subs = the type pages whose pieces it lists. group = (group name, group page, [(type name, page, count)]) for the chips"""
     cards = [(k, n, h) for k, n, sp, h in CARDS if sp in subs]
@@ -2426,13 +2475,22 @@ def cat_page(slug, title, subs, group=None):
     og = (first_img.group(1) if first_img else "m-og") + ".webp"
     crumb = f'<a href="./">Home</a> / ' + (f'<a href="{gp}.html">{e(gname)}</a> / ' if slug != gp and len(ss) > 1 else "") + e(title)
     n = len(cards)
-    return head(f"{title} | Woodkari, India", f"{n} {title.lower()} made to order in India. Prices are for one piece and delivery is extra, unless the product page says otherwise. Order on WhatsApp.", f"{slug}.html", og) + f"""<body>
+    seo = CAT_SEO.get(slug, title)
+    seo_s = seo[0] + seo[1:].lower()
+    h1 = seo_s if len(seo_s) <= 26 else title  # a long name would fill a phone screen at this size; it goes in the line under the h1
+    lead = "" if h1 == seo_s else seo_s + ". "
+    noun = seo.split(":")[0].lower()
+    desc = fit(f"{n} {'design' if n == 1 else 'designs'} of {noun}, made to order in India by Woodkari Exports. Bulk orders welcome; order or ask for a price on WhatsApp.",
+               f"{n} {'design' if n == 1 else 'designs'} of {noun}, made to order in India. Order or ask for a price on WhatsApp.")
+    coll = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": seo, "description": desc, "url": f"{SITE}/{slug}.html",
+                       "isPartOf": {"@type": "WebSite", "name": "Woodkari", "url": SITE + "/"}, "numberOfItems": n})
+    return head(cat_title(seo), desc, f"{slug}.html", og) + f"""<body>
 {header(gp)}
 <main id="main">
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0">{crumb}</p>
-<h1>{e(title)}</h1>
-<p>{n} {"piece" if n == 1 else "pieces"}. Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.</p>
+<h1>{e(h1)}</h1>
+<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.</p>
 {chips}
 </div></section>
 <section class="sec cat"><div class="wrap">
@@ -2446,6 +2504,8 @@ def cat_page(slug, title, subs, group=None):
 </main>
 {footer()}
 <script type="application/ld+json">{ORG_ONLY_LD}</script>
+<script type="application/ld+json">{coll}</script>
+<script type="application/ld+json">{crumb_ld(cat_trail(slug))}</script>
 </body></html>
 """
 
@@ -2698,6 +2758,15 @@ def main():
         w("llms.txt", llms_txt())
     for src, dst in (("shop.html", "designs.html"), ("name-and-logo.html", "index.html"), ("fluted-box-tray.html", "trays.html"), ("room-tray.html", "trays.html"), ("design-n100-020.html", "trays.html"), ("design-n100-025.html", "designs.html"), ("design-n100-046.html", "designs.html"), ("design-n100-047.html", "designs.html"), ("design-n100-063.html", "designs.html"), ("design-n100-099.html", "designs.html"), ("design-n100-006.html", "designs.html")):
         w(src, f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Woodkari</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={dst}"><link rel="canonical" href="{SITE}/{dst}"><script>location.replace("{dst}")</script></head><body><p><a href="{dst}">Continue to Woodkari</a></p></body></html>\n')
+    # SEO 13 Dec: BreadcrumbList on every piece page, through its category pages (Google can show this path in place of the bare address)
+    slugs = {p["slug"] for p in PRODUCTS}
+    for k, nm, sp, _ in CARDS:
+        fname = k + ".html" if k in slugs else mto_page(k)
+        if not sp or fname not in pages or "BreadcrumbList" in pages[fname]:
+            continue
+        ld = '<script type="application/ld+json">' + crumb_ld(cat_trail(sp) + [(nm, fname)]) + '</script>\n'
+        i = pages[fname].rfind("</body></html>")
+        pages[fname] = pages[fname][:i] + ld + pages[fname][i:]
     check_photos(pages)
     lst_images()
     for name, s in pages.items():

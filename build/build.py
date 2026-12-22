@@ -1271,7 +1271,7 @@ def search_data():
         items.append({"n": it["name"], "s": f"Design {it['code']} · made to order, {it['price_text'].lower() if not it['price'] else it['price_text']}", "u": mto_page(it["code"]), "i": f"{UP}img/{it['pics'][0][1]}-600.webp"})
     for gid, code, f, n in mto_items():
         items.append({"n": n, "s": f"Design {code} · made to order, " + (mto_pr(code)[0] if code in MTO_PRICE else "price on WhatsApp"), "u": mto_page(code), "i": f"{UP}img/m-{f}-600.webp"})
-    items.append({"n": "Bulk and hotel orders", "s": "Trays and boxes from 25 of one design · Styled picture", "u": "bulk.html", "i": f"{UP}img/room-front-600.webp"})
+    items.append({"n": "Bulk and hotel orders", "s": "Trays and boxes from 25 of one design · Design picture", "u": "bulk.html", "i": f"{UP}img/room-front-600.webp"})
     return json.dumps(items).replace("</", "<\\/")
 
 
@@ -1330,7 +1330,7 @@ def footer():
 <p>GSTIN: 09ARPPU0389Q1ZI</p></div>
 <div><h3>Shop</h3><div class="fcols">{foot_cats()}<a class="l" href="designs.html">Made to order designs</a><a class="l" href="bulk.html">Bulk and hotel orders</a><a class="l" href="terms.html">Order terms</a><a class="l" href="refund-cancellation.html">Refund and cancellation</a><a class="l" href="shipping.html">Shipping and delivery</a><a class="l" href="privacy.html">Privacy policy</a><a class="l" href="about.html">About us</a><a class="l" href="contact.html">Contact us</a><a class="l" href="./#engraving">Name and logo engraving</a><a class="l" href="./#questions">Questions</a></div></div>
 <div><h3>Talk to us</h3><a class="l" href="{e(wa(HELLO))}">WhatsApp +91 63971 21223</a><a class="l" href="mailto:{EMAIL}">{EMAIL}</a></div>
-<p class="fine">Pictures marked "Made to order" or "Styled picture" are made to show the look of a piece; wood grain and resin differ a little on every piece. Only pictures marked "plain photo" are photos of our own pieces.</p>
+<p class="fine">Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.</p>
 </div>
 </footer>
 <a class="fab" href="{e(wa(HELLO))}" aria-label="Chat on WhatsApp">{WA_ICON}</a>
@@ -1420,8 +1420,8 @@ def sub_of(key, name="", cat=""):
 
 # Home page: a small curated set (owner D-332: "Home screen pe sirf achhe achhe product"). The first 8 of HOME_PICKS that are live are shown;
 # HOME_SPARE fills any gap (while the 22 Nov listings are not live yet, the spare ones carry the page).
-HOME_PICKS = ["OW-36", "N100-001", "OW-33", "SB-001", "N100-003", "SB-007", "NP-16", "OW-37"]  # 22 Dec: trays and boxes; none of the four unproven resin photos
-HOME_SPARE = ["OW-01", "OW-18", "OW-32", "N100-005"]
+HOME_PICKS = ["PX-02", "N100-001", "N100-017", "SB-001", "N100-003", "SB-007", "NP-16", "SB-066"]  # 22 Dec: no OW-33/36/37 (pictures redrawn from others' photos, A569)
+HOME_SPARE = ["OW-01", "OW-32", "N100-005"]
 
 
 def all_cards():
@@ -1839,17 +1839,17 @@ DS_JS = ("<script>(function(){var done=0;document.addEventListener('click',funct
 
 # Direct-sale pages: text that is not a price (prices and advances are in DS_PACKS).
 DIRECT_SALE = {
-    "OW-36": dict(msg="Namaste, mujhe 9 khaane wala mango wood gift box order karna hai.",
+    "OW-36": dict(msg="Hello Woodkari, I want to order the 9-compartment mango wood gift box.",
                   adv=ADV_RULE,
                   bulk="25 pieces or more: ₹699 per piece. Bulk: delivery extra, 50% advance.", meta="One box ₹1,899, delivery in India included.",
-                  first="Order par banate hain. India mein delivery included. ₹200 advance, baaki dispatch se pehle.",
-                  ask="Namaste, mujhe 9 khaane wala box ke baare mein poochna hai"),
-    "OW-37": dict(msg="Namaste, mujhe 4 khaane wala mango wood box ka 10 ka pack order karna hai.",
+                  first="Made to order. Delivery in India is included. ₹200 advance, the balance before dispatch.",
+                  ask="Hello Woodkari, I have a question about the 9-compartment box"),
+    "OW-37": dict(msg="Hello Woodkari, I want to order a pack of 10 of the 4-compartment mango wood box.",
                   adv="Advance ₹1,700 starts the making. The balance ₹1,699 is paid before dispatch. Or pay the full amount now.",
                   bulk="25 pieces or more: ask on WhatsApp.", meta="Pack of 10 ₹3,399, delivery in India included.",
                   wa_covers_bulk=True,
-                  first="Order par banate hain. India mein delivery included. ₹1,700 advance, baaki dispatch se pehle.",
-                  ask="Namaste, mujhe 4 khaane wala box, 10 ka pack, ke baare mein poochna hai"),  # with pay buttons, "Questions or 25+ pieces? Order on WhatsApp" replaces the bulk line
+                  first="Made to order. Delivery in India is included. ₹1,700 advance, the balance before dispatch.",
+                  ask="Hello Woodkari, I have a question about the 4-compartment box, pack of 10"),  # with pay buttons, "Questions or 25+ pieces? Order on WhatsApp" replaces the bulk line
 }
 # lock: the OW-37 concrete line says the same numbers as DS_PACKS
 assert DIRECT_SALE["OW-37"]["adv"] == f"Advance {rupee(DS_PACKS['OW-37'][0][2])} starts the making. The balance {rupee(DS_PACKS['OW-37'][0][1] - DS_PACKS['OW-37'][0][2])} is paid before dispatch. Or pay the full amount now."
@@ -2357,7 +2357,7 @@ def page_bulk():
 <p>Bulk is most of our work. We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}?subject=Bulk%20order">{MAIL}Email us</a></div>
 </div>
-<div class="fig"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Styled picture</span></div>
+<div class="fig"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Design picture</span></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -2576,7 +2576,7 @@ def llms_txt():
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
          "Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
          "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
-         'Pictures marked "Made to order" or "Styled picture" are made to show the look of a piece; wood grain and resin differ a little on every piece. Only pictures marked "plain photo" are photos of our own pieces.', "",
+         'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
          "## Contact", "",
          f"- WhatsApp: {WA_PRINTED} ({wa(HELLO).split('?')[0]})", f"- Email: {EMAIL}",
          "- How an order starts: send the piece and the number, on WhatsApp or by mail, with your city.", "",

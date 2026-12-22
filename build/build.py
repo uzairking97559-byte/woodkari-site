@@ -2676,7 +2676,8 @@ def page_trade(t):
     pick = [h for k, h in mine if k.startswith("UZ-")]
     cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", h, flags=re.S) for h in pick[:8]]  # no prices on trade pages
     sizes = trade_sizes(t["subs"])
-    size_rows = "".join(f'<li><b><a href="{pg}">{e(nm)}</a></b><span>{e(sz)} · {e(mat)}</span></li>' for nm, sz, mat, pg in sizes)
+    # one line per design, the whole row a link (44 px+ tap area); a long name would not fit the narrow label column of .facts on a phone
+    size_rows = "".join(f'<li><a href="{pg}"><b>{e(nm)}</b><span>{e(sz)} · {e(mat)}</span></a></li>' for nm, sz, mat, pg in sizes)
     msg = f"Hello Woodkari, I want a quote for {t['kind']}.\nCompany:\nCountry and city:\nDesign:\nSize:\nQuantity: "
     mail = f"mailto:{EMAIL}?subject=" + urllib.parse.quote(f"Quote for {t['kind']}") + "&body=" + urllib.parse.quote("Company:\nCountry and city:\nDesign (link or photo):\nSize:\nQuantity:\nName or logo (yes/no):\n")
     crumb = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -2685,6 +2686,7 @@ def page_trade(t):
         {"@type": "ListItem", "position": 3, "name": t["h1"].rstrip("."), "item": f"{SITE}/{t['slug']}.html"}]})
     return head(t["title"], t["desc"], t["slug"] + ".html", "bulk-hero.webp") + f"""<body>
 {header('bulk')}
+<style>.facts.sz li{display:block;padding:0}.facts.sz a{display:block;min-height:44px;padding:12px 0;color:inherit;text-decoration:none}.facts.sz a b{display:block;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.facts.sz a span{display:block;margin-top:2px}</style>
 <main id="main">
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0"><a href="./">Home</a> / <a href="bulk.html">Bulk orders</a> / {e(t['kind'].capitalize())}</p>
@@ -2700,7 +2702,7 @@ def page_trade(t):
 </div>
 <div class="rv">
 <h2>Sizes on our designs</h2>
-<ul class="facts" style="margin-top:26px">{size_rows}</ul>
+<ul class="facts sz" style="margin-top:26px">{size_rows}</ul>
 <p class="lead" style="margin-top:18px">Every piece is made to order, so other sizes can be made.</p>
 </div>
 </div></section>

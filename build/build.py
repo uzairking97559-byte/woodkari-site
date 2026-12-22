@@ -1420,7 +1420,7 @@ def sub_of(key, name="", cat=""):
 
 # Home page: a small curated set (owner D-332: "Home screen pe sirf achhe achhe product"). The first 8 of HOME_PICKS that are live are shown;
 # HOME_SPARE fills any gap (while the 22 Nov listings are not live yet, the spare ones carry the page).
-HOME_PICKS = ["PX-02", "N100-001", "N100-017", "SB-001", "N100-003", "SB-007", "NP-16", "SB-066"]  # 22 Dec: no OW-33/36/37 (pictures redrawn from others' photos, A569)
+HOME_PICKS = ["PX-02", "SB-001", "PX-05", "N100-001", "PX-09", "SB-007", "N100-017", "SB-066"]  # 22 Dec: no OW-33/36/37 (pictures redrawn from others' photos, A569)
 HOME_SPARE = ["OW-01", "OW-32", "N100-005"]
 
 

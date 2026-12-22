@@ -1578,7 +1578,7 @@ def page_home():
 <section class="sec" id="workshop"><div class="wrap">
 <h2>The workshop</h2>
 <div class="wst">
-<p>Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand.</p>
+<p>Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand.</p>
 <p>Our resin trays are made with other makers near our workshop.</p>
 <p>Photos and a clip from our workshop.</p>
 </div>
@@ -2521,7 +2521,7 @@ def page_trade(t):
 <section class="sec" id="workshop"><div class="wrap ws">
 <div><h2>The workshop</h2></div>
 <div>
-<p class="lead">Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+<p class="lead">Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
 </div>
 <div class="ws-media">
 <figure><img src="{UP}img/workshop-1-800.webp" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
@@ -2572,7 +2572,7 @@ def llms_txt():
              ("Payment", "50% advance to start the order"), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
-         "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
+         "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
          "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
          'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
          "## Contact", "",

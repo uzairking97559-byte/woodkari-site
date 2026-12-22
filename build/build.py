@@ -2686,7 +2686,7 @@ def page_trade(t):
         {"@type": "ListItem", "position": 3, "name": t["h1"].rstrip("."), "item": f"{SITE}/{t['slug']}.html"}]})
     return head(t["title"], t["desc"], t["slug"] + ".html", "bulk-hero.webp") + f"""<body>
 {header('bulk')}
-<style>.facts.sz li{display:block;padding:0}.facts.sz a{display:block;min-height:44px;padding:12px 0;color:inherit;text-decoration:none}.facts.sz a b{display:block;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.facts.sz a span{display:block;margin-top:2px}</style>
+<style>.facts.sz li{{display:block;padding:0}}.facts.sz a{{display:block;min-height:44px;padding:12px 0;color:inherit;text-decoration:none}}.facts.sz a b{{display:block;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}}.facts.sz a span{{display:block;margin-top:2px}}</style>
 <main id="main">
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0"><a href="./">Home</a> / <a href="bulk.html">Bulk orders</a> / {e(t['kind'].capitalize())}</p>

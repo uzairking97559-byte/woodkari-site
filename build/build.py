@@ -123,15 +123,6 @@ PRODUCTS = [p for p in PRODUCTS if p["slug"] not in PRODUCTS_OFF]
 
 CATS = [("all", "Everything"), ("wood", "Mango wood"), ("resin", "Resin trays"), ("u1500", "Under ₹1,500")]
 
-# owner list 20 Nov, point 2: product pictures, not only food and drink scenes (each picture is already on its own product page)
-TILES = [("bw-front", "On the table", "Black & White Floral Tray Set", "black-white-floral-tray-set.html", "Black and white floral tray set, one round and one rectangular tray, on a wooden table", "Made to order"),
-         ("m-bone-inlay-coffee-table-40-e", "In the living room", "Octagon coffee table, bone inlay", "design-ow-40.html", "Octagon coffee table, black and white bone inlay, in a living room", "Made to order"),
-         ("m-resin-bathroom-set-1-e", "In the bathroom", "Bathroom set, ivory marble look", "design-bs-1.html", "Resin bathroom set, ivory marble look, on a bathroom counter", "Made to order"),
-         ("gold-stack", "For hotels and gifting", "Gold-flake Resin Tray", "gold-flake-resin-tray.html", "Four gold-flake resin trays stacked, for bulk orders", "Made to order")]
-
-SLIDES = [("navy-front", "navy-ivory-floral-tray"), ("bw-front", "black-white-floral-tray-set"),
-          ("gold-front", "gold-flake-resin-tray"), ("chevron-front", "red-chevron-tray")]  # owner 18 Nov: no food or drink in the hero
-
 DESIGNS = [("d-coaster", "Resin coaster set"), ("d-tissue", "Resin tissue box"), ("d-roundbox", "Round box with resin lid"),
            ("d-board", "Serving board"), ("d-cutlery", "Cutlery and napkin stand"), ("d-trivet", "Resin trivets")]
 
@@ -484,7 +475,7 @@ def bx_from(it):
 
 def bx_card(it, anchor=False):
     aid = f' id="{it["code"]}"' if anchor else ""
-    return (f'<a class="p rv"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{bx_key(it["code"])}-600.webp" alt="{e(it["pics"][0][1])}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+    return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{bx_key(it["code"])}-600.webp" alt="{e(it["pics"][0][1])}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
             f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · made on order</p><p class="pr">{bx_from(it)}</p></a>')
 
 
@@ -504,10 +495,10 @@ def page_bx(it):
     msg = f"Hello Woodkari, I want to order design {code}: {n}.\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
     keys = [bx_key(code, x) for x, _ in it["pics"]]
     figs = "".join(
-        f'<figure><img src="{UP}img/{k}.webp" alt="{e(v)}" width="1200" height="1200"{(" style=" + chr(34) + "view-transition-name:pic" + chr(34)) if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
+        f'<figure><img src="{UP}img/{k}.webp" alt="{e(v)}" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
         for j, (k, (_, v)) in enumerate(zip(keys, it["pics"])))
     rows = "".join(f'<li><b>{e(a)}</b><span>{rupee(b)}</span></li>' for a, b in it["sizes"])
-    more = "\n".join(bx_card(x) for x in [y for y in NB if y["grp"] == it["grp"] and y["code"] != code][:3])
+    more = "\n".join(clean_card(bx_card(x)) for x in [y for y in NB if y["grp"] == it["grp"] and y["code"] != code][:3])
     offer = {"@type": "AggregateOffer", "priceCurrency": "INR", "lowPrice": min(p for _, p in it["sizes"]), "highPrice": max(p for _, p in it["sizes"]), "availability": "https://schema.org/MadeToOrder"}
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code, "image": f"{SITE}/img/{keys[0]}.webp",
                      "description": lede, "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
@@ -529,7 +520,7 @@ def page_bx(it):
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
-{('<section class="sec"><div class="hdr rv"><div><h2>More made to order</h2></div></div><div class="grid more3">' + more + '</div></section>') if more else ''}
+{('<section class="sec"><div class="hdr"><div><h2>More made to order</h2><p>' + HONEST + '</p></div></div><div class="grid more3">' + more + '</div></section>') if more else ''}
 </div></main>
 <div class="stick"><b>{e(top)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Order on WhatsApp</a></div>
 {footer()}
@@ -573,8 +564,6 @@ def mto_pics(f):
     return [f"m-{f}"] + [f"m-{f}-{x}" for x in "abcdef" if os.path.exists(os.path.join(ROOT, "img", f"m-{f}-{x}.webp"))]
 
 
-LATER = 'src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src'  # hero pictures 2-4: a 1px blank until site.js loads them
-PP = '<button class="pp" type="button" aria-label="Pause pictures" aria-pressed="false"><svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><svg class="i-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>'
 
 
 def e(s):
@@ -638,7 +627,7 @@ def fit(*options):
 
 
 WA_ICON = '<svg class="i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3Z"/></svg>'
-ARROW = '<svg class="i ar" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+ARROW = ""  # no arrows after links (22 Dec); arrows stay only where something moves (gallery, back, sub-menu)
 MAIL = '<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>'
 MENU_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16"/><path d="M4 12h16"/><path d="M4 16.5h16"/></svg>'
 SEARCH_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>'
@@ -666,14 +655,12 @@ CSS = r"""
 @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/hanken-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic-latin.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/young-serif-latin.woff2) format("woff2")}
 
 :root{--bg:#fff;--stone:#f2efe9;--stone-2:#e8e4da;--ink:#17201b;--soft:#56605a;--line:#e2dfd6;--green:#1d4a3a;--green-d:#143629;--green-l:#2b6450;--mist:#eaf0ec;--gold:#d6b877;--brass:#8a6a2c;--r:3px;
- --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
-@view-transition{navigation:auto}
-::view-transition-group(pic){animation-duration:.45s;animation-timing-function:cubic-bezier(.77,0,.175,1)}
-::view-transition-group(hd){animation-duration:.3s}
-.js .p.now .ph::after{display:none}.js .p.now *{transition:none!important}
+ --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;  /* wordmark only */
+ --young:"Young Serif",Georgia,serif;--head:var(--sans);--head-w:600;  /* headings: one switch. A = var(--sans) 600 (Hanken). B = var(--young) 400 */
+ --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:128px;scrollbar-color:#b9c4bc transparent;scrollbar-width:thin;scrollbar-gutter:stable;interpolate-size:allow-keywords}
@@ -681,7 +668,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans
 ::selection{background:var(--green);color:#fff}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.04;margin:0;color:var(--ink);text-wrap:balance;letter-spacing:-.012em}
+h1,h2,h3{font-family:var(--head);font-weight:var(--head-w);line-height:1.15;margin:0;color:var(--ink);text-wrap:balance;letter-spacing:0}
+h1{font-size:clamp(32px,4.4vw,52px)}
+h2{font-size:clamp(24px,2.8vw,34px)}
 p{text-wrap:pretty}
 button{font:inherit;color:inherit}
 .i{flex:none}
@@ -692,7 +681,7 @@ button{font:inherit;color:inherit}
 .pv{background:#fff3c4;color:#4a3b00;text-align:center;font-size:14px;padding:6px}
 
 /* header */
-.hd{position:sticky;top:0;z-index:20;pointer-events:none;view-transition-name:hd}
+.hd{position:sticky;top:0;z-index:20;pointer-events:none}
 .hd::before{content:"";position:absolute;inset:0 0 auto;height:62px;z-index:1;background:#fff;pointer-events:auto;transition:box-shadow .3s}
 .hd.min::before{box-shadow:0 1px 0 var(--line),0 10px 30px -22px rgba(20,54,41,.5)}
 .hd-top{position:relative;z-index:2;pointer-events:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:62px}
@@ -756,7 +745,7 @@ body:has(dialog[open]){overflow:hidden}
 @starting-style{.srch[open]{transform:translateY(-102%)}}
 .sr-in{max-width:760px;margin:0 auto;padding:14px 18px 26px}
 .sr-bar{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--ink)}
-.sr-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 26px/1.2 var(--serif);padding:14px 0;color:var(--ink)}
+.sr-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 20px/1.3 var(--sans);padding:14px 0;color:var(--ink)}
 .sr-bar input::placeholder{color:#7b857f}
 .sr-bar input::-webkit-search-cancel-button{display:none}
 .sr-list{margin:10px 0 0;padding:0;list-style:none;max-height:min(62dvh,520px);overflow-y:auto;overscroll-behavior:contain}
@@ -780,73 +769,10 @@ body:has(dialog[open]){overflow:hidden}
 .tag{position:absolute;z-index:2;left:8px;bottom:8px;background:rgba(255,255,255,.94);color:var(--ink);font:600 11.5px/1 var(--sans);letter-spacing:.02em;padding:5px 7px;border-radius:2px}
 
 .terms{max-width:46em}.terms h1{margin-bottom:10px}.terms h2{margin:30px 0 8px}.terms ol{padding-left:1.3em;margin:0}.terms li{margin:0 0 10px;line-height:1.55}.terms .row{margin-top:26px}
-/* hero */
-.hero{position:relative;background:var(--green);color:#fff;overflow:hidden}
-.show{position:relative;aspect-ratio:4/5;max-height:84svh;width:100%;overflow:hidden;background:#27352d}
-.slide{position:absolute;inset:0;opacity:0;visibility:hidden;color:#fff;text-decoration:none}
-.slide.on{opacity:1;visibility:visible;transition:opacity 1s ease}
-.slide img{width:100%;height:100%;object-fit:cover}
-.slide.on img{animation:kb 7s linear both}
-.paused .slide.on img{animation-play-state:paused}
-@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
-.slide .tag{left:auto;right:10px;top:10px;bottom:auto}
-.slide .nm{position:absolute;left:10px;top:10px;background:rgba(20,54,41,.88);padding:7px 10px;border-radius:2px;font:500 13px/1.2 var(--sans);display:flex;gap:10px}
-.slide .nm span{color:var(--gold)}
-.hero-txt{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:90px 18px 16px;background:linear-gradient(to top,rgba(10,26,19,.9) 0%,rgba(10,26,19,.62) 46%,rgba(10,26,19,0) 100%);pointer-events:none}
-.hero-txt>*{pointer-events:auto}
-.hero h1{color:#fff;font-size:clamp(40px,12.2vw,56px);line-height:.98;white-space:nowrap}
-.hero h1 .ln{display:inline-block;overflow:hidden;padding-bottom:.08em;vertical-align:top}
-.hero h1 .ln+.ln{margin-left:.22em}
-.hero h1 .ln>span{display:inline-block;transform:translateY(105%);animation:up .9s var(--ease) .1s forwards}
-.hero h1 .ln:nth-child(2)>span{animation-delay:.18s}
-@keyframes up{to{transform:none}}
-.hero p{margin:8px 0 0;color:#eef3ef;font-size:17.5px;max-width:27em}
-.hero p .more{display:none}
-.hero .row{margin-top:18px}
-.hero .btn.inv{display:none}
-.fade{opacity:0;animation:fade .7s var(--ease) .3s forwards}
-.fade.d2{animation-delay:.38s}.fade.d3{animation:fadeo .6s ease .45s forwards}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes fadeo{to{opacity:1}}
-.dots{display:flex;gap:6px;margin-top:20px}
-.dot{flex:1;height:26px;padding:0;border:0;background:none;cursor:pointer;position:relative;text-align:left;font:500 12.5px/1 var(--sans);color:#c9d6cd}
-.dot::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:rgba(255,255,255,.34)}
-.dot::after{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:#fff;transform:scaleX(0);transform-origin:left}
-.dot span{display:none}
-.dot[aria-current=true]::after{animation:fill 5.5s linear forwards}
-.paused .dot[aria-current=true]::after{animation-play-state:paused}
-@keyframes fill{to{transform:scaleX(1)}}
-@media(min-width:900px){
- .hero{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);min-height:min(calc(100svh - 126px),780px)}
- .show{order:2;aspect-ratio:auto;max-height:none;height:100%;min-height:560px}
- .hero-txt{position:static;order:1;background:none;display:flex;flex-direction:column;justify-content:center;padding:64px 56px 56px max(36px,calc((100vw - 1280px)/2 + 36px))}
- .hero h1{font-size:clamp(72px,7.6vw,96px);white-space:normal}
- .hero h1 .ln{display:block}.hero h1 .ln+.ln{margin-left:0}
- .hero p{font-size:19px;color:#dbe6de;margin-top:18px}
- .fab{display:none}
- .hero p .more{display:inline}
- .hero .btn.pri{display:none}.hero .btn.inv{display:inline-flex}
- .dots{margin-top:44px;max-width:520px}
- .dot{height:40px}
- .dot span{display:block;position:absolute;left:0;top:24px;white-space:nowrap}
- .dot[aria-current=true]{color:#fff}
- .dot::after{background:var(--gold)}
- .slide .nm{left:auto;right:14px;top:auto;bottom:14px;font-size:14px;padding:9px 12px}
- .slide .tag{right:14px;top:14px}
-}
-
-/* ribbon */
-.ribbon{background:var(--stone);color:var(--green);overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line)}
-.ribbon .track{display:inline-flex;padding:14px 0;animation:slide 40s linear infinite}
-.ribbon span{font:400 21px/1 var(--serif);padding:0 24px;display:inline-flex;align-items:center;gap:24px}
-.ribbon span::after{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--brass)}
-@keyframes slide{to{transform:translateX(-50%)}}
-
 /* sections */
 .sec{padding:64px 0 0}
 @media(min-width:900px){.sec{padding-top:96px}}
 .hdr{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 32px;margin-bottom:26px}
-.hdr h2,.split h2,.end h2,.bh h1,.buy h1{font-size:clamp(38px,5vw,62px)}
 .hdr p{margin:10px 0 0;color:var(--soft);max-width:36em}
 .band{margin-top:64px;padding:64px 0}
 @media(min-width:900px){.band{margin-top:96px;padding:96px 0}}
@@ -862,12 +788,13 @@ body:has(dialog[open]){overflow:hidden}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 12px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:56px 28px}}
 .grid.four{grid-template-columns:1fr 1fr}
-@media(min-width:760px){.grid.four{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.grid.four{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:759px){.grid.more3 .p:nth-child(3){display:none}}
 .p{text-decoration:none;color:var(--ink);display:block}
 .p[hidden]{display:none}
 .p .ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--stone);border-radius:var(--r)}
-.p .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s var(--ease),transform 1.2s var(--ease)}
+.p .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s,transform .2s var(--ease)}
 .p .ph .u{opacity:0}
 .p:focus-visible .ph img{transform:scale(1.04)}
 .p:focus-visible .ph .u{opacity:1}
@@ -895,39 +822,28 @@ body:has(dialog[open]){overflow:hidden}
 .split .lead{margin:14px 0 0;max-width:32em;color:var(--soft)}
 .fig{position:relative;overflow:hidden;border-radius:var(--r)}
 .fig img{width:100%;aspect-ratio:1/1;object-fit:cover}
-.js .fig.wipe{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease)}
-.js .fig.wipe img{transform:scale(1.08);transition:transform 1.1s var(--ease)}
-.js .fig.wipe.in{clip-path:inset(0)}
-.js .fig.wipe.in img{transform:none}
 .steps{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line);counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:0 8px;padding:17px 0;border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);grid-row:span 2;font:400 32px/1 var(--serif);color:var(--brass)}
+.steps li::before{content:counter(s);grid-row:span 2;font:600 20px/1.3 var(--sans);color:var(--brass)}
 .steps b{font-weight:600}
 .steps span{color:var(--soft);font-size:16px}
 .facts{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
 .facts li{display:grid;grid-template-columns:8.2em 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
 .facts b{font-weight:500;color:var(--soft)}
 
-/* tiles + designs scrollers */
-.tiles,.dz{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 6px;scrollbar-width:none}
-.tiles::-webkit-scrollbar,.dz::-webkit-scrollbar{display:none}
-.tile{flex:0 0 72%;scroll-snap-align:start;position:relative;overflow:hidden;border-radius:var(--r);text-decoration:none;color:#fff;aspect-ratio:3/4;background:#27352d}
-.tile img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.tile .tag{left:auto;right:8px;top:8px;bottom:auto}
-.tile .cap{position:absolute;inset:auto 0 0 0;padding:80px 18px 18px;background:linear-gradient(to top,rgba(10,26,19,.82),rgba(10,26,19,0));font:400 30px/1.05 var(--serif)}
-.tile small{display:block;font:500 14.5px/1.3 var(--sans);margin-top:7px;color:#e6ede8}
-.dz a{flex:0 0 44%;scroll-snap-align:start;text-decoration:none;color:var(--ink)}
-.dz .ph{position:relative;overflow:hidden;border-radius:var(--r);background:var(--stone)}
-.dz img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform 1.2s var(--ease)}
-.dz b{display:block;font-weight:500;margin-top:11px;line-height:1.3;font-size:15.5px}
-.dz i{font-style:normal;font-size:14.5px;color:var(--green)}
-@media(min-width:760px){.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:0;padding:0;overflow:visible}.tile{flex:none}
- .dz{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;margin:0;padding:0;overflow:visible}.dz a{flex:none}}
+/* the six kinds on the home page: plain picture, name, count */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px}
+@media(min-width:760px){.cats{grid-template-columns:repeat(3,1fr);gap:40px 28px}}
+.ct{display:block;color:var(--ink);text-decoration:none}
+.ct img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:var(--r);background:var(--stone)}
+.ct b{display:block;margin-top:10px;font-weight:600;font-size:17px;line-height:1.3}
+.ct span{color:var(--soft);font-size:14.5px}
+.ct:active img{opacity:.85}
 
 /* questions */
 .faq{border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 0;cursor:pointer;list-style:none;font:400 25px/1.15 var(--serif);transition:color .2s}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;cursor:pointer;list-style:none;font:600 17px/1.35 var(--sans);transition:color .2s}
 .faq summary::-webkit-details-marker{display:none}
 .faq .pl{flex:none;transition:transform .3s var(--ease)}
 .faq details[open] .pl{transform:rotate(135deg)}
@@ -977,11 +893,6 @@ body:has(dialog[open]){overflow:hidden}
 .buy .facts{margin-top:24px}
 .buy .more-l{margin-top:20px}
 .stick{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}
-.stick{view-transition-name:stick}
-::view-transition-new(stick):only-child{animation:rise .45s var(--ease) both}
-::view-transition-old(stick):only-child{animation:sink .2s ease both}
-@keyframes rise{from{transform:translateY(100%)}}
-@keyframes sink{to{transform:translateY(100%)}}
 .stick b{font-size:18px;font-weight:600;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
 .stick .btn{flex:1;min-height:48px;padding:10px 14px}
 @media(min-width:960px){.stick{display:none}}
@@ -998,10 +909,9 @@ body:has(dialog[open]){overflow:hidden}
 @media(min-width:900px){.end{padding-top:128px}}
 .end p{color:var(--soft);margin:14px auto 0;max-width:30em}
 .end .row{justify-content:center}
-/* registered business: two certificate crops in wood-tone frames, one line, town map */
-.reg{display:grid;gap:22px}
-@media(min-width:900px){.reg{grid-template-columns:1fr 1fr;gap:36px;align-items:start}}
-.cert{margin:0;padding:8px;background:var(--bg);border:6px solid var(--brass);border-radius:var(--r);box-shadow:0 18px 40px -24px rgba(23,32,27,.45)}
+/* registered business: two certificate crops side by side, a thin border, tap to read */
+.reg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;align-items:start}
+.cert{margin:0;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
 .cert a{display:block}
 .cert img{display:block;width:100%;height:auto}
 .regline{margin:22px 0 4px;max-width:36em}
@@ -1012,7 +922,8 @@ body:has(dialog[open]){overflow:hidden}
 .ft{margin-top:88px;background:var(--green-d);color:#cfdcd3}
 @media(min-width:900px){.ft{margin-top:128px}}
 .ft .wrap{padding-top:52px;padding-bottom:40px;display:grid;gap:30px}
-@media(min-width:760px){.ft .wrap{grid-template-columns:1.5fr 1fr 1fr;padding-top:72px;padding-bottom:48px}}
+@media(min-width:760px){.ft .wrap{grid-template-columns:1.2fr 1.6fr 1fr;padding-top:72px;padding-bottom:48px}}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
 .ft .fl{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;margin-bottom:16px}
 .ft .fl img{border-radius:8px}
 .ft .fl b{font:400 34px/1 var(--serif)}
@@ -1035,168 +946,43 @@ body:has(dialog[open]){overflow:hidden}
  .btn.line:hover{background:var(--green);color:#fff}
  .btn.inv:hover{background:var(--gold);color:var(--green-d)}
  .btn.ghost:hover{background:#fff;color:var(--green)}
- .ribbon:hover .track{animation-play-state:paused}
  .p:hover .ph img{transform:scale(1.04)}
  .p:hover .ph .u{opacity:1}
- .tile:hover img,.dz a:hover img{transform:scale(1.05)}
  .ft a.l:hover{color:var(--gold)}
  .fab:hover{background:var(--green-d);transform:scale(1.06)}
 }
 
-/* scroll reveal: visible unless JS is running */
-.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.js .rv:has(h2.mk)>:not(h2):not(:has(h2)),.js .rv:has(h2.mk)>div>p{opacity:0;transition:opacity .6s ease .15s}
-.js .rv.in:has(h2.mk)>*,.js .rv.in:has(h2.mk)>div>p{opacity:1}
-.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
- .hero h1 .ln>span{transform:none}.fade{opacity:1}
- .js .rv{opacity:1;transform:none}.js .fig.wipe{clip-path:none}.js .fig.wipe img{transform:none}
- @view-transition{navigation:none}
-}
-/* ===== review fixes, 14 Nov: paste at the END of the CSS string in build/build.py (order matters) ===== */
-
-/* [1] phone hero: whole picture stays clear, headline sits on the picture's lower edge and melts into the green */
-@media(max-width:899px){
- .show{aspect-ratio:1/1;max-height:62svh}
- .hero-txt{position:relative;margin-top:-150px;padding:74px 18px 14px;
-  background:linear-gradient(to bottom,rgba(29,74,58,0) 0,rgba(29,74,58,.3) 34px,rgba(29,74,58,.62) 68px,rgba(29,74,58,.86) 104px,rgba(29,74,58,.96) 130px,var(--green) 152px)}
- .hero h1{font-size:clamp(46px,14.4vw,64px);line-height:.92;text-shadow:0 2px 22px rgba(10,26,19,.45)}
- .hero p{margin-top:10px;color:#dbe6de}
- .hero .row{flex-wrap:nowrap;gap:8px;margin-top:16px;max-width:440px}
- .hero .row .btn{flex:1 1 auto;padding:12px 12px;font-size:15.5px;white-space:nowrap;gap:8px}
- .hero .btn.pri{display:none}.hero .btn.inv{display:inline-flex}
- .dots{margin-top:6px;align-items:center}
- .dot{height:44px}.dot::before,.dot::after{top:21px}
-}
-
-/* [2] small real bugs */
-@media(min-width:900px){a.fab{display:none}                        /* was meant to be hidden; the later .fab rule won the cascade */
- .hero{min-height:min(calc(100svh - 131px),780px)}}                /* header is 131px tall, not 126: the hero ran 5px past the fold */
-.tiles,.dz{scroll-padding-inline:18px}                         /* mandatory snap was eating the left gutter on phones */
-.hero :focus-visible,.band.green :focus-visible,.ft :focus-visible{outline-color:#fff}   /* green ring on green was invisible */
-.slide:focus-visible{outline-color:#fff;outline-offset:-5px}
-.tag,.gal figcaption{font-size:12px}
+/* small fixes */
+@media(min-width:900px){a.fab{display:none}}
+.band.green :focus-visible,.ft :focus-visible{outline-color:#fff}
 .crumb a{padding:12px 0}.lnk{min-height:44px}.ft a.l{padding:10px 0}
-@media(min-width:900px){.hd-wa{min-height:44px}.dot{height:44px}}
-.fab{box-shadow:0 0 0 1.5px rgba(255,255,255,.5),0 10px 26px -6px rgba(12,40,28,.5);transition:transform .45s var(--ease),opacity .3s,background-color .2s}
+@media(min-width:900px){.hd-wa{min-height:44px}}
+.fab{box-shadow:0 0 0 1.5px rgba(255,255,255,.5),0 10px 26px -6px rgba(12,40,28,.5);transition:transform .3s var(--ease),opacity .3s,background-color .2s}
 .fab.off{transform:scale(.6);opacity:0;pointer-events:none}
-
-/* [3] hero pictures: pause button (the dots' fill animation is the clock) */
-.pp{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -12px 0 0;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer}
-.pp svg{grid-area:1/1}
-.pp[aria-pressed=false] .i-play,.pp[aria-pressed=true] .i-pause{display:none}
-@media(min-width:900px){.dots{position:relative}.pp{position:absolute;left:100%;top:-10px;margin:0 0 0 2px}.pp:hover{background:rgba(255,255,255,.12)}}
-.slide .nm{opacity:0;transition:opacity .25s}                      /* name chips no longer print over each other mid-fade */
-.slide.on .nm{opacity:1;transition:opacity .5s .7s}
-@media(max-width:899px){.slide{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px}.slide img{position:absolute;inset:0}.slide .nm,.slide .tag{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:calc(100% - 20px)}.slide .nm{order:1;flex-wrap:wrap;gap:2px 10px}.slide .tag{order:2}}   /* phone: name+price pill top-left, tag stacked under it */
-
-/* [4] press feedback (tap highlight is switched off site-wide, so every tap needs an answer) */
-.btn{transition:background-color .25s,color .25s,box-shadow .25s,transform .25s var(--ease)}
-.btn:active{transform:scale(.97)}
-.p .ph,.dz .ph{transition:transform .3s var(--ease)}
-.p:active .ph,.dz a:active .ph{transform:scale(.98)}
-.tile:active img{transform:scale(1.02)}
-.ib:active,.fab:active{transform:scale(.92)}
-.tabs a:active{color:var(--green)}
-
-/* [5] display type: three clear sizes instead of one */
-h1,h2{letter-spacing:-.022em}
-.hdr h2{font-size:clamp(42px,6.4vw,88px);line-height:.96}.hdr p{margin-top:16px}
-.end h2{font-size:clamp(46px,8vw,112px);line-height:.94}
-@media(min-width:900px){.hero h1{font-size:clamp(76px,9.4vw,140px);line-height:.9;letter-spacing:-.03em}}
-.hero h1 .ln{padding-top:.08em;margin-top:-.08em}
-@media(min-width:900px) and (max-height:800px){.hero h1{font-size:clamp(64px,7.4vw,104px)}.hero-txt{padding-top:36px;padding-bottom:32px}.hero p{margin-top:14px}.dots{margin-top:28px}}
-
-/* [6] reveals: headings rise out of a slot (same verb as the hero line); cards lift a curtain, then the words follow */
-.js h2.mk{overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
-.js h2.mk>span{display:block;transform:translateY(112%);transition:transform .9s var(--ease)}
-.js .in h2.mk>span{transform:none}
-.js .p.rv{opacity:1;transform:none}
-.js .p.rv .ph::after{content:"";position:absolute;inset:0;z-index:1;background:var(--stone-2);transform-origin:50% 100%;transition:transform .9s var(--ease)}
-.js .p.rv .ph img{transition:opacity .7s var(--ease),transform .9s var(--ease)}
-.js .rv:has(h2.mk){opacity:1;transform:none}
-.js .p.rv.in .ph::after{transform:scaleY(0)}
-.js .p.rv .ph img{transform:scale(1.12)}
-.js .p.rv.in .ph img{transform:none}
-.js .p.rv.in:focus-visible .ph img{transform:scale(1.04)}
-@media(hover:hover) and (pointer:fine){.js .p.rv.in:hover .ph img{transform:scale(1.04)}}
-.js .p.rv h3,.js .p.rv .sh,.js .p.rv .pr{opacity:0;transition:opacity .4s ease .1s}
-.js .p.rv.in h3,.js .p.rv.in .sh,.js .p.rv.in .pr{opacity:1;transform:none}
-
-/* [7] the workshop paragraph is the page's quiet centrepiece: large serif, lit word by word by the scroll (site.js) */
-#workshop .lead{position:relative;max-width:21em;margin-top:18px;font:400 clamp(25px,3vw,40px)/1.2 var(--serif);letter-spacing:-.012em;color:var(--ink)}
-#workshop .lead span{transition:opacity .25s linear}
-.real{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
-@media(min-width:900px){.real{gap:72px;margin-top:72px}}
-.real figure{margin:0}
-.real img{width:100%;aspect-ratio:4/3;object-fit:contain;mix-blend-mode:multiply}   /* white studio ground disappears into the stone band */
-.real figcaption{margin-top:8px;text-align:center;font:600 12px/1.2 var(--sans);letter-spacing:.02em;color:var(--soft)}
-
-/* [8] footer signature: the name, edge to edge, tone on tone */
-.ft{overflow:hidden}
-.mega{display:block;overflow:hidden;margin:0;text-align:center;white-space:nowrap;pointer-events:none;user-select:none;
- font:400 min(30.5vw,470px)/.82 var(--serif);letter-spacing:-.03em;color:#1e4d3c}
-.mega span{display:block;transform:translateY(.05em)}
-.js .mega span{transform:translateY(80%);transition:transform 1.5s var(--ease)}
-.js .mega.in span{transform:translateY(.05em)}
-@media(max-width:899px){.ft .wrap{padding-bottom:28px}}
-
-/* [9] surfaces: paper grain on the green fields, soft ends on the ribbon, drifting picture in the split blocks */
-:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.3 0 0 0 .35 .3 0 0 0 .35 .3 0 0 0 .35 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-@supports (background-blend-mode:soft-light){
- .band.green,.ft{background-image:var(--grain);background-size:220px;background-blend-mode:soft-light}
- @media(min-width:900px){.hero{background-image:var(--grain);background-size:220px;background-blend-mode:soft-light}}
-}
-.ribbon{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.fig{overflow:clip}
-@supports (animation-timeline:view()){
- .split .fig img{animation:drift linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
- @keyframes drift{from{transform:scale(1.14) translateY(-5%)}to{transform:scale(1.14) translateY(5%)}}
-}
-
-/* [10] buttons: colour wipes up from the bottom edge (mouse only) */
-.btn{position:relative;overflow:hidden;isolation:isolate}
-.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--fill,var(--green-d));transform:translateY(101%);transition:transform .45s var(--ease)}
-.btn.line{--fill:var(--green)}.btn.inv{--fill:var(--gold)}.btn.ghost{--fill:#fff}
-.btn.pri:hover{background:var(--green)}.btn.line:hover,.btn.ghost:hover{background:transparent}.btn.inv:hover{background:#fff}
-@media(hover:hover) and (pointer:fine){.btn:hover::after{transform:none}}
-@media(hover:none),(pointer:coarse){.btn.line:hover{color:var(--green)}.btn.ghost:hover{color:#fff}.btn.inv:hover{color:var(--green)}}
-
-@media(prefers-reduced-motion:reduce){
- .js h2.mk>span{transform:none}.js .mega span{transform:translateY(.05em)}
- .js .p.rv .ph::after{display:none}
- .js .p.rv .ph img,.js .p.rv h3,.js .p.rv .sh,.js .p.rv .pr{opacity:1;transform:none}
- .dot[aria-current=true]::after{transform:none}                        /* current picture stays marked when the fill animation is off */
- .pp{display:none}
-}
-
-/* press: 160 ms, on everything tappable (after the review block, so these win) */
+@media(max-width:400px){.fab{width:50px;height:50px;right:12px}.fab .i{width:25px;height:25px}}
+/* press: every tap gets an answer */
 a,button,summary{touch-action:manipulation}
 button,.btn,.fab{-webkit-user-select:none;user-select:none}
-.btn{transition:background-color .25s,color .25s,box-shadow .25s,transform .16s var(--ease)}
-.p .ph,.dz .ph{transition:transform .16s var(--ease)}
+.btn{transition:background-color .2s,color .2s,box-shadow .2s,transform .16s var(--ease)}
+.btn:active{transform:scale(.97)}
+.p .ph{transition:transform .16s var(--ease)}
+.p:active .ph{transform:scale(.98)}
 .ib{transition:background-color .2s,color .2s,transform .16s var(--ease)}
-.fab:active{transition-duration:.16s}
-.tile:active img{transform:none}
-.tile:active,.js .tile.in:active{transform:scale(.98)}
-.dr-nav a:active,.sr-list a:active,.faq summary:active,.lnk:active,.ft a.l:active,.crumb a:active,.dot:active,.pp:active{opacity:.6}
-/* [11] Taste Skill review, 15 Nov: one backdrop for the catalogue, one heading scale, no grain */
-.p .ph img:first-child,.dz img,.gal img,.sr-list img{mix-blend-mode:multiply}
+.ib:active,.fab:active{transform:scale(.92)}
+.tabs a:active{color:var(--green)}
+.sr-list a:active,.faq summary:active,.lnk:active,.ft a.l:active,.crumb a:active{opacity:.6}
+/* one backdrop for the catalogue */
+.p .ph img:first-child,.gal img,.sr-list img,.ct img{mix-blend-mode:multiply}
 .gal figure{border-radius:var(--r);overflow:hidden;background:var(--stone)}
 .gal img{background:none}
-.hdr h2,.split h2,.end h2,.bh h1,.buy h1{font-size:clamp(40px,5.6vw,76px);line-height:.98}
-.band.green,.ft,.hero{background-image:none}
 .hd-wa{border-radius:var(--r)}
 .tag,.gal figcaption{font-size:12.5px}
-.real{margin-top:0;gap:12px;align-self:center}
-@media(min-width:900px){.real{gap:20px;margin-top:0}}
-.real img{aspect-ratio:1/1}
-@media(prefers-reduced-motion:reduce){.js .p.rv .ph .u{opacity:0}.js .p.rv:hover .ph .u,.js .p.rv:focus-visible .ph .u{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
 
 /* [12] designs.html: made-on-order designs (15 Nov) */
 .mh{padding-top:28px}
-.mh h1{font-size:clamp(44px,6vw,84px)}
 .mh>p{color:var(--soft);font-size:18px;margin:14px 0 0;max-width:34em}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:24px -18px 0;padding:0 18px 2px}
 .chips::-webkit-scrollbar{display:none}
@@ -1208,22 +994,40 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 .mto-l{margin:30px 0 0}
 .mto{scroll-margin-top:110px}.mto .p{scroll-margin-top:130px}
 .mto .p:target .ph{outline:2px solid var(--green);outline-offset:3px}
-/* ---- home v2 (owner list 20 Nov) ---- */
-.topline{margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 0;padding:8px 18px;background:var(--stone);color:var(--ink);font:500 13.5px/1.35 var(--sans);text-align:center}
-.topline span+span::before{content:"";display:inline-block;width:5px;height:5px;margin:0 11px 2px;background:var(--brass);transform:rotate(45deg)}
-@media(min-width:900px){.topline{font-size:14.5px;padding:9px 36px}.hero{min-height:min(calc(100svh - 170px),780px)}}
-.more-w{margin:36px 0 0;text-align:center}.more-w[hidden]{display:none}.more-w .btn{min-width:min(100%,330px)}
+/* ---- home ---- */
+.more-w{margin:28px 0 0;text-align:center}.more-w[hidden]{display:none}.more-w .btn{min-width:min(100%,330px)}
 .fig.eng{background:var(--stone)}.fig.eng img{mix-blend-mode:multiply}
-/* the workshop: text, then three real photos and a silent clip */
-.ws-media{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:36px}
+/* show all: site.js adds .cut; without JavaScript every card is visible */
+.cut.c8 .grid>.p:nth-child(n+9),.cut.c24 .grid>.p:nth-child(n+25){display:none}
+.anc{display:block;scroll-margin-top:130px}
+/* home hero: one still photo. Phone: photo, then text on white. Desktop: text left, photo right */
+.hero{display:grid;gap:20px;padding-top:0}
+.hero figure{margin:0 -18px;order:-1}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.hero figcaption,.shots figcaption{margin-top:6px;font-size:13px;line-height:1.4;color:var(--soft)}
+.hero figcaption{padding:0 18px}
+.hero p{margin:12px 0 0;max-width:30em;color:var(--soft);font-size:17.5px}
+.hero .row{margin-top:20px}
+@media(min-width:760px){.hero figure{margin:0 -36px}.hero figcaption{padding:0 36px}}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding-top:48px}
+ .hero figure{margin:0;order:1}.hero figcaption{padding:0}.hero img{aspect-ratio:3/2;border-radius:var(--r)}}
+/* bulk facts on the home page */
+.terms-t{width:100%;border-collapse:collapse;border-top:1px solid var(--line);font-size:16px;text-align:left}
+.terms-t th,.terms-t td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.terms-t th{width:8.2em;padding-right:12px;font-weight:500;color:var(--soft);text-align:left}
+/* the workshop: plain paragraphs, then three real photos in uneven sizes and the silent clip */
+.wst{max-width:40em}.wst p{margin:12px 0 0}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:20px 10px;margin-top:28px;align-items:start}
+.shots figure{margin:0}
+.shots img,.shots video{display:block;width:100%;height:auto;border-radius:var(--r);background:var(--stone)}
+.shots .big{grid-column:1/-1}
+.shots video{aspect-ratio:16/9;object-fit:cover}
+@media(min-width:900px){.shots{grid-template-columns:repeat(12,1fr);gap:28px 20px}
+ .shots .big{grid-column:1/8;grid-row:span 2}.shots .s2{grid-column:8/13}.shots .s3{grid-column:8/13}.shots .vid{grid-column:1/8;grid-row:auto}}
+.ws-media{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
 .ws-media figure{margin:0;border-radius:var(--r);overflow:hidden;background:var(--stone);aspect-ratio:4/3}
-.ws-media img,.ws-media video{display:block;width:100%;height:100%;object-fit:cover}
-@media(min-width:900px){.ws-media{grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}}
-.ws{display:grid;gap:4px}
-.ws h2{font-size:clamp(40px,5.6vw,76px);line-height:.98}
-.split .fig.eng img{animation:none}
-#workshop .lead{margin:18px 0 0;max-width:24em}
-@media(min-width:900px){.ws{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}#workshop .lead{margin-top:8px}}
+.ws-media img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:900px){.ws-media{grid-template-columns:repeat(3,1fr);gap:16px}}
 /* icons: one weight everywhere in the header and the drawer */
 .hd .ib svg,.drawer .ib svg{width:23px;height:23px;stroke-width:1.5}
 .menu svg path{transform-box:fill-box;transform-origin:left center;transition:transform .3s var(--ease)}
@@ -1255,7 +1059,6 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 .tm{display:none}
 .hchips{margin-top:34px}
 .chips a[aria-current]{border-color:var(--green);color:var(--green)}
-@media(min-width:900px){.hchips{justify-content:center}}
 @media(min-width:900px) and (hover:hover){
  .tabs nav{overflow:visible}
  .tg{display:block;position:relative}
@@ -1315,89 +1118,20 @@ JS = r"""
   if(hb&&sg&&sg.showModal){var go=function(){if(sg.open)return;var v=hb.value;sg.showModal();render(v);if(inp){inp.value=v;inp.focus()}hb.value=''};hb.addEventListener('focus',go);hb.addEventListener('input',go)}
   if(inp){inp.addEventListener('input',function(){render(inp.value)});inp.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();d.getElementById('srch').close()}})}
 
-  /* page transition: only the tapped card's picture travels to the product page (and back) */
-  $$('.p').forEach(function(a){a.addEventListener('click',function(){
-    $$('[style*="view-transition-name"]').forEach(function(x){x.style.viewTransitionName=''});
-    var im=$('.ph img',a);if(im)im.style.viewTransitionName='pic'})});
-
-  /* shop filter from the category tabs. The page opens on the 12 "top" pieces; All pieces and Name & logo show every piece; Acacia wood and Resin go by material */
-  var cards=$$('#shop .p[data-cat]'),shop=d.getElementById('shop'),names={all:'Trays & boxes',wood:'Mango wood',resin:'Resin',logo:'Name & logo'},
-    notes={top:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',all:'Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.',wood:'Every mango wood piece on the site.',resin:'Every resin piece on the site.',logo:'Any piece can carry your name or logo, on 50 pieces or more of one design.'};
-  function filter(k){if(k!=='top'&&!names[k])k='all';var tab=k==='top'?'all':k;
-    curTab=tab;if(typeof light==='function')light('');
-    var was=cards.filter(function(p){return !p.hidden}),from=was.map(function(p){return p.getBoundingClientRect()});
-    cards.forEach(function(p){p.hidden=!(k==='top'?p.hasAttribute('data-top'):k==='all'||k==='logo'||p.dataset.cat===k)});
-    /* re-deal: cards already on show slide to their new place, returning ones settle in (unseen ones keep their scroll reveal) */
-    if(!rm&&shop&&shop.animate)cards.forEach(function(p){if(p.hidden||!p.classList.contains('in'))return;var i=was.indexOf(p),r=p.getBoundingClientRect();
-      if(i<0)p.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)'});
-      else if(from[i].left!==r.left||from[i].top!==r.top)p.animate([{transform:'translate('+(from[i].left-r.left)+'px,'+(from[i].top-r.top)+'px)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.16,1,.3,1)'})});
-    var t=d.getElementById('shop-t'),n=d.getElementById('shop-n'),va=d.getElementById('viewall'),mo=d.getElementById('more');
-    if(t)(t.firstElementChild||t).textContent=names[tab];if(n)n.textContent=notes[k];if(va)va.hidden=(tab==='all');if(mo)mo.parentNode.hidden=(k!=='top');}
-  /* one scroller for every chip, drawer row and footer link that goes to a section of this page.
-     It re-reads the target on every frame (cards hiding or showing, lazy pictures and the tucking header cannot make it miss),
-     stops when the finger or wheel takes over, and ends exactly on the target. Reduced motion jumps. */
-  var tween=0;
-  function stopTween(){if(tween){cancelAnimationFrame(tween);tween=0;quiet=Date.now()+400}}
-  ['touchstart','wheel','keydown','mousedown'].forEach(function(n){addEventListener(n,stopTween,{passive:true})});
-  function open(){var h=$('.hd-top'),t=$('.tabs');return (h?h.offsetHeight:0)+(t?t.offsetHeight:0)} /* header bar plus chip row, whether the row is tucked away or not */
-  function goal(el){return Math.max(0,Math.round(el.getBoundingClientRect().top+scrollY-open()-13))}
-  function goTo(el){stopTween();quiet=Infinity;if(hd)hd.classList.remove('min');var from=scrollY,t0=performance.now(),dist=Math.abs(goal(el)-from),dur=Math.min(900,260+dist*.1);
-    if(rm||dist<2){scrollTo({top:goal(el),behavior:'instant'});quiet=Date.now()+400;return}
-    function step(now){var k=Math.min(1,(now-t0)/dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-      scrollTo({top:from+(goal(el)-from)*e,behavior:'instant'});
-      if(k<1)tween=requestAnimationFrame(step);else{tween=0;scrollTo({top:goal(el),behavior:'instant'});quiet=Date.now()+400}}
-    tween=requestAnimationFrame(step)}
-
-  /* the lit chip follows the section on screen */
-  var curTab='all',secs=['shop','workshop','questions'].map(function(i){return d.getElementById(i)}).filter(Boolean);
-  function light(href){var hit=null;
-    $$('.tabs a').forEach(function(a){var on=href?a.getAttribute('href')===href:(a.dataset.cat?a.dataset.cat===curTab:false);
-      if(on){a.setAttribute('aria-current','true');hit=a}else a.removeAttribute('aria-current')});
-    var nav=hit&&hit.parentNode;if(nav&&nav.scrollTo&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,hit.offsetLeft-(nav.clientWidth-hit.offsetWidth)/2),behavior:rm?'auto':'smooth'})}
-  var spy=0,lit='';
-  function spyNow(){spy=0;if(!shop)return;var line=open()+40,cur=null;
-    secs.forEach(function(s){if(s.getBoundingClientRect().top<=line)cur=s});
-    var key=(cur&&cur.id!=='shop')?cur.id:'shop';if(key===lit)return;lit=key;
-    light(key==='shop'?'':'./#'+key)}
-  if(shop)addEventListener('scroll',function(){if(!spy)spy=requestAnimationFrame(spyNow)},{passive:true});
-
-  if(shop){
-    var go=[];
-    $$('.tabs a, .drawer a, footer a, #viewall, #more').forEach(function(a){var h=a.getAttribute('href')||'',m=/^\.\/#([\w-]+)$/.exec(h);
-      if(a.dataset.cat||a.id==='more'||(m&&d.getElementById(m[1])))go.push(a)});
-    go.forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();
-      var h=a.getAttribute('href')||'',m=/^\.\/#([\w-]+)$/.exec(h),dr=a.closest('.drawer');
-      if(m&&!a.dataset.cat){var tg=d.getElementById(m[1]);try{history.replaceState(null,'',location.pathname+location.search+'#'+m[1])}catch(_){}
-        lit=m[1];light('./#'+m[1]);setTimeout(function(){goTo(tg)},dr?40:0);return}
-      var k=a.dataset.cat||'all';filter(k);lit='shop';
-      try{history.replaceState(null,'',location.pathname+'?f='+k+'#shop')}catch(_){}
-      if(a.id!=='more')setTimeout(function(){goTo(shop)},dr?40:0)})});
-    var f=new URLSearchParams(location.search).get('f');if(f)filter(f);
-    spyNow();
-  }
-
-  /* reveal on scroll: headings rise out of a slot, cards stagger by the real number of columns */
-  $$('main h2').forEach(function(h){if(!h.closest('.rv'))return;var s=d.createElement('span');while(h.firstChild)s.appendChild(h.firstChild);h.appendChild(s);h.classList.add('mk')});
-  var rv=$$('.rv,.wipe,.mega');
-  if(rm||!('IntersectionObserver' in window)){rv.forEach(function(x){x.classList.add('in')})}
-  else{var gap=[0,70,120,150],io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var t=en.target,row=[t],pa=t.parentNode;
-      /* cards on one visual row, and a whole side-scrolling strip, come in together, left to right; nothing is still hidden when it is swiped into view */
-      if(pa.matches('.grid,.tiles,.dz,.real')){var top=t.offsetTop;row=$$('.rv',pa).filter(function(x){return !x.dataset.rv&&x.offsetTop===top})}
-      row.forEach(function(x,i){x.dataset.rv=1;io.unobserve(x);setTimeout(function(){x.classList.add('in')},gap[Math.min(i,3)])})})},{rootMargin:'0px 0px -7% 0px'});
-    rv.forEach(function(x){io.observe(x)});}
-
-  /* the workshop paragraph lights up word by word as it is scrolled into the reading zone */
-  var wl=$('#workshop .lead');
-  if(wl&&!rm){var ws=wl.textContent.trim().split(/\s+/),offs=[],tk=false;wl.textContent='';
-    ws.forEach(function(w,i){var s=d.createElement('span');s.textContent=w;wl.appendChild(s);if(i<ws.length-1)wl.appendChild(d.createTextNode(' '))});
-    var sp=$$('span',wl);
-    function measure(){var w=wl.offsetWidth||1;offs=sp.map(function(s){return s.offsetTop+s.offsetLeft/w*s.offsetHeight})}
-    function lit(){tk=false;var r=wl.getBoundingClientRect(),vh=innerHeight;if(r.top>vh||r.bottom<0)return;
-      var a=vh*.92,b=vh*.62;sp.forEach(function(s,i){var t=(a-(r.top+offs[i]))/(a-b);s.style.opacity=(.22+.78*(t<0?0:t>1?1:t)).toFixed(2)})}
-    measure();lit();
-    addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(lit)}},{passive:true});
-    addEventListener('resize',function(){measure();lit()});
-    if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){measure();lit()});}
+  /* long lists: the first 8 or 24 of a group, then a "Show all" button. Without this script every card is visible */
+  var boxes=$$('[data-more]');
+  function openBox(box,keep){box.classList.remove('cut');var w=$('.more-w',box);if(w)w.hidden=true;
+    if(keep!==false){try{var st=history.state||{},o=st.open||[];if(o.indexOf(box.id)<0)o.push(box.id);history.replaceState({open:o},'')}catch(_){}}}
+  boxes.forEach(function(box){var w=$('.more-w',box);if(!w)return;box.classList.add('cut');w.hidden=false;
+    $('button',w).addEventListener('click',function(){var first=$$('.grid>.p',box)[+box.dataset.more];openBox(box);if(first)first.focus({preventScroll:true})})});
+  try{((history.state||{}).open||[]).forEach(function(id){var b=d.getElementById(id);if(b)openBox(b,false)})}catch(_){}
+  /* a link to #UZ-002 or to an older group name (#g-...) still lands on the right piece */
+  function toHash(){var id='';try{id=decodeURIComponent(location.hash.slice(1))}catch(_){}
+    var t=id&&d.getElementById(id);if(!t||!boxes.length)return;
+    if(t.dataset.go)t=d.getElementById(t.dataset.go)||t;
+    var box=t.closest('[data-more]');if(box&&box.classList.contains('cut')&&!t.offsetParent)openBox(box);
+    requestAnimationFrame(function(){t.scrollIntoView({block:'start',behavior:'instant'})})}
+  if(boxes.length){addEventListener('hashchange',toHash);if(location.hash)addEventListener('load',toHash);toHash()}
 
   /* the workshop clip (silent) plays only while it is on screen */
   var wc=$('[data-ws-clip]');
@@ -1408,38 +1142,6 @@ JS = r"""
   if(fab&&'IntersectionObserver' in window){var near=[],fo=new IntersectionObserver(function(es){es.forEach(function(en){var i=near.indexOf(en.target);
       if(en.isIntersecting&&i<0)near.push(en.target);else if(!en.isIntersecting&&i>=0)near.splice(i,1)});fab.classList.toggle('off',near.length>0)});
     $$('.end,.ft').forEach(function(x){fo.observe(x)});}
-
-  /* hero pictures */
-  var sl=$$('.slide'),dt=$$('.dot'),hero=$('.hero');
-  if(sl.length&&hero){var cur=0,z=1,show=$('.show'),pb=$('.pp'),st={user:false,hov:false,foc:false,out:false},x0=null,y0=0,sw=false;
-    /* later pictures are fetched one ahead, not all at first paint */
-    function load(i){var im=$('img',sl[(i+sl.length)%sl.length]);if(im&&im.dataset.src){im.src=im.dataset.src;im.removeAttribute('data-src')}}
-    /* the new picture fades in ON TOP; the old one stays solid underneath until it is covered (no dip to the dark ground) */
-    function tidy(){sl.forEach(function(s,i){if(i!==cur)s.classList.remove('on')})}
-    function go(n){n=(n+sl.length)%sl.length;if(n===cur)return;dt[cur].removeAttribute('aria-current');cur=n;load(n);
-      var s=sl[n],was=s.classList.contains('on');s.style.zIndex=++z;s.classList.add('on');dt[n].setAttribute('aria-current','true');
-      if(rm||(was&&getComputedStyle(s).opacity==='1'))tidy();setTimeout(function(){load(cur+1)},2500)}
-    sl.forEach(function(s){s.addEventListener('transitionend',function(ev){if(ev.target===s&&s===sl[cur])tidy()})});
-    function sync(){hero.classList.toggle('paused',st.user||st.hov||st.foc||st.out||d.hidden);
-      if(pb){pb.setAttribute('aria-pressed',String(st.user));pb.setAttribute('aria-label',st.user?'Play pictures':'Pause pictures')}}
-    /* the dot's fill animation is the only clock: when it ends, the next picture comes. Pausing the animation pauses everything */
-    hero.addEventListener('animationend',function(ev){if(ev.animationName!=='fill')return;var c=cur,im=$('img',sl[(c+1)%sl.length]);load(c+1);
-      function nx(){if(cur===c)go(c+1)} /* on a slow connection, wait for the next picture instead of fading to an empty frame */
-      if(im&&im.decode)im.decode().then(nx,nx);else nx()});
-    dt.forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.i)})});
-    if(pb)pb.addEventListener('click',function(){st.user=!st.user;sync()});
-    if(matchMedia('(hover:hover)').matches){show.addEventListener('mouseenter',function(){st.hov=true;sync()});show.addEventListener('mouseleave',function(){st.hov=false;sync()})}
-    hero.addEventListener('focusin',function(ev){st.foc=ev.target!==pb&&ev.target.matches(':focus-visible');sync()});
-    hero.addEventListener('focusout',function(){st.foc=false;sync()});
-    d.addEventListener('visibilitychange',sync);
-    if('IntersectionObserver' in window)new IntersectionObserver(function(es){st.out=!es[0].isIntersecting;sync()}).observe(hero);
-    /* swipe on phones */
-    show.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
-    show.addEventListener('touchend',function(ev){if(x0===null)return;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
-      if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.5){sw=true;go(cur+(dx<0?1:-1));setTimeout(function(){sw=false},400)}},{passive:true});
-    show.addEventListener('click',function(ev){if(sw){ev.preventDefault();sw=false}},true);
-    addEventListener('load',function(){setTimeout(function(){load(1)},1200)});
-    sync();}
 
   /* product gallery: arrows + small pictures (owner 16 Nov) */
   $$('.galw.has-th').forEach(function(w){var g=$('.gal',w),th=$$('.th',w),pv=$('.gprev',w),nx=$('.gnext',w),n=th.length,cur=0,lock=0;
@@ -1540,7 +1242,7 @@ def head(title, desc, path, image):
 <link rel="icon" type="image/png" sizes="96x96" href="{UP}icon-96.png">
 <link rel="apple-touch-icon" href="{UP}apple-touch-icon.png">
 <link rel="stylesheet" href="site.css?v={ASSET_V["css"]}">
-<script>document.documentElement.className+=" js";addEventListener("pagereveal",function(e){{var n=window.navigation&&navigation.activation;if(!e.viewTransition||!n||!n.from||document.querySelector('[style*="view-transition-name"]'))return;var im=document.querySelector('.p[href="'+n.from.url.split("/").pop().split(/[?#]/)[0]+'"] .ph img');if(im){{im.style.viewTransitionName="pic";im.closest(".p").classList.add("in","now")}}}})</script>
+<script>document.documentElement.className+=" js"</script>
 <script src="site.js?v={ASSET_V["js"]}" defer></script>
 </head>
 """
@@ -1585,12 +1287,12 @@ def header(cur):
     for i, (g, gp, ss, tot) in enumerate(tree):
         st = f'style="--d:{50 + i * 18}ms"'
         if len(ss) == 1:
-            top += f'<a href="{ss[0][1]}.html" {st}>{e(g)}{TARR}</a>'
+            top += f'<a href="{ss[0][1]}.html" {st}>{e(g)}</a>'
         else:
             top += f'<a href="{gp}.html" data-pane="pn-{gp}" {st}>{e(g)}{TARR}</a>'
             panes += (f'<div class="pane sub" id="pn-{gp}" inert><button class="dm-back" type="button">{TBACK}{e(g)}</button>'
                       f'<a href="{gp}.html">All</a>' + "".join(f'<a href="{p}.html">{e(n)}</a>' for n, p, c2 in ss) + "</div>")
-    top += f'<a href="bulk.html" style="--d:{50 + len(tree) * 18}ms">Bulk and hotel orders{TARR}</a>'
+    top += f'<a href="bulk.html" style="--d:{50 + len(tree) * 18}ms">Bulk and hotel orders</a>'
     return f"""<a class="skip" href="#main">Skip to content</a>
 {pv}<header class="hd">
 <div class="wrap hd-top">
@@ -1622,11 +1324,11 @@ def footer():
 <div><a class="fl" href="./" aria-label="Woodkari home"><img src="{UP}icon-96.png" width="40" height="40" alt=""><b>Woodkari</b></a>
 <p>Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.</p>
 <p>GSTIN: 09ARPPU0389Q1ZI</p></div>
-<div><h3>Shop</h3>{foot_cats()}<a class="l" href="designs.html">Made to order designs</a><a class="l" href="bulk.html">Bulk and hotel orders</a><a class="l" href="terms.html">Order terms</a><a class="l" href="refund-cancellation.html">Refund and cancellation</a><a class="l" href="shipping.html">Shipping and delivery</a><a class="l" href="privacy.html">Privacy policy</a><a class="l" href="about.html">About us</a><a class="l" href="contact.html">Contact us</a><a class="l" href="./#engraving">Name and logo engraving</a><a class="l" href="./#questions">Questions</a></div>
+<div><h3>Shop</h3><div class="fcols">{foot_cats()}<a class="l" href="designs.html">Made to order designs</a><a class="l" href="bulk.html">Bulk and hotel orders</a><a class="l" href="terms.html">Order terms</a><a class="l" href="refund-cancellation.html">Refund and cancellation</a><a class="l" href="shipping.html">Shipping and delivery</a><a class="l" href="privacy.html">Privacy policy</a><a class="l" href="about.html">About us</a><a class="l" href="contact.html">Contact us</a><a class="l" href="./#engraving">Name and logo engraving</a><a class="l" href="./#questions">Questions</a></div></div>
 <div><h3>Talk to us</h3><a class="l" href="{e(wa(HELLO))}">WhatsApp +91 63971 21223</a><a class="l" href="mailto:{EMAIL}">{EMAIL}</a></div>
 <p class="fine">Pictures marked "Made to order" or "Styled picture" are made to show the look of a piece; wood grain and resin differ a little on every piece. Only pictures marked "plain photo" are photos of our own pieces.</p>
 </div>
-<div class="mega" aria-hidden="true"><span>Woodkari</span></div></footer>
+</footer>
 <a class="fab" href="{e(wa(HELLO))}" aria-label="Chat on WhatsApp">{WA_ICON}</a>
 """
 
@@ -1643,7 +1345,7 @@ def card(p):
     alt, cap = next((x[1], x[2]) for x in p["imgs"] if x[0] == a)
     lab = cap.split(",")[0] if cap.startswith("Design") else cap
     hov = f'<img class="u" src="{UP}img/{b}-600.webp" alt="" width="600" height="600" loading="lazy">' if b else ""
-    return f"""<a class="p rv" data-cat="{p['cat']}" href="{p['slug']}.html">
+    return f"""<a class="p" data-cat="{p['cat']}" href="{p['slug']}.html">
 <div class="ph"><img src="{UP}img/{a}-600.webp" alt="{e(alt)}" width="600" height="600" loading="lazy">{hov}<span class="tag">{lab}</span></div>
 <h3>{e(p['name'])}</h3><p class="sh">{e(p['short'])}</p>{price_html(p)}</a>"""
 
@@ -1712,10 +1414,10 @@ def sub_of(key, name="", cat=""):
     raise SystemExit("NO CATEGORY for " + key + " " + name)
 
 
-# Home page: a small curated set (owner D-332: "Home screen pe sirf achhe achhe product"). The first 12 of HOME_PICKS that are live are shown;
+# Home page: a small curated set (owner D-332: "Home screen pe sirf achhe achhe product"). The first 8 of HOME_PICKS that are live are shown;
 # HOME_SPARE fills any gap (while the 22 Nov listings are not live yet, the spare ones carry the page).
-HOME_PICKS = ["navy-ivory-floral-tray", "black-white-floral-tray-set", "N100-001", "N100-003", "NP-16", "N100-042", "N100-075", "N100-060", "N100-072", "N100-028", "N100-095", "OW-38"]
-HOME_SPARE = ["gold-flake-resin-tray", "red-chevron-tray", "d-coaster", "OW-01", "IC-1", "BS-1", "PT-1", "OW-36"]
+HOME_PICKS = ["OW-36", "N100-001", "OW-33", "SB-001", "N100-003", "SB-007", "NP-16", "OW-37"]  # 22 Dec: trays and boxes; none of the four unproven resin photos
+HOME_SPARE = ["OW-01", "OW-18", "OW-32", "N100-005"]
 
 
 def all_cards():
@@ -1725,14 +1427,14 @@ def all_cards():
         items.append((p["slug"], p["name"], "", card(p)))
     for k, n in DESIGNS:
         href = e(wa("Hello Woodkari, I am asking about: " + n + chr(10) + "Quantity: "))
-        items.append((k, n, "", f'<a class="p rv" href="{href}"><div class="ph"><img src="{UP}img/{k}.webp" alt="{e(n)}, design picture" width="480" height="480" loading="lazy"><span class="tag">Made to order</span></div>'
+        items.append((k, n, "", f'<a class="p" href="{href}"><div class="ph"><img src="{UP}img/{k}.webp" alt="{e(n)}, design picture" width="480" height="480" loading="lazy"><span class="tag">Made to order</span></div>'
                       f'<h3>{e(n)}</h3><p class="sh">Made to order · in bulk</p><p class="pr bo">Ask on WhatsApp</p></a>'))
     for it in OW:
         items.append((it["code"], it["name"], "", ow_card(it)))
     for it in NB:
         items.append((it["code"], it["name"], "", bx_card(it)))
     for gid, code, f, n in mto_items():
-        items.append((code, n, "", f'<a class="p rv" href="{mto_page(code)}"><div class="ph"><img src="{UP}img/m-{f}-600.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+        items.append((code, n, "", f'<a class="p" href="{mto_page(code)}"><div class="ph"><img src="{UP}img/m-{f}-600.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
                       f'<h3>{e(n)}</h3><p class="sh">Design {code} · made on order</p><p class="pr{"" if code in MTO_PRICE else " bo"}">{e(mto_pr(code)[0])}</p></a>'))
     for it in LST:
         items.append((it["code"], it["name"], it["cat"], lst_card(it)))
@@ -1744,25 +1446,23 @@ def all_cards():
     return out
 
 
-ASK_ARR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+ASK_ARR = ""
+
+
+HONEST = "Pictures are design pictures. Your piece is made after you order."  # once above every grid
 
 
 def clean_card(h):
-    """owner 22 Nov 18:20: lighter cards on home and category pages. The picture badge goes; its words stay as small grey text in the
-    line under the title (the footer note explains what "Made to order" / "Styled picture" / "plain photo" mean), unless that line already says made to order.
-    "... on WhatsApp" becomes a small outlined button; a real price stays, smaller."""
-    m = re.search(r'<span class="tag">([^<]*)</span>', h)
-    tag = m.group(1) if m else ""
-    if m:
-        h = h.replace(m.group(0), "", 1)
-    sh = re.search(r'<p class="sh">(.*?)</p>', h)
-    if tag and sh and not (tag.lower() == "made to order" and re.search(r"made (on|to) order", sh.group(1), re.I)):
-        h = h.replace(sh.group(0), f'<p class="sh">{sh.group(1)} · {tag[0].lower() + tag[1:]}</p>', 1)
+    """card = picture, name, design number, price or the ask button (22 Dec). The picture badge and "made on order" go:
+    the line above the grid says it once, and the product pages keep their picture labels."""
+    h = re.sub(r'<span class="tag">[^<]*</span>', "", h, count=1)
+    h = re.sub(r' · made (on|to) order(?=[<])', "", h, count=1)
+    h = h.replace('<p class="sh">Made to order · in bulk</p>', '<p class="sh">In bulk</p>', 1)
     pr = re.search(r'<p class="pr( bo)?">([^<]*WhatsApp[^<]*)</p>', h)
     if pr:
         label = "Get price on WhatsApp" if pr.group(2) == "Price on WhatsApp" else pr.group(2)  # owner D-335
         h = h.replace(pr.group(0), f'<p class="pr ask"><span>{label}</span></p>', 1)
-    return h.replace('<a class="p rv"', '<a class="p cc rv"', 1)
+    return h.replace('<a class="p"', '<a class="p cc"', 1)
 
 
 CARDS, CARD_BY = [], {}  # filled in main(), once every card builder exists
@@ -1783,8 +1483,8 @@ def menu_tree():
 
 def home_picks():
     keys = [k for k in HOME_PICKS if k in CARD_BY]
-    keys += [k for k in HOME_SPARE if k in CARD_BY and k not in keys][:max(0, 12 - len(keys))]
-    keys = keys[:12]
+    keys += [k for k in HOME_SPARE if k in CARD_BY and k not in keys][:max(0, 8 - len(keys))]
+    keys = keys[:8]
     return keys, "\n".join(CARD_BY[k][2] for k in keys)
 
 
@@ -1813,100 +1513,96 @@ def registered_html():
 
 def faq_html():
     rows = "".join(f'<details name="faq"><summary>{e(q)}{PLUS}</summary><p>{e(a)}</p></details>' for q, a in FAQ)
-    return f'<div class="faq rv">{rows}</div>'
+    return f'<div class="faq">{rows}</div>'
+
+
+# one plain picture for each of the six groups on the home page (all passed in photo_pass.csv)
+GROUP_PIC = {"trays": "m-n100-005-a", "tableware": "m-wooden-meena-tray-2", "home-decor": "m-wooden-candle-stand-6", "boxes": "m-sb-022-a",
+             "furniture": "m-bone-inlay-chest-1", "bathroom": "m-resin-bathroom-set-6"}
+
+
+def shot(n, cls, cap, alt, w, h, sizes):
+    return (f'<figure class="{cls}"><img src="{UP}img/workshop-{n}-800.webp" srcset="{UP}img/workshop-{n}-800.webp 800w, {UP}img/workshop-{n}.webp 1600w" sizes="{sizes}" '
+            f'alt="{alt}" width="{w}" height="{h}" loading="lazy" decoding="async"><figcaption>{cap}</figcaption></figure>')
 
 
 def page_home():
     pick_keys, cards = home_picks()
-    chips = "".join(f'<a href="{gp}.html">{e(g)}<span>{tot}</span></a>' for g, gp, ss, tot in menu_tree())
-    tiles = "".join(f'<a class="tile rv" href="{h}"><span class="tag">{lab}</span><img src="{UP}img/{k}.webp" alt="{e(alt)}" width="1200" height="1200" loading="lazy"><span class="cap">{e(t)}<small>{e(sub)}</small></span></a>' for k, t, sub, h, alt, lab in TILES)
-    byslug = {q["slug"]: q for q in PRODUCTS}
-    hero_top = mto_pr("OW-38")[0]  # owner 18 Nov: inlay drum table room shot is the first hero picture
-    slide0 = f'<a class="slide on" href="design-ow-38.html"><img src="{UP}img/m-bone-inlay-coffee-table-38-e.webp" alt="Round bone inlay drum coffee table with a black and white sunburst pattern, in a living room" width="1200" height="1200" fetchpriority=high><span class="tag">Design picture, made to order</span><span class="nm">Inlay drum coffee table<span>{hero_top}</span></span></a>'
-    slides = slide0 + "".join(
-        f'<a class="slide" href="{sl}.html"><img {LATER}="{UP}img/{k}.webp" alt="{e(next((a for kk, a, *_ in byslug[sl]["imgs"] if kk == k), byslug[sl]["name"]))}" width="1200" height="1200" decoding=async><span class="tag">Made to order</span><span class="nm">{e(byslug[sl]["name"])}<span>{bulk_line(sl) if byslug[sl].get("bulk_only") else rupee(byslug[sl]["price"])}</span></span></a>'
-        for i, (k, sl) in enumerate(SLIDES))
-    dots = '<button class="dot" type="button" data-i="0" aria-label="Show Inlay drum coffee table" aria-current=true><span>Inlay table</span></button>' + "".join(f'<button class="dot" type="button" data-i="{i + 1}" aria-label="Show {e(byslug[sl]["name"])}"><span>{e(byslug[sl]["name"].split(" Tray")[0].replace(" Floral", "").replace(" Resin", ""))}</span></button>' for i, (k, sl) in enumerate(SLIDES))
-    ribbon_items = ["Made in India since 2008", "Trays and boxes in bulk from 25 pieces", "Your name or logo from 50 pieces", "Made to order; sizes on request", "Finished by hand", "Order on WhatsApp"]
-    ribbon = "".join(f"<span>{e(t)}</span>" for t in ribbon_items * 2)
-    # the strip under "Made on order, in bulk": the first design of each made-to-order group (the six loose design pictures moved up into the grid)
-    first = {}
-    for gid, code, f, n in mto_items():
-        first.setdefault(gid, (code, f, n))
-    dz = "".join(f'<a class="rv" href="{mto_page(code)}"><div class="ph"><img src="{UP}img/m-{f}-600.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div><b>{e(n)}</b><i>{e(mto_pr(code)[0])}</i></a>'
-                 for code, f, n in (first[g] for g in ("painted", "bath", "bowls", "boards", "candles", "chests")))
+    cats = "".join(
+        f'<a class="ct" href="{ss[0][1] if len(ss) == 1 else gp}.html"><img src="{UP}img/{GROUP_PIC[gp]}-600.webp" alt="" width="600" height="600" loading="lazy"><b>{e(g)}</b><span>{tot} pieces</span></a>'
+        for g, gp, ss, tot in menu_tree())
+    bulk_rows = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
+                 ("Name or logo", "By laser, from 50 pieces of one design"),
+                 ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you"),
+                 ("Payment", "50% advance to start the order"),
+                 ("Delivery", "At the buyer's cost, quoted before dispatch")]
+    rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in bulk_rows)
     return head("Wooden & Resin Trays, Boxes in Bulk | Woodkari, India",
                 "Mango wood and resin trays and boxes from India, making since 2008. Bulk from 25 pieces, name or logo from 50, single pieces on WhatsApp.",
                 "", "fluted-front.jpg") + f"""<body>
 {header('all')}
 <main id="main">
-<p class="topline"><span>Every piece is made to order</span><span>Bulk from 25 pieces</span></p>
-<section class="hero">
-<div class="show">{slides}</div>
-<div class="hero-txt">
-<h1><span class="ln"><span>Made in</span></span><span class="ln"><span>India.</span></span></h1>
-<p class="fade">Wooden trays and resin pieces.<span class="more"> Making since 2008. Most of our orders are bulk: trays and boxes from 25 of one design. Single pieces too, on WhatsApp.</span></p>
-<div class="row fade d2"><a class="btn pri" href="#shop">Explore the collection{ARROW}</a><a class="btn inv" href="#shop">Explore the collection{ARROW}</a><a class="btn ghost" href="bulk.html">Bulk orders</a></div>
-<div class="dots fade d3" role="group" aria-label="Pictures">{dots}{PP}</div>
-</div>
-</section>
-<div class="ribbon" aria-hidden="true"><div class="track">{ribbon}</div></div>
-
-<section class="sec" id="shop"><div class="wrap">
-<div class="hdr rv"><div><h2 id="shop-t">Our best pieces</h2><p id="shop-n">Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.</p></div></div>
-<div class="grid">
-{cards}
-</div>
-<nav class="chips hchips" aria-label="Shop by kind">{chips}</nav>
-</div></section>
-
-<section class="band green" id="bulk"><div class="wrap split">
-<div class="fig wipe"><img src="{UP}img/navy-stack.webp" alt="Five navy and ivory floral trays stacked, for bulk orders" width="1200" height="1200" loading="lazy"><span class="tag">Made to order</span></div>
-<div class="rv">
-<h2>For hotels, shops and gifting.</h2>
-<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
-<ol class="steps">
-<li><b>Send the piece and the number</b><span>On WhatsApp or by mail, with your city.</span></li>
-<li><b>We send the price</b><span>A 50% advance starts the order.</span></li>
-<li><b>Made and sent</b><span>Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you the time. Delivery is at your cost, quoted before it leaves, unless the product page says the price includes delivery.</span></li>
-</ol>
-<div class="row"><a class="btn inv" href="{e(wa(BULK_MSG))}">{WA_ICON}Discuss your order</a><a class="btn ghost" href="bulk.html">Bulk orders in detail{ARROW}</a></div>
+<section><div class="wrap hero">
+<figure><img src="{UP}img/workshop-1-800.webp" srcset="{UP}img/workshop-1-800.webp 800w, {UP}img/workshop-1.webp 1600w" sizes="(min-width:900px) 55vw, 100vw" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" fetchpriority="high"><figcaption>Photo from our workshop</figcaption></figure>
+<div>
+<h1>Wooden trays, boxes and bowls, made to order.</h1>
+<p>Bulk orders from 25 pieces of one design. Your name or logo from 50. Single pieces too, on WhatsApp.</p>
+<div class="row"><a class="btn pri" href="designs.html">See the designs</a><a class="btn line" href="bulk.html">Bulk orders</a></div>
 </div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="hdr rv"><div><h2>Where they go</h2></div></div>
-<div class="tiles">{tiles}</div>
+<div class="hdr"><div><h2>What we make</h2><p>{HONEST}</p></div></div>
+<nav class="cats" aria-label="Shop by kind">{cats}</nav>
+</div></section>
+
+<section class="sec" id="shop"><div class="wrap">
+<div class="hdr"><div><h2>Our best pieces</h2><p>{HONEST} Prices are for one piece and delivery is extra, unless the product page says otherwise.</p></div></div>
+<div class="grid four">
+{cards}
+</div>
+</div></section>
+
+<section class="sec" id="bulk"><div class="wrap split" style="align-items:start">
+<div>
+<h2>For hotels, shops and gifting.</h2>
+<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
+<div class="row"><a class="btn pri" href="{e(wa(BULK_MSG))}">{WA_ICON}Discuss your order</a></div>
+<p><a class="lnk" href="bulk.html">Bulk orders in detail</a></p>
+</div>
+<table class="terms-t"><tbody>{rows}</tbody></table>
+</div></section>
+
+<section class="sec" id="workshop"><div class="wrap">
+<h2>The workshop</h2>
+<div class="wst">
+<p>Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand.</p>
+<p>Our resin trays are made with other makers near our workshop.</p>
+<p>Photos and a clip from our workshop.</p>
+</div>
+<div class="shots">
+{shot(2, "big", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 56vw, 92vw")}
+{shot(3, "s2", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 40vw, 46vw")}
+{shot(1, "s3", "A nine-compartment box frame being fitted.", "Hands fitting a nine-compartment wooden box frame in our workshop", 800, 450, "(min-width:900px) 32vw, 46vw")}
+<figure class="big vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
+</div>
 </div></section>
 
 <section class="sec" id="engraving"><div class="wrap split rev">
-<div class="fig wipe eng"><img src="{UP}img/engraved-logo.webp" alt="Wooden serving board with the Woodkari Exports logo engraved by laser, design picture" width="1200" height="1200" loading="lazy"><span class="tag">Design picture</span></div>
-<div class="rv">
+<div class="fig eng"><img src="{UP}img/engraved-logo.webp" alt="Wooden serving board with the Woodkari Exports logo engraved by laser, design picture" width="1200" height="1200" loading="lazy"><span class="tag">Design picture</span></div>
+<div>
 <h2>Your name or logo, by laser.</h2>
-<p class="lead">On 50 pieces or more of one design, we engrave a hotel name, a company logo or a couple's names: room trays for a hotel, boxes and boards for staff gifts or a wedding.</p>
+<p class="lead">On 50 pieces or more of one design, we engrave a hotel name, a company logo or a couple's names.</p>
 <div class="row"><a class="btn pri" href="{e(wa('Hello Woodkari, I want my name or logo engraved.' + chr(10) + 'Piece:' + chr(10) + 'Quantity: '))}">{WA_ICON}Ask about engraving</a></div>
 </div>
 </div></section>
 
-<section class="band stone" id="workshop"><div class="wrap ws">
-<div class="rv"><h2>The workshop</h2></div>
-<div class="rv">
-<p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
-</div>
-<div class="ws-media">
-<figure><img src="{UP}img/workshop-1-800.webp" srcset="{UP}img/workshop-1-800.webp 800w, {UP}img/workshop-1.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
-<figure><img src="{UP}img/workshop-2-800.webp" srcset="{UP}img/workshop-2-800.webp 800w, {UP}img/workshop-2.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Joining planks in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
-<figure><img src="{UP}img/workshop-3-800.webp" srcset="{UP}img/workshop-3-800.webp 800w, {UP}img/workshop-3.webp 1600w" sizes="(min-width:900px) 24vw, 46vw" alt="Wood held at a belt-driven wheel in our workshop" width="800" height="535" loading="lazy" decoding="async"></figure>
-<figure><video muted playsinline loop preload="none" poster="{UP}img/workshop-clip-poster.webp" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip.mp4" type="video/mp4"></video></figure>
-</div>
-</div></section>
-
 <section class="sec" id="questions"><div class="wrap split" style="align-items:start">
-<div class="rv"><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us on WhatsApp.</p></div>
+<div><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us on WhatsApp.</p></div>
 {faq_html()}
 </div></section>
 
-<section class="end"><div class="wrap rv">
+<section class="end"><div class="wrap">
 <h2>Tell us what you need.</h2>
 <p>The piece, the size and how many. We reply on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(HELLO))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}">{MAIL}{EMAIL}</a></div>
@@ -1929,7 +1625,7 @@ def page_product(p):
         btn = "Order on WhatsApp"
         stick_l = rupee(p["price"])
     figs = "".join(
-        f'<figure><img src="{UP}img/{k}.webp" alt="{e(alt)}" width="1200" height="1200"{(" style=" + chr(34) + "view-transition-name:pic" + chr(34)) if k == p["card"][0] else ""}{"" if i == 0 else " loading=lazy"}><figcaption>{e(cap)}</figcaption></figure>'
+        f'<figure><img src="{UP}img/{k}.webp" alt="{e(alt)}" width="1200" height="1200"{"" if i == 0 else " loading=lazy"}><figcaption>{e(cap)}</figcaption></figure>'
         for i, (k, alt, cap) in enumerate(p["imgs"]))
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in p["facts"])
     offer = {"@type": "Offer", "priceCurrency": "INR", "availability": "https://schema.org/MadeToOrder"}
@@ -1947,7 +1643,7 @@ def page_product(p):
         notes += '<p class="note">Delivery is extra. We tell you the amount on WhatsApp.</p>'
     if p.get("mto"):
         notes += '<p class="note">Made to order. We tell you the making time on WhatsApp.</p>'
-    more = "\n".join(card(q) for q in [x for x in PRODUCTS if x["slug"] != p["slug"]][:3])
+    more = "\n".join(clean_card(card(q)) for q in [x for x in PRODUCTS if x["slug"] != p["slug"]][:3])
     ogimg = {"fluted-box-tray": "fluted-front.jpg", "room-tray": "room-front.jpg"}.get(p["slug"], p["imgs"][0][0] + ".webp")
     bulk_l = "" if p.get("bulk_only") else '<a class="lnk more-l" href="bulk.html">Need 25 or more? Bulk orders' + ARROW + '</a>'
     pr = "" if p.get("bulk_only") else (f" {rupee(p['price'])} / {p['unit']}." if p.get('unit') else f" One piece {rupee(p['price'])}.")
@@ -1969,7 +1665,7 @@ def page_product(p):
 {bulk_l}
 </div>
 </div>
-<section class="sec"><div class="hdr rv"><div><h2>More pieces</h2></div></div><div class="grid more3">
+<section class="sec"><div class="hdr"><div><h2>More pieces</h2><p>{HONEST}</p></div></div><div class="grid more3">
 {more}
 </div></section>
 </div></main>
@@ -1998,7 +1694,7 @@ def page_design(gid, pre, title, line, items, i):
     msg = mto_msg(code, n)
     pics = mto_pics(f)
     figs = "".join(
-        f'<figure><img src="{UP}img/{k}.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}{"" if j == 0 else ", another view"}" width="1200" height="1200"{(" style=" + chr(34) + "view-transition-name:pic" + chr(34)) if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
+        f'<figure><img src="{UP}img/{k}.webp" alt="{e(MTO_ALT.get(code, n + ", design picture"))}{"" if j == 0 else ", another view"}" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
         for j, k in enumerate(pics))
     if code in MTO_SIZES:
         fl = [("Design", code), ("Kind", title), ("Made", "On order")] + [(f"Size {sz}", rupee(pp)) for sz, pp in MTO_SIZES[code]]
@@ -2007,9 +1703,9 @@ def page_design(gid, pre, title, line, items, i):
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in fl)
     pr_txt, pr_note = mto_pr(code)
     others = [(j, x) for j, x in enumerate(items, MTO_START.get(gid, 1)) if j != i and f"{pre}-{j}" not in MTO_HOLD][:3]
-    more = "\n".join(
-        f'<a class="p rv" href="{mto_page(f"{pre}-{j}")}"><div class="ph"><img src="{UP}img/m-{ff}-600.webp" alt="{e(MTO_ALT.get(f"{pre}-{j}", nn + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
-        f'<h3>{e(nn)}</h3><p class="sh">Design {pre}-{j} · made on order</p><p class="pr{"" if f"{pre}-{j}" in MTO_PRICE else " bo"}">{e(mto_pr(f"{pre}-{j}")[0])}</p></a>'
+    more = "\n".join(clean_card(
+        f'<a class="p" href="{mto_page(f"{pre}-{j}")}"><div class="ph"><img src="{UP}img/m-{ff}-600.webp" alt="{e(MTO_ALT.get(f"{pre}-{j}", nn + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+        f'<h3>{e(nn)}</h3><p class="sh">Design {pre}-{j} · made on order</p><p class="pr{"" if f"{pre}-{j}" in MTO_PRICE else " bo"}">{e(mto_pr(f"{pre}-{j}")[0])}</p></a>')
         for j, (ff, nn) in others)
     lede = MTO_TEXT.get(code) or f"Design {code}. {line}"
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code,
@@ -2036,11 +1732,11 @@ def page_design(gid, pre, title, line, items, i):
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
-<section class="sec"><div class="hdr rv"><div><h2>More {e(title.lower())}</h2></div></div><div class="grid more3">
+<section class="sec"><div class="hdr"><div><h2>More {e(title.lower())}</h2><p>{HONEST}</p></div></div><div class="grid more3">
 {more}
 </div></section>
 </div></main>
-<div class="stick"><b>{e(pr_txt)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{"Order on WhatsApp" if pr_note else "Ask on WhatsApp"}</a></div>
+<div class="stick">{"<b>" + e(pr_txt) + "</b>" if pr_note else ""}<a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{"Order on WhatsApp" if pr_note else "Ask the price on WhatsApp"}</a></div>
 {footer()}
 <script type="application/ld+json">{ld}</script>
 </body></html>
@@ -2196,7 +1892,7 @@ def ow_card(it, anchor=False):
     top, _ = ow_price_lines(it)
     pr = f'<p class="pr">{top}</p>'
     aid = f' id="{it["code"]}"' if anchor else ""
-    return (f'<a class="p rv"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{ow_key(it["code"])}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+    return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{ow_key(it["code"])}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
             f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · mango wood</p>{pr}</a>')
 
 
@@ -2272,15 +1968,18 @@ def page_ow(it):
         meta_price = ds["meta"]
         first_line = f'<p class="mto-line">{e(ds["first"])}</p>\n'
         order_block += "\n" + trust_block(live)
+    ask = top == "Price on WhatsApp"
+    if ask:
+        btn = stick_btn = "Ask the price on WhatsApp"
     meta_wood = "Mango wood, other woods on request." if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO
     shown = [(x, v) for x, v in zip("abcdef", it["views"]) if x not in it.get("skip", "")]
     keys = [ow_key(code, x) for x, _ in shown]
     figs = "".join(
-        f'<figure><img src="{UP}img/{k}.webp" alt="{e(n)}, {e(v)}, design picture" width="1200" height="1200"{(" style=" + chr(34) + "view-transition-name:pic" + chr(34)) if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
+        f'<figure><img src="{UP}img/{k}.webp" alt="{e(n)}, {e(v)}, design picture" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
         for j, (k, (_, v)) in enumerate(zip(keys, shown)))
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in
                     [("Design", code), ("Material", OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO), ("Size", it.get("size", OW_SIZE)), ("Made", "On order")])
-    more = "\n".join(ow_card(x) for x in ([x for x in OW if x["code"] != code and ow_wood(x) == ow_wood(it)] + [x for x in OW if ow_wood(x) != ow_wood(it)])[:3])
+    more = "\n".join(clean_card(ow_card(x)) for x in ([x for x in OW if x["code"] != code and ow_wood(x) == ow_wood(it)] + [x for x in OW if ow_wood(x) != ow_wood(it)])[:3])
     lede = f"Design {code}. {it['what']}"
     offer = {"@type": "Offer", "priceCurrency": "INR", "availability": "https://schema.org/MadeToOrder"}
     if it["price"]:
@@ -2294,7 +1993,7 @@ def page_ow(it):
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n + (f", pack of {it['pack']}" if it.get("pack") else ""), "sku": code,
                      "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{lede} {OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO}", "material": "Mango wood",
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
-    stick = stick_ds if live else f'<div class="stick"><b>{e(stick_l)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{stick_btn}</a></div>'
+    stick = stick_ds if live else f'<div class="stick">{"" if ask else "<b>" + e(stick_l) + "</b>"}<a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{stick_btn}</a></div>'
     out = head(fit_title(seo_name(OW_GID if ow_wood(it) == "acacia" else "mango", n), code), fit(f"{it['what']} Design {code}. {meta_wood} Made to order. {meta_price}", f"{it['what']} {meta_wood} Made to order. {meta_price}"),
                 mto_page(code), f"{keys[0]}-600.webp") + f"""<body class="has-stick">
 {header('mto')}
@@ -2310,7 +2009,7 @@ def page_ow(it):
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
-<section class="sec"><div class="hdr rv"><div><h2>{"More in mango wood" if ow_wood(it) == "acacia" else "More made to order"}</h2></div></div><div class="grid more3">
+<section class="sec"><div class="hdr"><div><h2>{"More in mango wood" if ow_wood(it) == "acacia" else "More made to order"}</h2><p>{HONEST}</p></div></div><div class="grid more3">
 {more}
 </div></section>
 </div></main>
@@ -2327,7 +2026,7 @@ def page_ow(it):
 def lst_card(it, anchor=False):
     aid = f' id="{it["code"]}"' if anchor else ""
     pr = e(it["price_text"])
-    return (f'<a class="p rv"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{it["pics"][0][1]}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+    return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{it["pics"][0][1]}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
             f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · made on order</p><p class="pr">{pr}</p></a>')
 
 
@@ -2344,12 +2043,14 @@ def page_lst(it):
         price = f'<p class="pr">{e(top)}</p>\n<p class="note">Delivery extra.</p>'
         meta_price = top + "."
     keys = [k for _, k, _ in it["pics"]]
+    ask = top == "Price on WhatsApp"
+    btn = "Ask the price on WhatsApp" if ask else "Order on WhatsApp"
     figs = "".join(
-        f'<figure><img src="{UP}img/{k}.webp" alt="{e(n)}{LST_VIEWS.get(x, "")}, design picture" width="1200" height="1200"{(" style=" + chr(34) + "view-transition-name:pic" + chr(34)) if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
+        f'<figure><img src="{UP}img/{k}.webp" alt="{e(n)}{LST_VIEWS.get(x, "")}, design picture" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
         for j, (x, k, _) in enumerate(it["pics"]))
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in
                     [("Design", code), ("Material", it["material"]), ("Size", it["size"]), ("Minimum order", it["moq"]), ("Made", "On order")])
-    more = "\n".join(lst_card(x) for x in [y for y in LST if y["cat"] == it["cat"] and y["code"] != code][:3])
+    more = "\n".join(clean_card(lst_card(x)) for x in [y for y in LST if y["cat"] == it["cat"] and y["code"] != code][:3])
     gid = lst_gid(it["cat"])
     offer = {"@type": "Offer", "priceCurrency": "INR", "availability": "https://schema.org/MadeToOrder"}
     if it["price"]:
@@ -2368,42 +2069,70 @@ def page_lst(it):
 <h1>{e(n)}</h1>
 {price}
 <p class="note">Made to order. We tell you the making time on WhatsApp.</p>
-<div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}Order on WhatsApp</a></div>
+<div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}{btn}</a></div>
 <p class="lede">{e(it["what"])}</p>
 <ul class="facts">{facts}</ul>
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
-{('<section class="sec"><div class="hdr rv"><div><h2>More made to order</h2></div></div><div class="grid more3">' + more + '</div></section>') if more else ''}
+{('<section class="sec"><div class="hdr"><div><h2>More made to order</h2><p>' + HONEST + '</p></div></div><div class="grid more3">' + more + '</div></section>') if more else ''}
 </div></main>
-<div class="stick"><b>{e(top)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Order on WhatsApp</a></div>
+<div class="stick">{"" if ask else "<b>" + e(top) + "</b>"}<a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{btn}</a></div>
 {footer()}
 <script type="application/ld+json">{ld}</script>
 </body></html>
 """
 
 
-def page_designs():
-    OW_AC = [x for x in OW if ow_wood(x) == "acacia"]
-    OW_MG = [x for x in OW if ow_wood(x) == "mango"]
-    chips = f'<a href="#g-{OW_GID}">{e(OW_CHIP)}<span>{len(OW_AC) + len(OW_MG)}</span></a>' + (f'<a href="#g-{BX_GID}">{e(BX_CHIP)}<span>{len(BX)}</span></a>' if BX else "") + "".join(f'<a href="#g-{gid}">{e(title)}<span>{len(items)}</span></a>' for gid, pre, title, line, items in MTO).replace('Painted trays and bowls<span>%d</span>' % 9, 'Painted trays and bowls<span>%d</span>' % (9 + len(PXL)))
-    groups = [f'<section class="sec mto" id="g-{OW_GID}"><span id="g-mango"></span><div class="wrap">\n<div class="hdr rv"><div><h2>{e(OW_TITLE)}</h2><p>{e(OW_LINE)}</p></div></div>\n<div class="grid four">{"".join(ow_card(it, True) for it in OW_AC + OW_MG)}</div>\n</div></section>',
-              f'<section class="sec mto" id="g-{BX_GID}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(BX_TITLE)}</h2><p>{e(BX_LINE)}</p></div></div>\n<div class="grid four">{"".join(bx_card(it, True) for it in BX)}</div>\n</div></section>']
-    if not BX:
-        groups = [g for g in groups if f'id="g-{BX_GID}"' not in g]
+# nouns for the "Show all N ..." buttons
+GROUP_NOUN = {"trays": "trays", "tableware": "tableware pieces", "home-decor": "home decor pieces", "boxes": "boxes", "furniture": "furniture pieces", "bathroom": "bathroom pieces"}
+DESIGNS_PRICE_LINE = "Some designs show a price. For the others, ask us on WhatsApp with the design number."
+
+
+def more_btn(n, noun):
+    return f'<p class="more-w" hidden><button class="btn line" type="button">Show all {n} {e(noun)}</button></p>'
+
+
+def old_design_groups():
+    """the group ids designs.html had before 22 Dec (design pages and llms.txt link to them) -> the codes each one held"""
+    old = {}
+    add = lambda gid, codes: old.setdefault(gid, []).extend(codes)
+    add(OW_GID, [x["code"] for x in OW])
+    add("mango", [x["code"] for x in OW if ow_wood(x) == "mango"])
+    add(BX_GID, [x["code"] for x in BX])
     for cat in lst_cats():
-        its = [x for x in LST if x["cat"] == cat]
-        chips += f'<a href="#g-{lst_gid(cat)}">{e(cat)}<span>{len(its)}</span></a>'
-        groups.append(f'<section class="sec mto" id="g-{lst_gid(cat)}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(cat)}</h2><p>Made to order in India. Price on WhatsApp unless shown.</p></div></div>\n<div class="grid four">{"".join(lst_card(x, True) for x in its)}</div>\n</div></section>')
+        add(lst_gid(cat), [x["code"] for x in LST if x["cat"] == cat])
     for gid, pre, title, line, items in MTO:
-        cards = "".join(
-            f'<a class="p rv" id="{pre}-{i}" href="{mto_page(f"{pre}-{i}")}"><div class="ph"><img src="{UP}img/m-{f}-600.webp" alt="{e(MTO_ALT.get(f"{pre}-{i}", n + ", design picture"))}" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
-            f'<h3>{e(n)}</h3><p class="sh">Design {pre}-{i} · made on order</p><p class="pr{"" if f"{pre}-{i}" in MTO_PRICE else " bo"}">{e(mto_pr(f"{pre}-{i}")[0])}</p></a>'
-            for i, (f, n) in enumerate(items, MTO_START.get(gid, 1)) if f"{pre}-{i}" not in MTO_HOLD)
+        add(gid, [f"{pre}-{i}" for i in range(MTO_START.get(gid, 1), MTO_START.get(gid, 1) + len(items)) if f"{pre}-{i}" not in MTO_HOLD])
         if gid == "painted":
-            cards += "".join(bx_card(it, True) for it in PXL)
-            line = line + " " + PX_LINE
-        groups.append(f'<section class="sec mto" id="g-{gid}"><div class="wrap">\n<div class="hdr rv"><div><h2>{e(title)}</h2><p>{e(line)}</p></div></div>\n<div class="grid four">{cards}</div>\n</div></section>')
+            add(gid, [x["code"] for x in PXL])
+    return old
+
+
+def page_designs():
+    skip = {p["slug"] for p in PRODUCTS} | {k for k, _ in DESIGNS}  # these have no design number and were never on this page
+    by = {}
+    for k, n, sp, h in CARDS:
+        if k not in skip:
+            by.setdefault(SUB_OF[sp], []).append((k, h.replace('<a class="p cc"', f'<a class="p cc" id="{k}"', 1) if f' id="{k}"' not in h else h))
+    assert sum(len(v) for v in by.values()) == ALL_N, "designs.html must hold every design"
+    anchors = {}
+    for gid, codes in old_design_groups().items():
+        if not codes:
+            continue
+        have = set(codes)
+        gp = max(by, key=lambda g: sum(1 for k, _ in by[g] if k in have))
+        first = next(k for k, _ in by[gp] if k in have)
+        anchors.setdefault(gp, []).append(f'<span class="anc" id="g-{gid}" data-go="{first}"></span>')
+    chips, groups = "", []
+    for g, gp, subs in TAX:
+        its = by.get(gp)
+        if not its:
+            continue
+        n = len(its)
+        chips += f'<a href="#c-{gp}">{e(g)}<span>{n}</span></a>'
+        more = more_btn(n, GROUP_NOUN[gp]) if n > 8 else ""
+        groups.append(f'<section class="sec mto c8" id="c-{gp}"{" data-more=8" if n > 8 else ""}><div class="wrap">{"".join(anchors.get(gp, []))}\n<div class="hdr"><div><h2>{e(g)}</h2></div></div>\n<div class="grid four">{"".join(h for _, h in its)}</div>{more}\n</div></section>')
     return head("Made to Order Trays, Bowls, Boards, Candle Stands | Woodkari",
                 f"{ALL_N} designs made on order: mango wood trays, painted trays and bowls, resin bathroom sets and tableware, wooden boards, candle stands and inlay chests.",
                 "designs.html", "m-og.jpg") + f"""<body>
@@ -2411,11 +2140,11 @@ def page_designs():
 <main id="main">
 <section><div class="wrap mh">
 <h1>Made on order.</h1>
-<p>{ALL_N} more designs. Every picture here is a design picture, made to show the piece. Every design shows its price; open one and order on WhatsApp.</p>
+<p>{ALL_N} designs. {HONEST} {DESIGNS_PRICE_LINE}</p>
 <nav class="chips" aria-label="Kinds of pieces">{chips}</nav>
 </div></section>
 {chr(10).join(groups)}
-<section class="end"><div class="wrap rv">
+<section class="end"><div class="wrap">
 <h2>Not the one you want?</h2>
 <p>Send us a picture of the piece, the size and how many. We reply on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(HELLO))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}">{MAIL}{EMAIL}</a></div>
@@ -2490,13 +2219,13 @@ def cat_page(slug, title, subs, group=None):
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0">{crumb}</p>
 <h1>{e(h1)}</h1>
-<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. Every piece is made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.</p>
+<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} Prices are for one piece and delivery is extra, unless the product page says otherwise.</p>
 {chips}
 </div></section>
-<section class="sec cat"><div class="wrap">
-<div class="grid four">{"".join(h for _, _, h in cards)}</div>
+<section class="sec cat c24" id="list"{" data-more=24" if n > 24 else ""}><div class="wrap">
+<div class="grid four">{"".join(h for _, _, h in cards)}</div>{more_btn(n, title.lower() if re.search("trays|boxes|bowls|boards|coasters|holders|stands|sets|chests|rings|lamps|clocks|mirrors|jugs", title.lower()) else "pieces") if n > 24 else ""}
 </div></section>
-<section class="end"><div class="wrap rv">
+<section class="end"><div class="wrap">
 <h2>Not the one you want?</h2>
 <p>Send us a picture of the piece, the size and how many. We reply on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(HELLO))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}">{MAIL}{EMAIL}</a></div>
@@ -2626,19 +2355,19 @@ def page_bulk():
 <p>Bulk is most of our work. We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}?subject=Bulk%20order">{MAIL}Email us</a></div>
 </div>
-<div class="fig wipe"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Styled picture</span></div>
+<div class="fig"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Styled picture</span></div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="hdr rv"><div><h2>What we make in bulk</h2></div></div>
+<div class="hdr"><div><h2>What we make in bulk</h2><p>{HONEST}</p></div></div>
 <div class="grid four">
-<a class="p rv" href="navy-ivory-floral-tray.html"><div class="ph"><img src="{UP}img/navy-front-600.webp" alt="Navy and ivory floral resin tray" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div><h3>Resin trays</h3><p class="sh">Made to order in India</p></a>
-<a class="p rv" href="{e(wa("Hello Woodkari, I am asking about engraved serving boards.\nCompany:\nQuantity: "))}"><div class="ph"><img src="{UP}img/d-engraved-600.webp" alt="Wooden serving board with a logo engraved, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div><h3>Engraved serving boards</h3><p class="sh">Your logo by laser, from 50</p></a>
+<a class="p" href="navy-ivory-floral-tray.html"><div class="ph"><img src="{UP}img/navy-front-600.webp" alt="Navy and ivory floral resin tray" width="600" height="600" loading="lazy"></div><h3>Resin trays</h3><p class="sh">Made to order in India</p></a>
+<a class="p" href="{e(wa("Hello Woodkari, I am asking about engraved serving boards.\nCompany:\nQuantity: "))}"><div class="ph"><img src="{UP}img/d-engraved-600.webp" alt="Wooden serving board with a logo engraved, design picture" width="600" height="600" loading="lazy"></div><h3>Engraved serving boards</h3><p class="sh">Your logo by laser, from 50</p></a>
 </div>
 </div></section>
 
 <section class="band stone"><div class="wrap split" style="align-items:start">
-<div class="rv">
+<div>
 <h2>Terms</h2>
 <ul class="facts" style="margin-top:26px">
 <li><b>Minimum</b><span>Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us</span></li>
@@ -2649,7 +2378,7 @@ def page_bulk():
 <li><b>Delivery</b><span>At the buyer's cost, quoted before dispatch</span></li>
 </ul>
 </div>
-<div class="rv">
+<div>
 <h2>How it starts</h2>
 <ol class="steps">
 <li><b>Send the piece and the number</b><span>On WhatsApp or by mail, with your city.</span></li>
@@ -2661,12 +2390,12 @@ def page_bulk():
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="hdr rv"><div><h2>For trade buyers</h2><p>Shops, hotels, gifting companies and importers: what we make, sizes, terms and how to ask for a quote.</p></div></div>
+<div class="hdr"><div><h2>For trade buyers</h2><p>Shops, hotels, gifting companies and importers: what we make, sizes, terms and how to ask for a quote.</p></div></div>
 <div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}</div>
 </div></section>
 
 <section class="sec" id="questions"><div class="wrap split" style="align-items:start">
-<div class="rv"><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us on WhatsApp.</p></div>
+<div><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us on WhatsApp.</p></div>
 {faq_html()}
 </div></section>
 </main>
@@ -2756,11 +2485,11 @@ def page_trade(t):
 </div></section>
 
 <section class="band stone"><div class="wrap split" style="align-items:start">
-<div class="rv">
+<div>
 <h2>What we make</h2>
 <ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in t["what"])}</ul>
 </div>
-<div class="rv">
+<div>
 <h2>Sizes on our designs</h2>
 <ul class="facts sz" style="margin-top:26px">{size_rows}</ul>
 <p class="lead" style="margin-top:18px">Every piece is made to order, so other sizes can be made.</p>
@@ -2768,17 +2497,17 @@ def page_trade(t):
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="hdr rv"><div><h2>Some of our designs</h2><p>Designs from our makers. {total} designs in all; ask for the price on any of them.</p></div></div>
+<div class="hdr"><div><h2>Some of our designs</h2><p>Designs from our makers. {total} designs in all; ask for the price on any of them. {HONEST}</p></div></div>
 <div class="grid four">{"".join(cards)}</div>
 <div class="row" style="margin-top:22px"><a class="btn line" href="{t['cat']}">See all {total} designs{ARROW}</a></div>
 </div></section>
 
 <section class="band stone"><div class="wrap split" style="align-items:start">
-<div class="rv">
+<div>
 <h2>Trade terms</h2>
 <ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in TRADE_TERMS)}</ul>
 </div>
-<div class="rv">
+<div>
 <h2>How to ask for a quote</h2>
 <ol class="steps">
 <li><b>Send the design and the number</b><span>A link to the design or a photo, the size, the quantity, your country and city, and whether you want your name or logo on it.</span></li>
@@ -2790,8 +2519,8 @@ def page_trade(t):
 </div></section>
 
 <section class="sec" id="workshop"><div class="wrap ws">
-<div class="rv"><h2>The workshop</h2></div>
-<div class="rv">
+<div><h2>The workshop</h2></div>
+<div>
 <p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
 </div>
 <div class="ws-media">
@@ -2801,7 +2530,7 @@ def page_trade(t):
 </div>
 </div></section>
 
-<section class="end"><div class="wrap rv">
+<section class="end"><div class="wrap">
 <h2>Tell us what you need.</h2>
 <p>The design, the size and how many. We reply by email or on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}{EMAIL}</a><a class="btn line" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a></div>
@@ -2810,6 +2539,25 @@ def page_trade(t):
 {footer()}
 <script type="application/ld+json">{ORG_ONLY_LD}</script>
 <script type="application/ld+json">{crumb}</script>
+</body></html>
+"""
+
+
+def page_404():
+    """GitHub Pages serves this for any missing address, at any depth: <base> keeps the relative links working"""
+    base = "/" if OUT == "." else f"/{OUT}/"
+    h = head("Page not found | Woodkari", "This page is not on the Woodkari site.", "404.html", "bulk-hero.webp")
+    h = h.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<base href="{base}">\n<meta name="robots" content="noindex">', 1)
+    return h + f"""<body>
+{header('404').replace('href="#main"', 'href="404.html#main"')}
+<main id="main">
+<section class="sec"><div class="wrap terms">
+<h1>This page is not here.</h1>
+<p>The link may be old. Look through the designs, or ask us.</p>
+<div class="row"><a class="btn pri" href="designs.html">See the designs</a><a class="btn line" href="bulk.html">Bulk orders</a><a class="btn line" href="{e(wa(HELLO))}">{WA_ICON}Ask on WhatsApp</a></div>
+</div></section>
+</main>
+{footer()}
 </body></html>
 """
 
@@ -2833,7 +2581,7 @@ def llms_txt():
          "## Main pages", "",
          f"- [Home and shop]({SITE}/): trays and boxes, mango wood from our workshop, and resin trays made to order. Prices are for one piece and delivery is extra, unless the product page says otherwise.",
          f"- [Bulk and hotel orders]({SITE}/bulk.html): bulk orders from 25 pieces, for hotels, gifting companies, shops and importers.",
-         f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. Every design shows its price; order on WhatsApp.", "",
+         f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. {DESIGNS_PRICE_LINE}", "",
          "## Pieces", ""]
     L += [f"- [{p['name']}]({SITE}/{p['slug']}.html): {p['short']}; {price(p)}" for p in PRODUCTS]
     L += ["", "## Made to order designs, by kind", "",
@@ -2875,6 +2623,7 @@ def main():
     w("site.js", JS.strip() + "\n")
     w("index.html", page_home())
     w("bulk.html", page_bulk())
+    w("404.html", page_404())
     w("terms.html", page_terms())
     for _n, _f in (("privacy.html", page_privacy), ("refund-cancellation.html", page_refund), ("shipping.html", page_shipping), ("contact.html", page_contact), ("about.html", page_about)):
         w(_n, _f())

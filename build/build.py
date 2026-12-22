@@ -785,9 +785,9 @@ body:has(dialog[open]){overflow:hidden}
 .band.stone .steps,.band.stone .steps li,.band.stone .facts,.band.stone .facts li{border-color:#d9d4c8}
 
 /* product grid */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 12px}
-@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:56px 28px}}
-.grid.four{grid-template-columns:1fr 1fr}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 28px}}
+.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:760px){.grid.four{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:759px){.grid.more3 .p:nth-child(3){display:none}}
@@ -1018,16 +1018,14 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 .terms-t{width:100%;border-collapse:collapse;border-top:1px solid var(--line);font-size:16px;text-align:left}
 .terms-t th,.terms-t td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .terms-t th{width:8.2em;padding-right:12px;font-weight:500;color:var(--soft);text-align:left}
-/* the workshop: plain paragraphs, then three real photos in uneven sizes and the silent clip */
+/* the workshop: plain paragraphs, then the silent clip and two real photos in equal boxes */
 .wst{max-width:40em}.wst p{margin:12px 0 0}
 .shots{display:grid;gap:20px;margin-top:28px}
 .shots figure{margin:0}
-.shots img,.shots video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r);background:var(--stone)}
-/* desktop: clip on the left, two photos stacked on the right, one block with level top and bottom */
-@media(min-width:900px){.shots{grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:20px}
- .shots .vid{grid-column:1;grid-row:1/3;display:flex;flex-direction:column}
- .shots .vid video{flex:1 1 0;min-height:0;aspect-ratio:auto;height:100%}
- .shots .s2{grid-column:2;grid-row:1}.shots .s3{grid-column:2;grid-row:2}}
+.shots img,.shots video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r);background:var(--stone)}
+/* three equal boxes in a row: the 720p clip stays sharp at this size */
+@media(min-width:700px){.shots{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:900px){.shots{gap:20px}}
 .ws-media{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
 .ws-media figure{margin:0;border-radius:var(--r);overflow:hidden;background:var(--stone);aspect-ratio:4/3}
 .ws-media img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1585,7 +1583,7 @@ def page_home():
 <p>Photos and a clip from our workshop.</p>
 </div>
 <div class="shots">
-<figure class="vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-2.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
+<figure class="vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-3.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
 {shot(2, "s2", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 33vw, 92vw")}
 {shot(3, "s3", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 33vw, 92vw")}
 </div></section>

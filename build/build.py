@@ -2660,6 +2660,11 @@ def page_bulk():
 </div>
 </div></section>
 
+<section class="sec"><div class="wrap">
+<div class="hdr rv"><div><h2>For trade buyers</h2><p>Shops, hotels, gifting companies and importers: what we make, sizes, terms and how to ask for a quote.</p></div></div>
+<div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}</div>
+</div></section>
+
 <section class="sec" id="questions"><div class="wrap split" style="align-items:start">
 <div class="rv"><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us on WhatsApp.</p></div>
 {faq_html()}
@@ -2667,6 +2672,144 @@ def page_bulk():
 </main>
 {footer()}
 <script type="application/ld+json">{ORG_ONLY_LD}</script>
+</body></html>
+"""
+
+
+# Trade pages (22 Dec, owner's list job 20): one English page each for trays, boxes and bowls, for shops, hotels, gifting companies
+# and buyers abroad. Every line repeats what the site or the listing rows already say; no price, certificate or export claim.
+TRADE = [
+    dict(slug="wholesale-trays", kind="trays", subs=["wooden-trays", "resin-trays", "inlay-trays", "painted-trays"], cat="trays.html",
+         title="Wholesale Wooden, Resin and Inlay Trays | Woodkari India",
+         desc="Trays made to order in India by Woodkari Exports for shops, hotels, gifting companies and importers: mango wood, resin, bone inlay, painted. From 25 pieces.",
+         h1="Trays for trade buyers.",
+         lead="We make trays to order in India for shops, hotels, gifting companies and importers. Send the design, the size and the number, and we reply with the price and the making time.",
+         what=[("Wooden trays", "Mango wood, cut on a CNC router and finished by hand. Other woods on request."),
+               ("Resin trays", "Resin on wood or MDF, made with other makers near our workshop."),
+               ("Inlay trays", "Bone inlay and mother-of-pearl inlay on wood or MDF."),
+               ("Painted trays", "Painted, meena (enamel) and printed trays on wood or MDF.")]),
+    dict(slug="wholesale-boxes", kind="boxes", subs=["gift-and-storage-boxes", "jewellery-boxes", "tissue-boxes"], cat="boxes.html",
+         title="Wholesale Wooden and Bone Inlay Boxes | Woodkari India",
+         desc="Boxes made to order in India by Woodkari Exports: bone inlay, mango wood, resin and mother-of-pearl; gift, jewellery and tissue boxes. From 25 pieces.",
+         h1="Boxes for trade buyers.",
+         lead="We make boxes to order in India for shops, hotels, gifting companies and importers. Send the design, the size and the number, and we reply with the price and the making time.",
+         what=[("Bone inlay boxes", "Bone inlay on wood, in black and white and in dyed colours."),
+               ("Wooden boxes", "Mango wood and other wood; laser-cut MDF for some designs."),
+               ("Resin boxes", "Resin on MDF or wood."),
+               ("Mother-of-pearl boxes", "Mother-of-pearl inlay on wood or MDF.")]),
+    dict(slug="wholesale-bowls", kind="bowls", subs=["bowls"], cat="bowls.html",
+         title="Wholesale Wooden and Resin Bowls | Woodkari India",
+         desc="Bowls and platters made to order in India by Woodkari Exports: mango wood, poured resin and enamel print. Most designs from 25 pieces.",
+         h1="Bowls for trade buyers.",
+         lead="We make bowls and platters to order in India for shops, hotels, gifting companies and importers. Send the design, the size and the number, and we reply with the price and the making time.",
+         what=[("Wooden bowls", "Mango wood, finished by hand."),
+               ("Resin bowls", "Poured resin, or resin on wood."),
+               ("Printed bowls", "Mango wood with an enamel print.")]),
+]
+TRADE_TERMS = [
+    ("Minimum order", "Most designs: 25 pieces of one design. Some sets have a higher minimum; the design page shows it."),
+    ("Size", "Made to order; sizes on request. Send the size you need."),
+    ("Name or logo", "By laser, on wooden pieces, from 50 pieces of one design."),
+    ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you when you ask."),
+    ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
+    ("Payment", "50% advance to start the order; the rest before dispatch."),
+    ("Delivery", "At the buyer's cost, quoted before dispatch. Outside India: tell us your country and we reply with what we can do."),
+]
+
+
+def trade_sizes(subs, n=8):
+    """(name, size, material, page) of listed designs in these type pages whose size is printed with a number"""
+    out = []
+    for it in LST:
+        if sub_of(it["code"], it["name"], it["cat"]) in subs and re.search(r"\d", it["size"]) and mto_page(it["code"]) in TRADE_PAGES_OK:
+            out.append((it["name"], it["size"], it["material"], mto_page(it["code"])))
+    return out[:n]
+
+
+TRADE_PAGES_OK = set()  # filled in main(): the design pages that are built
+
+
+def page_trade(t):
+    mine = [(k, h) for k, n, sp, h in CARDS if sp in t["subs"]]
+    total = len(mine)
+    # pictures: only Uzaif's own photos (D-758, "only OUR pictures"); other design pictures and the four resin tray photos (origin not proven, D-404, D-811) stay off these pages
+    pick = [h for k, h in mine if k.startswith("UZ-")]
+    cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", h, flags=re.S) for h in pick[:8]]  # no prices on trade pages
+    sizes = trade_sizes(t["subs"])
+    # one line per design, the whole row a link (44 px+ tap area); a long name would not fit the narrow label column of .facts on a phone
+    size_rows = "".join(f'<li><a href="{pg}"><b>{e(nm)}</b><span>{e(sz)} · {e(mat)}</span></a></li>' for nm, sz, mat, pg in sizes)
+    msg = f"Hello Woodkari, I want a quote for {t['kind']}.\nCompany:\nCountry and city:\nDesign:\nSize:\nQuantity: "
+    mail = f"mailto:{EMAIL}?subject=" + urllib.parse.quote(f"Quote for {t['kind']}") + "&body=" + urllib.parse.quote("Company:\nCountry and city:\nDesign (link or photo):\nSize:\nQuantity:\nName or logo (yes/no):\n")
+    crumb = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Bulk orders", "item": f"{SITE}/bulk.html"},
+        {"@type": "ListItem", "position": 3, "name": t["h1"].rstrip("."), "item": f"{SITE}/{t['slug']}.html"}]})
+    return head(t["title"], t["desc"], t["slug"] + ".html", "bulk-hero.webp") + f"""<body>
+{header('bulk')}
+<style>.facts.sz li{{display:block;padding:0}}.facts.sz a{{display:block;min-height:44px;padding:12px 0;color:inherit;text-decoration:none}}.facts.sz a b{{display:block;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}}.facts.sz a span{{display:block;margin-top:2px}}</style>
+<main id="main">
+<section><div class="wrap mh">
+<p class="crumb" style="padding-top:0"><a href="./">Home</a> / <a href="bulk.html">Bulk orders</a> / {e(t['kind'].capitalize())}</p>
+<h1>{e(t['h1'])}</h1>
+<p>{e(t['lead'])}</p>
+<div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}Ask for a quote by email</a><a class="btn line" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a></div>
+</div></section>
+
+<section class="band stone"><div class="wrap split" style="align-items:start">
+<div class="rv">
+<h2>What we make</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in t["what"])}</ul>
+</div>
+<div class="rv">
+<h2>Sizes on our designs</h2>
+<ul class="facts sz" style="margin-top:26px">{size_rows}</ul>
+<p class="lead" style="margin-top:18px">Every piece is made to order, so other sizes can be made.</p>
+</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="hdr rv"><div><h2>Some of our designs</h2><p>Designs from our makers. {total} designs in all; ask for the price on any of them.</p></div></div>
+<div class="grid four">{"".join(cards)}</div>
+<div class="row" style="margin-top:22px"><a class="btn line" href="{t['cat']}">See all {total} designs{ARROW}</a></div>
+</div></section>
+
+<section class="band stone"><div class="wrap split" style="align-items:start">
+<div class="rv">
+<h2>Trade terms</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in TRADE_TERMS)}</ul>
+</div>
+<div class="rv">
+<h2>How to ask for a quote</h2>
+<ol class="steps">
+<li><b>Send the design and the number</b><span>A link to the design or a photo, the size, the quantity, your country and city, and whether you want your name or logo on it.</span></li>
+<li><b>We send the price</b><span>With the making time and the delivery cost.</span></li>
+<li><b>Made and sent</b><span>A 50% advance starts the order; the rest is paid before dispatch.</span></li>
+</ol>
+<div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}Email {EMAIL}</a></div>
+</div>
+</div></section>
+
+<section class="sec" id="workshop"><div class="wrap ws">
+<div class="rv"><h2>The workshop</h2></div>
+<div class="rv">
+<p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+</div>
+<div class="ws-media">
+<figure><img src="{UP}img/workshop-1-800.webp" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-2-800.webp" alt="Joining planks in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
+<figure><img src="{UP}img/workshop-3-800.webp" alt="Wood held at a belt-driven wheel in our workshop" width="800" height="535" loading="lazy" decoding="async"></figure>
+</div>
+</div></section>
+
+<section class="end"><div class="wrap rv">
+<h2>Tell us what you need.</h2>
+<p>The design, the size and how many. We reply by email or on WhatsApp.</p>
+<div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}{EMAIL}</a><a class="btn line" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a></div>
+</div></section>
+</main>
+{footer()}
+<script type="application/ld+json">{ORG_ONLY_LD}</script>
+<script type="application/ld+json">{crumb}</script>
 </body></html>
 """
 
@@ -2750,8 +2893,11 @@ def main():
         w(mto_page(it["code"]), page_lst(it))
     for p in PRODUCTS:
         w(p["slug"] + ".html", page_product(p))
+    TRADE_PAGES_OK.update(pages)
+    for t in TRADE:
+        w(t["slug"] + ".html", page_trade(t))
     if not PREVIEW:
-        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html", "terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
+        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html"] + [t["slug"] + ".html" for t in TRADE] + ["terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
         w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

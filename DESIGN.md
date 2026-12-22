@@ -208,7 +208,7 @@ A white-and-stone catalogue with one deep forest green and two metals used spari
 
 Container max 1280px, gutter 18px (36px from 760px). Sections 64px apart on phones, 96px from 900px, all on white apart from the footer (the trade pages keep stone bands).
 
-- **Home:** still workshop photo (above the text on a phone, right of it from 900px), six category tiles, eight pieces, bulk text with a two-column table, the workshop (paragraphs, three photos of uneven size, the clip), engraving, questions, contact, registered business.
+- **Home:** still workshop photo (above the text on a phone, right of it from 900px), six category tiles, eight pieces, bulk text with a two-column table, the workshop (paragraphs, then the clip with two photos stacked beside it), engraving, questions, contact, registered business.
 - **Product grid:** 2 columns on phones, 3 from 760px, 4 from 900px on list pages.
 - **Long lists:** designs.html shows the first 8 of each of the six site categories, category pages the first 24, then a "Show all N ..." button. All cards are in the HTML; without JavaScript all show.
 - **Product page:** gallery and buy column from 960px; a fixed buy bar on phones. With no price it is one full-width "Ask the price on WhatsApp" button.

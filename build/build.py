@@ -856,6 +856,8 @@ body:has(dialog[open]){overflow:hidden}
 .crumb a{color:var(--soft);text-decoration:none;display:inline-block;padding:8px 0}
 .pd{display:grid;gap:24px}
 @media(min-width:960px){.pd{grid-template-columns:1.2fr 1fr;gap:72px;align-items:start}.buy{position:sticky;top:150px}}
+/* phone: name and price above the picture, so the bottom bar never covers them on the first screen */
+@media(max-width:959px){.pd{row-gap:0;grid-template-columns:minmax(0,1fr)}.buy{display:contents}.buy>h1,.buy>.pr{order:-1}.buy>.pr{margin:8px 0 0}.pd>.galw{margin:16px 0 0}.buy>.lnk{justify-self:start}}
 .gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gal figure{flex:0 0 100%;scroll-snap-align:center;margin:0;position:relative}
@@ -913,7 +915,8 @@ body:has(dialog[open]){overflow:hidden}
 .reg{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;align-items:start}
 .cert{margin:0;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
 .cert a{display:block}
-.cert img{display:block;width:100%;height:auto}
+.cert img{display:block;width:100%;height:auto;aspect-ratio:900/414;object-fit:cover;object-position:top}  /* same height for both; the GST crop ends on a table line */
+.cert+.cert img{object-fit:contain}
 .regline{margin:22px 0 4px;max-width:36em}
 #registered .lnk{display:inline-flex;align-items:center;min-height:44px}
 .where{margin-top:18px}
@@ -1017,13 +1020,14 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 .terms-t th{width:8.2em;padding-right:12px;font-weight:500;color:var(--soft);text-align:left}
 /* the workshop: plain paragraphs, then three real photos in uneven sizes and the silent clip */
 .wst{max-width:40em}.wst p{margin:12px 0 0}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:20px 10px;margin-top:28px;align-items:start}
+.shots{display:grid;gap:20px;margin-top:28px}
 .shots figure{margin:0}
-.shots img,.shots video{display:block;width:100%;height:auto;border-radius:var(--r);background:var(--stone)}
-.shots .big{grid-column:1/-1}
-.shots video{aspect-ratio:16/9;object-fit:cover}
-@media(min-width:900px){.shots{grid-template-columns:repeat(12,1fr);gap:28px 20px}
- .shots .big{grid-column:1/8;grid-row:span 2}.shots .s2{grid-column:8/13}.shots .s3{grid-column:8/13}.shots .vid{grid-column:1/8;grid-row:auto}}
+.shots img,.shots video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r);background:var(--stone)}
+/* desktop: clip on the left, two photos stacked on the right, one block with level top and bottom */
+@media(min-width:900px){.shots{grid-template-columns:2fr 1fr;grid-template-rows:auto auto;gap:20px}
+ .shots .vid{grid-column:1;grid-row:1/3;display:flex;flex-direction:column}
+ .shots .vid video{flex:1 1 0;min-height:0;aspect-ratio:auto;height:100%}
+ .shots .s2{grid-column:2;grid-row:1}.shots .s3{grid-column:2;grid-row:2}}
 .ws-media{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
 .ws-media figure{margin:0;border-radius:var(--r);overflow:hidden;background:var(--stone);aspect-ratio:4/3}
 .ws-media img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1581,11 +1585,9 @@ def page_home():
 <p>Photos and a clip from our workshop.</p>
 </div>
 <div class="shots">
-{shot(2, "big", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 56vw, 92vw")}
-{shot(3, "s2", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 40vw, 46vw")}
-{shot(1, "s3", "A nine-compartment box frame being fitted.", "Hands fitting a nine-compartment wooden box frame in our workshop", 800, 450, "(min-width:900px) 32vw, 46vw")}
-<figure class="big vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
-</div>
+<figure class="vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-2.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
+{shot(2, "s2", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 33vw, 92vw")}
+{shot(3, "s3", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 33vw, 92vw")}
 </div></section>
 
 <section class="sec" id="engraving"><div class="wrap split rev">

@@ -1176,7 +1176,7 @@ BULK_MSG = "Hello Woodkari, I want a bulk order.\nPiece:\nQuantity:\nCity: "
 FAQ = [("What is the minimum for a bulk order?", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes are made in larger lots; ask us."),
        ("Can you put our name or logo on the pieces?", "Yes, on the wooden pieces, by laser, on 50 pieces or more of one design: a hotel name, a company logo or a couple's names."),
        ("Can you change the size?", "Made to order; sizes on request."),
-       ("How long does an order take?", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you the time when you ask."),
+       ("How long does an order take?", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you the time when you ask."),
        ("How does payment work?", ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. Payment is by UPI, card or bank transfer."),
        ("Can I cancel or return a piece?", "You can cancel for free until we start making. Every piece is made for you, so there are no returns for a change of mind. If a piece arrives damaged, tell us on WhatsApp within 48 hours with an uncut unboxing video, and we replace it. The full terms are on the Order terms page."),
        ("Who pays for delivery?", "Delivery is extra. We tell you the amount on WhatsApp, unless the product page says the price includes delivery."),
@@ -1535,7 +1535,7 @@ def page_home():
         for g, gp, ss, tot in menu_tree())
     bulk_rows = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
                  ("Name or logo", "By laser, from 50 pieces of one design"),
-                 ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you"),
+                 ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
                  ("Payment", "50% advance to start the order"),
                  ("Delivery", "At the buyer's cost, quoted before dispatch")]
     rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in bulk_rows)
@@ -1578,7 +1578,7 @@ def page_home():
 <section class="sec" id="workshop"><div class="wrap">
 <h2>The workshop</h2>
 <div class="wst">
-<p>Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand.</p>
+<p>Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand.</p>
 <p>Our resin trays are made with other makers near our workshop.</p>
 <p>Photos and a clip from our workshop.</p>
 </div>
@@ -2373,7 +2373,7 @@ def page_bulk():
 <li><b>Minimum</b><span>Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us</span></li>
 <li><b>Size</b><span>Made to order; sizes on request</span></li>
 <li><b>Name or logo</b><span>By laser, from 50 pieces of one design</span></li>
-<li><b>Making time</b><span>Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you</span></li>
+<li><b>Making time</b><span>Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you</span></li>
 <li><b>Payment</b><span>50% advance to start the order</span></li>
 <li><b>Delivery</b><span>At the buyer's cost, quoted before dispatch</span></li>
 </ul>
@@ -2383,7 +2383,7 @@ def page_bulk():
 <ol class="steps">
 <li><b>Send the piece and the number</b><span>On WhatsApp or by mail, with your city.</span></li>
 <li><b>We send the price</b><span>A 50% advance starts the order.</span></li>
-<li><b>Made and sent</b><span>Wooden pieces: about 10 to 15 days for 100.</span></li>
+<li><b>Made and sent</b><span>Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100.</span></li>
 </ol>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Discuss your order</a></div>
 </div>
@@ -2439,7 +2439,7 @@ TRADE_TERMS = [
     ("Minimum order", "Most designs: 25 pieces of one design. Some sets have a higher minimum; the design page shows it."),
     ("Size", "Made to order; sizes on request. Send the size you need."),
     ("Name or logo", "By laser, on wooden pieces, from 50 pieces of one design."),
-    ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you when you ask."),
+    ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask."),
     ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
     ("Payment", "50% advance to start the order; the rest before dispatch."),
     ("Delivery", "At the buyer's cost, quoted before dispatch. Outside India: tell us your country and we reply with what we can do."),
@@ -2521,7 +2521,7 @@ def page_trade(t):
 <section class="sec" id="workshop"><div class="wrap ws">
 <div><h2>The workshop</h2></div>
 <div>
-<p class="lead">Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+<p class="lead">Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
 </div>
 <div class="ws-media">
 <figure><img src="{UP}img/workshop-1-800.webp" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
@@ -2568,11 +2568,11 @@ def llms_txt():
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
     terms = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
              ("Size", "Made to order; sizes on request"), ("Name or logo", "By laser, from 50 pieces of one design"),
-             ("Making time", "Wooden pieces: about 10 to 15 days for 100. Resin pieces: we tell you"),
+             ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
              ("Payment", "50% advance to start the order"), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
-         "Woodkari is a workshop in India, at work since 2008. Seven karigars cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
+         "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work there. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
          "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
          'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
          "## Contact", "",

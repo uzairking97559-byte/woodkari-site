@@ -17,11 +17,11 @@ Most visitors arrive on a phone.
 Woodkari Exports is a small Sambhal (Uttar Pradesh) maker of wooden and resin trays and boxes. The site shows what we make, at what size and price, and turns a visitor into a WhatsApp chat or a mail to sales@woodkariexports.com. Success = bulk enquiries (25+ pieces) and some single orders.
 
 ## Positioning
-A real workshop in Sambhal, making these pieces since 2008, where most work is bulk orders. Seven karigars; CNC router, laser engraving, resin. Finished by hand (owner, 14 Nov: sanding and polish by hand). A name or logo can be laser-engraved on orders of 50 pieces or more of one design. Acacia pieces (room tray, fluted box) can be made in any size.
+A real workshop in Sambhal, making these pieces since 2008, where most work is bulk orders. Normally 15 to 20 people work, 20 to 25 when orders are large (owner, 22 Dec); CNC router, laser engraving, resin. Finished by hand (owner, 14 Nov: sanding and polish by hand). A name or logo can be laser-engraved on orders of 50 pieces or more of one design. Acacia pieces (room tray, fluted box) can be made in any size.
 
 ## Operating Context
 - Orders start on WhatsApp (+91 63971 21223) or by mail (sales@woodkariexports.com). No cart, no online payment on the site.
-- Bulk: from 25 pieces per design; 50% advance (owner); making time about 10-15 days per 100 pieces; delivery at the buyer's cost.
+- Bulk: from 25 pieces per design; 50% advance (owner); making time about 20 days for 25 to 50 pieces and 20 to 30 days for 100 (owner, 22 Dec); delivery at the buyer's cost.
 - Resin trays are made in Sambhal by market makers and a friend's workshop (owner, 14 Nov), not in our own workshop: say "made to order in India" (or "with other makers near our workshop"), never "our workshop", for them.
 - Pictures: real plain photos exist for the room tray and fluted box only; every other picture is a design picture and must be labelled "Design picture, made to order".
 

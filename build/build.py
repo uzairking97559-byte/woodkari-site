@@ -2434,6 +2434,61 @@ TRADE = [
          what=[("Wooden bowls", "Mango wood, finished by hand."),
                ("Resin bowls", "Poured resin, or resin on wood."),
                ("Printed bowls", "Mango wood with an enamel print.")]),
+    # 23 Dec (owner's 20 new jobs, no. 17): the first items of the cheap-goods sheet that had no trade page yet (plain bowls have one).
+    # picks = pictures made from words (N100, NP: ai_guess_audit_3dec.md; SB: D-543) or Uzaif's own (D-758). N100-029 is ASK MAKER there, rate set in D-949.
+    # No picture here for OW-36 (OPEN_WORK A656) and WB-1..7 (redrawn from reference pictures, D-204): their rows are text links only.
+    dict(slug="wholesale-spice-boxes", kind="spice boxes", crumb="Spice boxes", cat="gift-and-storage-boxes.html", cat_label="See all gift and storage boxes", image="m-sb-026-b.webp",
+         title="Wholesale Wooden Spice Boxes, Masala Dabba | Woodkari India",
+         desc="Wooden spice boxes (masala dabba) made to order in India for shops, hotels and importers: 4, 9 or 12 compartments, glass or wooden lid. From 25 pieces.",
+         h1="Wooden spice boxes for trade buyers.",
+         lead="We make wooden spice boxes, also called masala boxes or masala dabba, to order in India for kitchen shops, hotels, gifting companies and importers. Send the design, the size and the number, and we reply with the price and the making time.",
+         what=[("Nine compartments, glass lid", "Mango wood, square, 8 × 8 × 3 in. For spices, dry fruit or small items."),
+               ("Partitions, wooden lid", "Mango wood, square, in three sizes."),
+               ("Masala box with spoon", "Hinged wooden lid, 12 compartments and a wooden spoon."),
+               ("Carved round box", "Carved wooden lid, four compartments."),
+               ("Spice jars on a tray", "Three wooden jars with lids, on a tray.")],
+         picks=["SB-026", "SB-027"],
+         sizes=["OW-36", "N100-029"],
+         terms={"Making time": "About 20 days for 25 to 50 pieces and 20 to 30 days for 100."},
+         faq=[("Can the number of compartments change?", "Send us the number of compartments and the size you want. We tell you if we can make it, and the price."),
+              ("Which wood do you use?", "Mango wood for the nine-compartment box and the box with partitions. For the others, ask us."),
+              ("Can our name go on the box?", "Yes, by laser on the wood, from 50 pieces of one design.")]),
+    dict(slug="wholesale-chopping-boards", kind="chopping boards", crumb="Chopping boards", cat="boards.html", cat_label="See all serving boards", image="m-n100-074-a.webp",
+         title="Wholesale Wooden Chopping & Cutting Boards | Woodkari India",
+         desc="Wooden chopping, cutting and serving boards made to order in India: mango wood, round, rectangular or engraved. Your logo by laser from 50. From 25 pieces.",
+         h1="Wooden chopping boards for trade buyers.",
+         lead="We make wooden chopping, cutting and serving boards to order in India for kitchen shops, hotels, gifting companies and importers. Send the design, the size and the number, and we reply with the price and the making time.",
+         what=[("Rectangular boards", "Mango wood, polished, with a hole for hanging."),
+               ("Round boards", "Mango wood, with a handle."),
+               ("Serving boards with a handle", "Mango wood; other woods on request."),
+               ("Engraved boards", "Flowers, leaves or your logo, engraved by laser."),
+               ("Shaped and decorated boards", "Fish shape or bone inlay ends.")],
+         picks=["N100-074", "N100-076", "N100-078", "UZ-098"],
+         sizes=["N100-074", "OW-08", ("Engraved wooden board", "About 14 × 9 in", "Wood, engraved by laser", "WB-1")],
+         terms={"Making time": "About 20 days for 25 to 50 pieces and 20 to 30 days for 100."},
+         faq=[("Can you engrave our logo?", "Yes, by laser, from 50 pieces of one design. Send the logo with your message."),
+              ("Which wood are the boards made of?", "The board designs pictured here are mango wood. Other woods on request."),
+              ("Can we choose the size and the thickness?", "Yes, every board is made to order. Send the length, the width and the thickness."),
+              ("Can we order different shapes together?", "Yes. The minimum is counted for each design: 25 pieces.")]),
+    dict(slug="wholesale-photo-frames", kind="photo frames", crumb="Photo frames", cat="frames-and-mirrors.html", cat_label="See all frames and mirrors", image="m-np-12-a.webp",
+         title="Wholesale Wooden and Bone Inlay Photo Frames | Woodkari",
+         desc="Photo frames made to order in India for shops, hotels and importers: plain wood, carved, bone inlay, mother-of-pearl, resin. Most from 25 pieces.",
+         h1="Wooden photo frames for trade buyers.",
+         lead="We make wooden and inlay photo frames, also called picture frames, to order in India for home decor shops, hotels, gifting companies and importers. Send the design, the photo size and the number, and we reply with the price and the making time.",
+         what=[("Plain wooden frames", "Natural or oak-look wood, or MDF. For a table or a wall."),
+               ("Carved frames", "Flower patterns carved into the wood."),
+               ("Bone inlay frames", "Black and white or blue patterns; single frames and sets of three."),
+               ("Mother-of-pearl frames", "Mother-of-pearl with a dark wood border."),
+               ("Resin and painted frames", "Wood with resin, or painted MDF.")],
+         picks=["NP-12", "N100-083", "N100-089", "SB-088", "SB-089", "UZ-002", "UZ-009"],
+         sizes=[("Wooden table photo frame, oak look", "5 × 7 in", "Wood, oak look", "NP-12"), ("Wooden wall photo frame, natural finish", "8 × 12 in", "Wood, natural finish", "NP-11"),
+                "N100-083", "N100-089", "N100-084", "N100-080"],
+         terms={"Minimum order": "Most frames: 25 pieces of one design. Two plain frames, NP-11 and NP-12: 500 pieces.",
+                "Making time": "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Inlay and resin pieces: we tell you when you ask."},
+         faq=[("Which size should we send?", "The size of the photo, such as 5\u00a0×\u00a07 in. We confirm the outside size of the frame with the price."),
+              ("Do frames come with glass and a stand?", "Tell us if the frame is for a table or a wall, and if you need glass. We write what is included when we send the price."),
+              ("What is the minimum for a plain wooden frame?", "The plain frame N100-083 starts at 25 pieces. NP-11 and NP-12 start at 500."),
+              ("Do you make sets?", "Yes. The blue bone inlay design is a set of three. NP-11 is sold in packs of 2 to 4.")]),
 ]
 TRADE_TERMS = [
     ("Minimum order", "Most designs: 25 pieces of one design. Some sets have a higher minimum; the design page shows it."),
@@ -2459,13 +2514,24 @@ TRADE_PAGES_OK = set()  # filled in main(): the design pages that are built
 
 
 def page_trade(t):
-    mine = [(k, h) for k, n, sp, h in CARDS if sp in t["subs"]]
+    mine = [(k, h) for k, n, sp, h in CARDS if sp in t.get("subs", ())]
     total = len(mine)
     # pictures: only Uzaif's own photos (D-758, "only OUR pictures"); other design pictures and the four resin tray photos (origin not proven, D-404, D-811) stay off these pages
     pick = [h for k, h in mine if k.startswith("UZ-")]
     cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", h, flags=re.S) for h in pick[:8]]  # no prices on trade pages
-    sizes = trade_sizes(t["subs"])
+    sizes = trade_sizes(t.get("subs", ()))
     # one line per design, the whole row a link (44 px+ tap area); a long name would not fit the narrow label column of .facts on a phone
+    if t.get("picks"):  # pages of one kind (23 Dec): a hand-picked list of designs and sizes in place of a whole type page
+        cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", CARD_BY[c][2], flags=re.S) for c in t["picks"]]
+        by = {x["code"]: x for x in OW + LST}
+        sizes = [(x[0], x[1], x[2], mto_page(x[3])) if isinstance(x, tuple) else
+                 (by[x]["name"], by[x]["size"], by[x].get("material") or "Mango wood", mto_page(x)) for x in t["sizes"]]
+    new_terms = dict(TRADE_TERMS)
+    new_terms.update(t.get("terms", {}))
+    designs_line = "Ask for the price on any of them." if t.get("picks") else f"Designs from our makers. {total} designs in all; ask for the price on any of them."
+    others = "Some designs are made with other makers." if t.get("picks") else "Our resin trays are made with other makers near our workshop."
+    faq = ("" if not t.get("faq") else '<section class="sec" id="questions"><div class="wrap split" style="align-items:start">\n<div><h2>Questions buyers ask</h2><p class="lead">Not here? Ask us by email or on WhatsApp.</p></div>\n<div class="faq">'
+           + "".join(f'<details name="faq"><summary>{e(q)}{PLUS}</summary><p>{e(a)}</p></details>' for q, a in t["faq"]) + "</div>\n</div></section>\n\n")
     size_rows = "".join(f'<li><a href="{pg}"><b>{e(nm)}</b><span>{e(sz)} · {e(mat)}</span></a></li>' for nm, sz, mat, pg in sizes)
     msg = f"Hello Woodkari, I want a quote for {t['kind']}.\nCompany:\nCountry and city:\nDesign:\nSize:\nQuantity: "
     mail = f"mailto:{EMAIL}?subject=" + urllib.parse.quote(f"Quote for {t['kind']}") + "&body=" + urllib.parse.quote("Company:\nCountry and city:\nDesign (link or photo):\nSize:\nQuantity:\nName or logo (yes/no):\n")
@@ -2473,7 +2539,7 @@ def page_trade(t):
         {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
         {"@type": "ListItem", "position": 2, "name": "Bulk orders", "item": f"{SITE}/bulk.html"},
         {"@type": "ListItem", "position": 3, "name": t["h1"].rstrip("."), "item": f"{SITE}/{t['slug']}.html"}]})
-    return head(t["title"], t["desc"], t["slug"] + ".html", "bulk-hero.webp") + f"""<body>
+    return head(t["title"], t["desc"], t["slug"] + ".html", t.get("image", "bulk-hero.webp")) + f"""<body>
 {header('bulk')}
 <style>.facts.sz li{{display:block;padding:0}}.facts.sz a{{display:block;min-height:44px;padding:12px 0;color:inherit;text-decoration:none}}.facts.sz a b{{display:block;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}}.facts.sz a span{{display:block;margin-top:2px}}</style>
 <main id="main">
@@ -2497,15 +2563,15 @@ def page_trade(t):
 </div></section>
 
 <section class="sec"><div class="wrap">
-<div class="hdr"><div><h2>Some of our designs</h2><p>Designs from our makers. {total} designs in all; ask for the price on any of them. {HONEST}</p></div></div>
-<div class="grid four">{"".join(cards)}</div>
-<div class="row" style="margin-top:22px"><a class="btn line" href="{t['cat']}">See all {total} designs{ARROW}</a></div>
+<div class="hdr"><div><h2>Some of our designs</h2><p>{designs_line} {HONEST}</p></div></div>
+<div class="grid{"" if t.get("picks") and len(cards) % 4 else " four"}">{"".join(cards)}</div>
+<div class="row" style="margin-top:22px"><a class="btn line" href="{t['cat']}">{t.get('cat_label') or f'See all {total} designs'}{ARROW}</a></div>
 </div></section>
 
 <section class="band stone"><div class="wrap split" style="align-items:start">
 <div>
 <h2>Trade terms</h2>
-<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in TRADE_TERMS)}</ul>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in new_terms.items())}</ul>
 </div>
 <div>
 <h2>How to ask for a quote</h2>
@@ -2521,7 +2587,7 @@ def page_trade(t):
 <section class="sec" id="workshop"><div class="wrap ws">
 <div><h2>The workshop</h2></div>
 <div>
-<p class="lead">Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.</p>
+<p class="lead">Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. {others}</p>
 </div>
 <div class="ws-media">
 <figure><img src="{UP}img/workshop-1-800.webp" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" loading="lazy" decoding="async"></figure>
@@ -2530,7 +2596,7 @@ def page_trade(t):
 </div>
 </div></section>
 
-<section class="end"><div class="wrap">
+{faq}<section class="end"><div class="wrap">
 <h2>Tell us what you need.</h2>
 <p>The design, the size and how many. We reply by email or on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}{EMAIL}</a><a class="btn line" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a></div>

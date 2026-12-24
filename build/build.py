@@ -276,10 +276,8 @@ def mto_msg(code, n):
 # what = one plain sentence that only restates the name. views = what pictures a-f show (alt text), read off the pictures.
 # Pictures: img/m-ow-01-a.webp ... -f.webp (+ -600), made by build/mto_images.py ow OW-01 ...
 OW_GID, OW_TITLE, OW_CHIP = "acacia", "Mango wood, made to order", "Mango wood"  # D-614: shown as mango; the id "acacia" stays so old links work
-OW_LINE = "Trays, a bowl, a serving board, a coaster set, candle stands and boxes. Mango wood; other woods on request. Each design shows its size; other sizes on request."
 OW_MATERIAL = "Mango wood. Other woods on request"
 MG_TITLE, MG_CHIP = "Mango wood, made to order", "Mango wood"
-MG_LINE = "A glass-lid box and an open tray, both with compartments. Mango wood; other woods on request. Each design shows its size."
 OW_MATERIAL_MANGO = "Mango wood. Other woods on request."
 OW_SIZE = "We confirm the size on WhatsApp."
 OW_BULK_FROM = 25  # pieces: the lower price each starts here (single-piece items)
@@ -331,7 +329,6 @@ OW = [
 # only rows with a price and a real size (not "andaza"), box prices checked against each other (a larger box never costs less).
 # sizes = [(size, price)]; pics = [(letter, alt text)]; the "e" size picture is used only where its labels equal a listed size.
 BX_GID, BX_TITLE, BX_CHIP = "boxes", "Boxes, made to order", "Boxes"
-BX_LINE = "Bone inlay boxes. Each design shows its sizes."
 SIZE_ON_ORDER = {"IC-N01", "PX-03",  # audit F527: the rate book has no row for these sizes yet; F528: PX-03 size is a guess
                  "OW-03", "OW-08", "OW-16", "OW-32"}  # audit F528: rate book size "(andaza)"
 BX = [
@@ -2689,11 +2686,33 @@ def page_404():
 """
 
 
-def llms_txt():
+LLMS_SIZE_RE = re.compile(r"\d\s*(?:[LWH]\b\s*)?(?:in\b|inch|cm\b|mm\b|×|x\s*\d)")
+
+
+def llms_kinds(pages):
+    """one line per group of designs.html, counted from the built pieces: designs, prices shown on the cards, sizes printed on the design pages"""
+    skip = {p["slug"] for p in PRODUCTS} | {k for k, _ in DESIGNS}  # not on designs.html (same rule as page_designs)
+    out = []
+    for g, gp, subs in TAX:
+        its = [(k, sp, h) for k, _, sp, h in CARDS if k not in skip and SUB_OF[sp] == gp]
+        if not its:
+            continue
+        n = len(its)
+        priced = sum('<p class="pr">' in h for _, _, h in its)
+        sized = sum(bool(LLMS_SIZE_RE.search(re.sub(r"<[^>]+>", " ", pages[mto_page(k)].split("<main", 1)[1].split("<h2>More ", 1)[0]))) for k, _, _ in its)
+        types = ", ".join(f"[{name}]({SITE}/{page}.html)" for name, page in subs if any(sp == page for _, sp, _ in its))
+        price = f"Price shown for {priced}; for the other {n - priced}, ask on WhatsApp with the design number." if priced < n else "Price shown for each."
+        if not priced:
+            price = "No price shown; ask on WhatsApp with the design number."
+        out.append(f"- [{g}]({SITE}/designs.html#c-{gp}): {n} designs. {price} Size in numbers on the design page for {sized} of them. Kinds: {types}.")
+    return out
+
+
+def llms_txt(pages):
     """/llms.txt (seo_plan_16nov.md row 24): plain facts that the site already prints, and links to the main pages. Linked from nowhere."""
     def price(p):
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
-    terms = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
+    terms = [("Minimum", "Most designs: 25 pieces of one design; each design page shows its minimum. For coasters and tissue boxes, check the design page or ask us"),
              ("Size", "Made to order; sizes on request"), ("Name or logo", "By laser, from 50 pieces of one design"),
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
              ("Payment", BULK_PAY), ("Delivery", "At the buyer's cost, quoted before dispatch")]
@@ -2712,10 +2731,9 @@ def llms_txt():
          f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. {DESIGNS_PRICE_LINE}", "",
          "## Pieces", ""]
     L += [f"- [{p['name']}]({SITE}/{p['slug']}.html): {p['short']}; {price(p)}" for p in PRODUCTS]
-    L += ["", "## Made to order designs, by kind", "",
-          f"- [{OW_TITLE}]({SITE}/designs.html#g-{OW_GID}): {OW_LINE} [{MG_LINE.split('. ')[0]}.]({SITE}/designs.html#g-mango)",
-          f"- [{BX_TITLE}]({SITE}/designs.html#g-{BX_GID}): {BX_LINE}"]
-    L += [f"- [{title}]({SITE}/designs.html#g-{gid}): {line}" for gid, pre, title, line, items in MTO]
+    L += ["", "## Made to order designs, by kind", ""] + llms_kinds(pages)
+    L += ["", "## Wholesale pages, for trade buyers", ""]
+    L += [f"- [{t['h1'].rstrip('.')}]({SITE}/{t['slug']}.html): {t['desc']} No prices on this page; ask for a quote." for t in TRADE]
     L += ["", "## Bulk terms (from the bulk page)", ""] + [f"- {a}: {b}" for a, b in terms]
     return "\n".join(L) + "\n"
 
@@ -2882,7 +2900,7 @@ def main():
         w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-        w("llms.txt", llms_txt())
+        w("llms.txt", llms_txt(pages))
     for src, dst in (("shop.html", "designs.html"), ("name-and-logo.html", "index.html"), ("fluted-box-tray.html", "trays.html"), ("room-tray.html", "trays.html"), ("design-n100-020.html", "trays.html"), ("design-n100-025.html", "designs.html"), ("design-n100-046.html", "designs.html"), ("design-n100-047.html", "designs.html"), ("design-n100-063.html", "designs.html"), ("design-n100-099.html", "designs.html"), ("design-n100-006.html", "designs.html"), ("design-uz-120.html", "designs.html"), ("design-n100-029.html", "boxes.html"), ("design-uz-150.html", "designs.html"), *((mto_page(c), d) for c, d in HIDE.items())):
         w(src, redirect_page(dst))
     # SEO 13 Dec: BreadcrumbList on every piece page, through its category pages (Google can show this path in place of the bare address)

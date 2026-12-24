@@ -24,13 +24,13 @@ N100-003
 N100-004
 N100-005
 N100-007
-N100-008
+# N100-008 off: AI picture invented (audit F052, D-278); the old page address redirects to its category page
 N100-009
 N100-010
 N100-011
 N100-012
 N100-013
-N100-014
+# N100-014 off: AI picture invented (audit F052, D-278); the old page address redirects to its category page
 N100-016
 N100-017
 N100-018
@@ -51,8 +51,8 @@ N100-034
 N100-035
 N100-036
 N100-037
-N100-038
-N100-039
+# N100-038 off: AI picture invented (audit F052, D-278); the old page address redirects to its category page
+# N100-039 off: AI picture invented (audit F052, D-278); the old page address redirects to its category page
 N100-040
 N100-041
 N100-042

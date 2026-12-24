@@ -23,6 +23,19 @@ class Pages(unittest.TestCase):
             if not f.endswith("design-n100-029.html"):
                 self.assertNotIn("design-n100-029", read(f), f)
 
+    def test_invented_pictures_are_off(self):  # F052, D-278: a HIDE code gets no page and no link
+        hide = build_module()["HIDE"]
+        self.assertLessEqual({"N100-008", "N100-014", "N100-038", "N100-039"}, set(hide))
+        files = glob.glob(os.path.join(ROOT, "*.html")) + [os.path.join(ROOT, n) for n in ("sitemap.xml", "llms.txt", "search.json")]
+        for code, dst in hide.items():
+            page = "design-%s.html" % code.lower()
+            if os.path.exists(os.path.join(ROOT, page)):
+                self.assertIn("noindex", read(page), page)
+                self.assertIn("url=" + dst, read(page), page)
+            for f in files:
+                if os.path.basename(f) != page:
+                    self.assertNotRegex(read(f), r"(?i)design-%s\.html|Design %s\b" % (code, code), f)
+
     def test_materials_and_sets(self):  # F266 F289 F296
         uz, sets = [], []
         for f in glob.glob(os.path.join(ROOT, "design-*.html")):

@@ -411,6 +411,9 @@ def shown_moq(title, moq):
     return re.sub(r"\bpieces\b", "sets", moq) if re.search(r"\bsets?\b", title, re.I) else moq
 
 
+# audit F052, D-278: the picture was invented by AI (audit 3 Dec, overrides_3dec.json). No page, card, link or
+# search entry even if listings_live.txt names the code; the old page address goes to the category page.
+HIDE = {"N100-008": "inlay-trays.html", "N100-014": "resin-trays.html", "N100-038": "boxes.html", "N100-039": "boxes.html"}
 LST_SKIPPED = []  # codes in listings_live.txt that got no page (audit F438: the build stops)
 
 
@@ -422,7 +425,7 @@ def load_listings():
             codes = [x.split("#")[0].strip() for x in f]
     except FileNotFoundError:
         return []
-    codes = [c for c in codes if c]
+    codes = [c for c in codes if c and c not in HIDE]
     if not codes:
         return []
     with open(LST_CSV, newline="", encoding="utf-8") as f:
@@ -2864,7 +2867,7 @@ def main():
           + "".join(f"<url><loc>{SITE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
         w("llms.txt", llms_txt())
-    for src, dst in (("shop.html", "designs.html"), ("name-and-logo.html", "index.html"), ("fluted-box-tray.html", "trays.html"), ("room-tray.html", "trays.html"), ("design-n100-020.html", "trays.html"), ("design-n100-025.html", "designs.html"), ("design-n100-046.html", "designs.html"), ("design-n100-047.html", "designs.html"), ("design-n100-063.html", "designs.html"), ("design-n100-099.html", "designs.html"), ("design-n100-006.html", "designs.html"), ("design-uz-120.html", "designs.html"), ("design-n100-029.html", "boxes.html"), ("design-uz-150.html", "designs.html")):
+    for src, dst in (("shop.html", "designs.html"), ("name-and-logo.html", "index.html"), ("fluted-box-tray.html", "trays.html"), ("room-tray.html", "trays.html"), ("design-n100-020.html", "trays.html"), ("design-n100-025.html", "designs.html"), ("design-n100-046.html", "designs.html"), ("design-n100-047.html", "designs.html"), ("design-n100-063.html", "designs.html"), ("design-n100-099.html", "designs.html"), ("design-n100-006.html", "designs.html"), ("design-uz-120.html", "designs.html"), ("design-n100-029.html", "boxes.html"), ("design-uz-150.html", "designs.html"), *((mto_page(c), d) for c, d in HIDE.items())):
         w(src, redirect_page(dst))
     # SEO 13 Dec: BreadcrumbList on every piece page, through its category pages (Google can show this path in place of the bare address)
     slugs = {p["slug"] for p in PRODUCTS}

@@ -2795,7 +2795,7 @@ def page_trade(t):
 
 
 # MDF and gift boxes (24 Dec, task site-2): live designs only, no price, no size claim; foil, foam and size are "ask us" until a maker says yes.
-MDF_CODES = ["SB-022", "SB-028", "SB-016", "UZ-168", "N100-028", "N100-030", "N100-031", "N100-035"]
+MDF_CODES = ["UZ-168", "N100-028", "N100-030", "N100-031"]
 DRY_CODES = ["N100-093"]
 
 

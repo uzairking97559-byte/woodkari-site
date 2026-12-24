@@ -172,6 +172,8 @@ console.log(JSON.stringify(a.concat([box.hidden,t.textContent])))})()""" % part
                     self.assertLessEqual(len(text(t)), 24, (os.path.basename(f), text(t)))
                 for t in re.findall(r"<a [^>]*>(.*?)</a>", bar, re.S):  # "Ask the price on WhatsApp" (25) stands alone in its bar
                     self.assertLessEqual(len(text(t)), 25, (os.path.basename(f), text(t)))
+        for f in ("trays.html", "resin-trays.html"):  # the short button must not lose the minimum
+            self.assertIn('leaf handles · from 25 pieces</p><p class="pr ask"><span>Price on WhatsApp</span>', read(f), f)
         self.assertGreater(cards, 10)
         self.assertGreater(bars, 300)
 

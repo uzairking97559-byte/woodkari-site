@@ -1501,7 +1501,8 @@ def clean_card(h):
     if pr:
         label = "Get price on WhatsApp" if pr.group(2) == "Price on WhatsApp" else pr.group(2)  # owner D-335
         if pr.group(2) == bulk_line("gold-flake-resin-tray"):
-            label = "Price on WhatsApp"  # the long line runs past the card on a phone; the minimum is on the product page
+            label = "Price on WhatsApp"  # the long line runs past the card on a phone
+            h = re.sub(r'(<p class="sh">[^<]*)</p>', r'\1 · from 25 pieces</p>', h, count=1)  # the minimum stays on the card, in a normal line
         h = h.replace(pr.group(0), f'<p class="pr ask"><span>{label}</span></p>', 1)
     return h.replace('<a class="p"', '<a class="p cc"', 1)
 

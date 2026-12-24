@@ -54,6 +54,10 @@ class Pages(unittest.TestCase):
             self.assertIn("after the goods reach you", s, f)
             self.assertRegex(s, r"(?i)bone inlay pieces and furniture", f)
 
+    def test_minimum_25_where_no_source_for_more(self):  # F586
+        for code, moq in (("np-08", "25 sets"), ("np-09", "25 sets"), ("np-10", "25 sets"), ("np-26", "25 pieces")):
+            self.assertEqual(fact("design-%s.html" % code, "Minimum order"), moq, code)
+
     def test_materials_and_sets(self):  # F266 F289 F296
         uz, sets = [], []
         for f in glob.glob(os.path.join(ROOT, "design-*.html")):

@@ -76,4 +76,80 @@
     var tk;g.addEventListener('scroll',function(){clearTimeout(tk);tk=setTimeout(function(){if(Date.now()<lock)return;mark(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},80)},{passive:true});
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
+
+  /* My list (site-3): shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
+  (function(){
+    var KEY='wk_list',MAX=40,DEF=25,MINS={"NP-04":[500,"sets"],"NP-06":[12,"sets"],"NP-08":[25,"sets"],"NP-09":[25,"sets"],"NP-10":[25,"sets"],"NP-11":[500,"pieces"],"NP-12":[500,"pieces"],"N100-024":[25,"sets"],"N100-026":[25,"sets"],"N100-033":[25,"sets"],"N100-041":[25,"sets"],"N100-049":[25,"sets"],"N100-054":[25,"sets"],"N100-055":[25,"sets"],"N100-057":[25,"sets"],"N100-058":[25,"sets"],"N100-060":[25,"sets"],"N100-061":[25,"sets"],"N100-093":[25,"sets"],"N100-097":[25,"sets"],"NP-03":[500,"sets"],"NP-35":[25,"sets"],"SB-011":[25,"sets"],"SB-067":[25,"sets"],"SB-084":[25,"sets"],"SB-091":[25,"sets"],"SB-096":[25,"sets"],"SB-109":[25,"sets"],"SB-110":[25,"sets"],"SB-111":[25,"sets"],"DR-18":[25,"sets"],"DR-23":[25,"sets"],"DR-37":[25,"sets"],"DR-39":[25,"sets"],"UZ-005":[25,"sets"],"UZ-008":[25,"sets"],"UZ-009":[25,"sets"],"UZ-014":[25,"sets"],"UZ-024":[25,"sets"],"UZ-029":[25,"sets"],"UZ-035":[25,"sets"],"UZ-041":[25,"sets"],"UZ-046":[25,"sets"],"UZ-065":[25,"sets"],"UZ-071":[25,"sets"],"UZ-075":[25,"sets"],"UZ-079":[25,"sets"],"UZ-081":[25,"sets"],"UZ-092":[25,"sets"],"UZ-094":[25,"sets"],"UZ-097":[25,"sets"],"UZ-098":[25,"sets"],"UZ-106":[25,"sets"],"UZ-111":[25,"sets"],"UZ-115":[25,"sets"],"UZ-122":[25,"sets"],"UZ-126":[25,"sets"],"UZ-128":[25,"sets"],"UZ-132":[25,"sets"],"UZ-136":[25,"sets"],"UZ-140":[25,"sets"],"UZ-142":[25,"sets"],"UZ-153":[25,"sets"],"OW-25":[25,"sets"],"IC-1":[1,"pieces"],"IC-2":[1,"pieces"],"IC-3":[1,"pieces"],"IC-4":[1,"pieces"],"IC-5":[1,"pieces"],"IC-6":[1,"pieces"],"IC-7":[1,"pieces"],"OW-38":[1,"pieces"],"OW-39":[1,"pieces"],"OW-40":[1,"pieces"],"OW-41":[1,"pieces"],"OW-42":[1,"pieces"],"OW-43":[1,"pieces"]},store; /* MINS: designs whose page states another minimum or counts sets */
+    try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
+    if(!window.HTMLDialogElement)return;
+    function min(c){return MINS[c]?MINS[c][0]:DEF}
+    function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
+    function qty(c,v){v=parseInt(v,10);return v>=min(c)?v:min(c)} /* never below the design's own minimum */
+    function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
+        o.items=(j.items||[]).filter(function(x){return x&&typeof x.c==='string'&&typeof x.n==='string'});o.city=String(j.city||'');
+        o.items.forEach(function(x){x.q=qty(x.c,x.q)})}catch(_){}return o}
+    function save(o){try{store.setItem(KEY,JSON.stringify(o))}catch(_){}}
+    function at(o,c){for(var i=0;i<o.items.length;i++)if(o.items[i].c===c)return i;return -1}
+    function codeOf(href){var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(href||'');return m?m[1].toUpperCase():''}
+    function el(t,cls,txt){var x=d.createElement(t);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
+
+    var picks=[];
+    function addBtn(into,after,code,name,img){var b=el('button','wkl-add','Add to list');b.type='button';b.setAttribute('data-c',code);
+      if(after)after.parentNode.insertBefore(b,after.nextSibling);else into.appendChild(b);
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var o=load(),i=at(o,code);
+        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,q:min(code)})}
+        save(o);paint()});
+      picks.push(b)}
+    $$('a.p[href]').forEach(function(a){var c=codeOf(a.getAttribute('href')),h=$('h3',a),im=$('img',a);
+      if(c&&h)addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')});
+    var pc=codeOf(location.pathname),row=$('.buy .row'),h1=$('.buy h1'),gi=$('.gal img');
+    if(pc&&row&&h1)addBtn(null,row,pc,h1.textContent.trim(),gi?gi.getAttribute('src').replace(/\.webp$/,'-600.webp'):'');
+
+    var bar=el('div','wkl-bar');bar.hidden=true;
+    var open=el('button','btn pri');open.type='button';bar.appendChild(open);d.body.appendChild(bar);
+    var dg=el('dialog','wkl');dg.setAttribute('aria-label','My list');
+    dg.innerHTML='<div class="wkl-in"><div class="wkl-hd"><h2>My list</h2><button type="button" class="wkl-x" data-shut>Close</button></div>'
+      +'<label class="wkl-city">Your city<input type="text" autocomplete="address-level2" maxlength="60"></label>'
+      +'<ul></ul>'
+      +'<div class="wkl-ft"><a class="btn pri" data-wkl="wa">Send on WhatsApp</a><a class="btn line" data-wkl="mail">Send by mail</a></div>'
+      +'<p class="wkl-note">We reply with the rate and the minimum number of pieces for each design. This list is saved only in this browser.</p>'
+      +'<button type="button" class="wkl-x" data-clear>Clear list</button></div>';
+    d.body.appendChild(dg);
+    var ul=$('ul',dg),city=$('.wkl-city input',dg),wab=$('[data-wkl=wa]',dg),ml=$('[data-wkl=mail]',dg);
+
+    function links(){var o=load(),ad=false;try{ad=sessionStorage.getItem('wkad')==='1'}catch(_){}
+      var t=['Hello Woodkari, '+(ad?'I found you on Google. ':'')+'please send me the rate for these designs.'];
+      o.items.forEach(function(x,i){t.push((i+1)+'. '+x.c+' '+x.n+' - '+x.q+' '+(x.q==1?unit(x.c).slice(0,-1):unit(x.c)))});
+      t.push('City: '+o.city.trim());var body=t.join('\n');
+      wab.href='https://wa.me/916397121223?text='+encodeURIComponent(body);
+      ml.href='mailto:sales@woodkariexports.com?subject='+encodeURIComponent('Rate for '+o.items.length+(o.items.length===1?' design':' designs'))+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'))}
+
+    function rows(){var o=load();ul.textContent='';
+      o.items.forEach(function(x){var li=el('li'),im=el('img'),a=el('a',null,x.n),q=el('div','wkl-q'),u=unit(x.c),lb=el('label',null,u==='sets'?'Sets':'Pieces'),inp=el('input'),rm=el('button','wkl-x','Remove');
+        im.src=x.i||'';im.alt='';a.href='design-'+x.c.toLowerCase()+'.html';a.appendChild(el('small',null,'Design '+x.c));
+        inp.type='number';inp.min=min(x.c);inp.inputMode='numeric';inp.value=x.q;lb.appendChild(inp);rm.type='button';rm.setAttribute('aria-label','Remove design '+x.c);
+        function set(v){var n=load(),i=at(n,x.c);if(i<0)return;n.items[i].q=v;save(n);links()}
+        inp.addEventListener('input',function(){var v=parseInt(inp.value,10);if(v>=min(x.c))set(v)});
+        inp.addEventListener('change',function(){var v=qty(x.c,inp.value);inp.value=v;set(v)});
+        rm.addEventListener('click',function(){var n=load(),i=at(n,x.c);if(i>=0)n.items.splice(i,1);save(n);paint();rows();if(!n.items.length)dg.close()});
+        q.appendChild(lb);q.appendChild(rm);if(min(x.c)>1)q.appendChild(el('small','wkl-min','Minimum '+min(x.c)+' '+u));li.appendChild(im);li.appendChild(a);li.appendChild(q);ul.appendChild(li)});
+      city.value=o.city;links()}
+
+    /* the bar sits above the price bar of a design page, and pushes the floating WhatsApp button up */
+    function place(){var on=!bar.hidden,st=$('.stick'),sh=st?st.offsetHeight:0,f=$('.fab');
+      bar.style.bottom=sh+'px';if(f)f.style.marginBottom=on?bar.offsetHeight+'px':'';
+      d.body.style.paddingBottom=on?(sh+bar.offsetHeight)+'px':''}
+    function paint(){var o=load(),n=o.items.length;
+      picks.forEach(function(b){var on=at(o,b.getAttribute('data-c'))>=0;b.textContent=on?'Added (tap to remove)':'Add to list';b.setAttribute('aria-pressed',on?'true':'false')});
+      open.textContent='My list ('+n+')';bar.hidden=!n;place()}
+
+    open.addEventListener('click',function(){rows();dg.showModal()});
+    dg.addEventListener('click',function(ev){if(ev.target===dg||ev.target.closest('[data-shut]'))dg.close()});
+    $('[data-clear]',dg).addEventListener('click',function(){if(!confirm('Remove all designs from your list?'))return;var o=load();o.items=[];save(o);paint();dg.close()});
+    city.addEventListener('input',function(){var o=load();o.city=city.value;save(o);links()});
+    addEventListener('resize',place);
+    addEventListener('pageshow',paint); /* back button: show what is in the list now */
+    addEventListener('storage',function(ev){if(ev.key===KEY){paint();if(dg.open)rows()}});
+    paint();
+  })();
 })();

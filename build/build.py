@@ -1114,6 +1114,34 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 }
 @keyframes drin{from{opacity:0;transform:translateX(-18px)}}
 @keyframes drfade{from{opacity:0}}
+/* My list: pick many designs, send one WhatsApp or mail. site.js adds all of it; without script or storage nothing shows */
+.wkl-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 0;padding:8px 10px;border:0;border-radius:var(--r);background:transparent;box-shadow:inset 0 0 0 1px var(--green);color:var(--green);font:600 14px/1.2 var(--sans);cursor:pointer}
+.wkl-add[aria-pressed=true]{background:var(--green);color:#fff}
+.buy .wkl-add{min-height:52px;margin:10px 0 0;font-size:16px}
+.wkl-bar{position:fixed;left:0;right:0;bottom:0;z-index:16;background:#fff;border-top:1px solid var(--line);padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
+.wkl-bar .btn{width:100%;max-width:420px;margin:0 auto;display:flex;min-height:46px;padding:8px 14px}
+.wkl{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:var(--r);color:var(--ink);background:#fff}
+.wkl{scroll-padding:60px 0 84px}
+.wkl::backdrop{background:rgba(12,30,22,.45)}
+.wkl-in{padding:0 18px calc(20px + env(safe-area-inset-bottom))}
+.wkl-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:8px 0}
+.wkl-hd h2{font-size:22px}
+.wkl ul{list-style:none;margin:0;padding:0}
+.wkl li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wkl li img{width:56px;height:56px;object-fit:cover;border-radius:var(--r);background:var(--stone);grid-row:span 2}
+.wkl li a{color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.wkl li a small{display:block;color:var(--soft);font-size:13px}
+.wkl-q{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
+.wkl input{font:400 16px/1.2 var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);min-height:44px;padding:6px 10px;background:#fff}
+.wkl-q{flex-wrap:wrap}
+.wkl-q input{width:88px;margin-left:8px}
+.wkl-min{width:100%;font-size:13px}
+.wkl-x{border:0;background:none;color:var(--soft);min-height:44px;padding:0 4px;text-decoration:underline;cursor:pointer;font-size:14px}
+.wkl-city{display:block;margin:12px 0 0;font-size:14px;color:var(--soft)}
+.wkl-city input{display:block;width:100%;margin-top:4px}
+.wkl-ft{position:sticky;bottom:0;display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:14px -18px 0;padding:10px 18px;background:#fff;border-top:1px solid var(--line)}
+.wkl-ft .btn{width:100%;min-height:48px;padding:8px 6px;gap:6px;font-size:15px}
+.wkl-note{margin:12px 0 0;font-size:13px;color:var(--soft)}
 """
 
 JS = r"""
@@ -1195,8 +1223,104 @@ JS = r"""
     var tk;g.addEventListener('scroll',function(){clearTimeout(tk);tk=setTimeout(function(){if(Date.now()<lock)return;mark(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},80)},{passive:true});
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
+
+  /* My list (site-3): shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
+  (function(){
+    var KEY='wk_list',MAX=40,DEF=25,MINS=__MINS__,store; /* MINS: designs whose page states another minimum or counts sets */
+    try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
+    if(!window.HTMLDialogElement)return;
+    function min(c){return MINS[c]?MINS[c][0]:DEF}
+    function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
+    function qty(c,v){v=parseInt(v,10);return v>=min(c)?v:min(c)} /* never below the design's own minimum */
+    function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
+        o.items=(j.items||[]).filter(function(x){return x&&typeof x.c==='string'&&typeof x.n==='string'});o.city=String(j.city||'');
+        o.items.forEach(function(x){x.q=qty(x.c,x.q)})}catch(_){}return o}
+    function save(o){try{store.setItem(KEY,JSON.stringify(o))}catch(_){}}
+    function at(o,c){for(var i=0;i<o.items.length;i++)if(o.items[i].c===c)return i;return -1}
+    function codeOf(href){var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(href||'');return m?m[1].toUpperCase():''}
+    function el(t,cls,txt){var x=d.createElement(t);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
+
+    var picks=[];
+    function addBtn(into,after,code,name,img){var b=el('button','wkl-add','Add to list');b.type='button';b.setAttribute('data-c',code);
+      if(after)after.parentNode.insertBefore(b,after.nextSibling);else into.appendChild(b);
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var o=load(),i=at(o,code);
+        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,q:min(code)})}
+        save(o);paint()});
+      picks.push(b)}
+    $$('a.p[href]').forEach(function(a){var c=codeOf(a.getAttribute('href')),h=$('h3',a),im=$('img',a);
+      if(c&&h)addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')});
+    var pc=codeOf(location.pathname),row=$('.buy .row'),h1=$('.buy h1'),gi=$('.gal img');
+    if(pc&&row&&h1)addBtn(null,row,pc,h1.textContent.trim(),gi?gi.getAttribute('src').replace(/\.webp$/,'-600.webp'):'');
+
+    var bar=el('div','wkl-bar');bar.hidden=true;
+    var open=el('button','btn pri');open.type='button';bar.appendChild(open);d.body.appendChild(bar);
+    var dg=el('dialog','wkl');dg.setAttribute('aria-label','My list');
+    dg.innerHTML='<div class="wkl-in"><div class="wkl-hd"><h2>My list</h2><button type="button" class="wkl-x" data-shut>Close</button></div>'
+      +'<label class="wkl-city">Your city<input type="text" autocomplete="address-level2" maxlength="60"></label>'
+      +'<ul></ul>'
+      +'<div class="wkl-ft"><a class="btn pri" data-wkl="wa">Send on WhatsApp</a><a class="btn line" data-wkl="mail">Send by mail</a></div>'
+      +'<p class="wkl-note">We reply with the rate and the minimum number of pieces for each design. This list is saved only in this browser.</p>'
+      +'<button type="button" class="wkl-x" data-clear>Clear list</button></div>';
+    d.body.appendChild(dg);
+    var ul=$('ul',dg),city=$('.wkl-city input',dg),wab=$('[data-wkl=wa]',dg),ml=$('[data-wkl=mail]',dg);
+
+    function links(){var o=load(),ad=false;try{ad=sessionStorage.getItem('wkad')==='1'}catch(_){}
+      var t=['Hello Woodkari, '+(ad?'I found you on Google. ':'')+'please send me the rate for these designs.'];
+      o.items.forEach(function(x,i){t.push((i+1)+'. '+x.c+' '+x.n+' - '+x.q+' '+(x.q==1?unit(x.c).slice(0,-1):unit(x.c)))});
+      t.push('City: '+o.city.trim());var body=t.join('\n');
+      wab.href='https://wa.me/__WA__?text='+encodeURIComponent(body);
+      ml.href='mailto:__MAIL__?subject='+encodeURIComponent('Rate for '+o.items.length+(o.items.length===1?' design':' designs'))+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'))}
+
+    function rows(){var o=load();ul.textContent='';
+      o.items.forEach(function(x){var li=el('li'),im=el('img'),a=el('a',null,x.n),q=el('div','wkl-q'),u=unit(x.c),lb=el('label',null,u==='sets'?'Sets':'Pieces'),inp=el('input'),rm=el('button','wkl-x','Remove');
+        im.src=x.i||'';im.alt='';a.href='design-'+x.c.toLowerCase()+'.html';a.appendChild(el('small',null,'Design '+x.c));
+        inp.type='number';inp.min=min(x.c);inp.inputMode='numeric';inp.value=x.q;lb.appendChild(inp);rm.type='button';rm.setAttribute('aria-label','Remove design '+x.c);
+        function set(v){var n=load(),i=at(n,x.c);if(i<0)return;n.items[i].q=v;save(n);links()}
+        inp.addEventListener('input',function(){var v=parseInt(inp.value,10);if(v>=min(x.c))set(v)});
+        inp.addEventListener('change',function(){var v=qty(x.c,inp.value);inp.value=v;set(v)});
+        rm.addEventListener('click',function(){var n=load(),i=at(n,x.c);if(i>=0)n.items.splice(i,1);save(n);paint();rows();if(!n.items.length)dg.close()});
+        q.appendChild(lb);q.appendChild(rm);if(min(x.c)>1)q.appendChild(el('small','wkl-min','Minimum '+min(x.c)+' '+u));li.appendChild(im);li.appendChild(a);li.appendChild(q);ul.appendChild(li)});
+      city.value=o.city;links()}
+
+    /* the bar sits above the price bar of a design page, and pushes the floating WhatsApp button up */
+    function place(){var on=!bar.hidden,st=$('.stick'),sh=st?st.offsetHeight:0,f=$('.fab');
+      bar.style.bottom=sh+'px';if(f)f.style.marginBottom=on?bar.offsetHeight+'px':'';
+      d.body.style.paddingBottom=on?(sh+bar.offsetHeight)+'px':''}
+    function paint(){var o=load(),n=o.items.length;
+      picks.forEach(function(b){var on=at(o,b.getAttribute('data-c'))>=0;b.textContent=on?'Added (tap to remove)':'Add to list';b.setAttribute('aria-pressed',on?'true':'false')});
+      open.textContent='My list ('+n+')';bar.hidden=!n;place()}
+
+    open.addEventListener('click',function(){rows();dg.showModal()});
+    dg.addEventListener('click',function(ev){if(ev.target===dg||ev.target.closest('[data-shut]'))dg.close()});
+    $('[data-clear]',dg).addEventListener('click',function(){if(!confirm('Remove all designs from your list?'))return;var o=load();o.items=[];save(o);paint();dg.close()});
+    city.addEventListener('input',function(){var o=load();o.city=city.value;save(o);links()});
+    addEventListener('resize',place);
+    addEventListener('pageshow',paint); /* back button: show what is in the list now */
+    addEventListener('storage',function(ev){if(ev.key===KEY){paint();if(dg.open)rows()}});
+    paint();
+  })();
 })();
 """
+def wkl_mins():
+    """"My list": designs whose page states a minimum other than "25 pieces", or a price per set. Furniture (chests,
+    tables) has a one-piece price and starts at 1. All others start at 25 pieces."""
+    out = {}
+    for it in LST:
+        m = re.match(r"\s*(\d+)\s+(pieces|sets)", it["moq"])
+        if m and (m.group(1), m.group(2)) != ("25", "pieces"):
+            out[it["code"]] = [int(m.group(1)), m.group(2)]
+    for it in OW:
+        if it.get("unit") == "set":
+            out[it["code"]] = [OW_BULK_FROM, "sets"]
+    for gid, pre, _, _, items in MTO:
+        if gid in ("chests", "tables"):
+            for j in range(MTO_START.get(gid, 1), MTO_START.get(gid, 1) + len(items)):
+                out[f"{pre}-{j}"] = [1, "pieces"]
+    return out
+
+
+JS = JS.replace("__WA__", WHATSAPP).replace("__MAIL__", EMAIL).replace("__MINS__", json.dumps(wkl_mins(), separators=(",", ":")))
+
 
 # Organization: only what the footer and header print (name, Sambhal, Uttar Pradesh, the mail and the WhatsApp number). Home, designs.html, bulk.html.
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Woodkari Exports", "alternateName": "Woodkari",

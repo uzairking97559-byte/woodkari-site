@@ -3047,6 +3047,84 @@ def orphan_pages(outdir, pages):
     return sorted(f for f in os.listdir(outdir) if f.startswith("design-") and f.endswith(".html") and f not in pages)
 
 
+# Ask path on design pages (site-4): quantity chips, optional city box and "Ask by email". Added to the built design pages
+# in one place, so the page functions stay as they are. Direct-sale pages with pay links keep their own pack chips.
+ASK_NONE_Q, ASK_NONE_C = "not chosen yet", "I will send it"
+
+
+def ask_block(name, page):
+    m = re.search(r'<div class="row"><a class="btn pri wide" href="(https://wa\.me/\d+\?text=[^"]*)">.*?</a></div>', page, re.S)
+    if not name.startswith("design-") or not m or 'data-ds="' in page:
+        return page
+    msg = urllib.parse.unquote(html.unescape(m.group(1)).split("?text=", 1)[1]).rstrip()
+    code = re.search(r"design ([A-Za-z0-9-]+)", msg).group(1)
+    lines = [x.rstrip() for x in msg.split("\n")]
+    lines = [x for x in lines if not x.startswith(("Quantity:", "My city and PIN code:"))]
+    lines = [x + " " + ASK_NONE_Q if x.startswith("Size (") and x.endswith(":") else x for x in lines]
+    head_txt = "\n".join(lines)
+    full = f"{head_txt}\nQuantity: {ASK_NONE_Q}\nMy city and PIN code: {ASK_NONE_C}"
+    # "1" only where the page itself shows a one-piece price (D-584, D-609: otherwise we make from a minimum)
+    mm = re.search(r"<b>Minimum order</b><span>(\d+) (pieces|sets)", page)
+    n, unit = (int(mm.group(1)), mm.group(2)) if mm else (0, "pieces")
+    pm = re.search(r'<p class="pr[^"]*"[^>]*>(.*?)</p>', page, re.S)
+    price = re.sub(r"<[^>]+>", "", pm.group(1)) if pm else ""
+    if "for the set of" in price:
+        unit = "sets"
+    one = "\u20b9" in price and "each, from" not in price
+    qs = [n, n * 2, n * 4] if n else ([1, 25, 50, 100] if one else [25, 50, 100])
+    chips = "".join(f'<button type="button" data-q="{q}" aria-pressed="false">{q}</button>' for q in qs)
+    mail = (f"mailto:{EMAIL}?subject=" + urllib.parse.quote(f"Price for design {code}")
+            + "&body=" + urllib.parse.quote(full.replace("\n", "\r\n")))
+    block = (f'<div class="askbox" data-head="{e(head_txt)}" data-code="{e(code)}">'
+             f'<div class="ask-pick"><p class="ask-l">How many {unit}?</p><div class="ask-chips" role="group" aria-label="How many {unit}">{chips}'
+             f'<button type="button" data-q="other" aria-pressed="false">Other</button></div>'
+             f'<input class="ask-n" type="text" inputmode="numeric" maxlength="7" aria-label="Number of {unit}" placeholder="Number of {unit}" hidden>'
+             f'<input class="ask-c" type="text" maxlength="60" autocomplete="off" aria-label="City and PIN code (optional)" placeholder="City and PIN code (optional)"></div>'
+             f'<a class="btn line wide ask-mail" href="{e(mail)}">{MAIL}Ask by email</a></div>')
+    # the two WhatsApp buttons get the complete message even with no tap (and with no JavaScript)
+    old, new = 'href="' + m.group(1) + '"', 'href="' + e(wa(full)) + '"'
+    end = m.end()
+    page = page[:end] + "\n" + block + page[end:]
+    return page.replace(old, new)
+
+
+ASK_CSS = r"""
+.askbox{margin-top:18px}.ask-pick{display:none}.js .ask-pick{display:block}
+.ask-l{margin:0 0 8px;font-weight:600}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ask-chips button{min-width:56px;min-height:44px;padding:8px 14px;border:0;border-radius:var(--r);background:#fff;color:var(--green);box-shadow:inset 0 0 0 1px var(--line);font:600 16px/1.2 var(--sans);cursor:pointer}
+.ask-chips button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+.askbox input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font:400 16px/1.2 var(--sans);color:inherit}
+.askbox input[hidden]{display:none}
+.ask-mail{margin-top:12px}
+"""
+
+ASK_JS = r"""
+(function(){
+  var box=document.querySelector('.askbox');if(!box)return;
+  var head=box.getAttribute('data-head'),code=box.getAttribute('data-code'),q='';
+  var other=box.querySelector('.ask-n'),city=box.querySelector('.ask-c'),mail=box.querySelector('.ask-mail');
+  var links=document.querySelectorAll('.buy .row a[href*="wa.me/"], .stick a[href*="wa.me/"]');
+  var chips=box.querySelectorAll('[data-q]');
+  function put(){
+    var m=/^\s*(\d[\d,]*)\s*(pcs?|pieces?|sets?)?\s*$/i.exec(other.value),typed=m?m[1].replace(/,/g,'').replace(/^0+/,''):'';
+    var n=q==='other'?typed:q,c=city.value.replace(/\s+/g,' ').trim();
+    var text=head+'\nQuantity: '+(n||'__Q__')+'\nMy city and PIN code: '+(c||'__C__');
+    var ad='';try{if(sessionStorage.getItem('wkad')==='1')ad='\nI found you on Google.'}catch(x){}
+    for(var i=0;i<links.length;i++){links[i].setAttribute('data-picked','1');links[i].setAttribute('href',links[i].getAttribute('href').split('?')[0]+'?text='+encodeURIComponent(text+ad))}
+    mail.setAttribute('href',mail.getAttribute('href').split('&body=')[0]+'&body='+encodeURIComponent(text.replace(/\n/g,'\r\n')));
+  }
+  Array.prototype.forEach.call(chips,function(b){b.addEventListener('click',function(){
+    var v=b.getAttribute('data-q');q=q===v?'':v;
+    Array.prototype.forEach.call(chips,function(x){x.setAttribute('aria-pressed',x.getAttribute('data-q')===q?'true':'false')});
+    other.hidden=q!=='other';if(q==='other')other.focus();
+    put();
+  })});
+  other.addEventListener('input',put);city.addEventListener('input',put);
+})();
+""".replace("__Q__", ASK_NONE_Q).replace("__C__", ASK_NONE_C)
+
+
 def main():
     global CARDS, CARD_BY
     if LST_SKIPPED:
@@ -3056,14 +3134,15 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     pages = {}
     w = lambda name, s: pages.__setitem__(name, s)  # buffered: nothing is written until the photo check below passes
-    css = CSS.strip() + "\n"
+    css = CSS.strip() + "\n" + ASK_CSS.strip() + "\n"
     if PREVIEW:
         css = css.replace("url(fonts/", "url(../fonts/")
     import hashlib
     ASSET_V["css"] = hashlib.md5(css.encode("utf-8")).hexdigest()[:8]
-    ASSET_V["js"] = hashlib.md5((JS.strip() + "\n").encode("utf-8")).hexdigest()[:8]
+    js = JS.strip() + "\n" + ASK_JS.strip() + "\n"
+    ASSET_V["js"] = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
     w("site.css", css)
-    w("site.js", JS.strip() + "\n")
+    w("site.js", js)
     sx = search_data()
     ASSET_V["sx"] = hashlib.md5(sx.encode("utf-8")).hexdigest()[:8]
     w("search.json", sx + "\n")
@@ -3109,6 +3188,8 @@ def main():
         ld = '<script type="application/ld+json">' + crumb_ld(cat_trail(sp) + [(nm, fname)]) + '</script>\n'
         i = pages[fname].rfind("</body></html>")
         pages[fname] = pages[fname][:i] + ld + pages[fname][i:]
+    for name in list(pages):
+        pages[name] = ask_block(name, pages[name])
     for name in orphan_pages(OUT, pages):
         print("OLD PAGE -> redirect to designs.html:", name)
         w(name, redirect_page("designs.html"))

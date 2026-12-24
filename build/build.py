@@ -1500,6 +1500,8 @@ def clean_card(h):
     pr = re.search(r'<p class="pr( bo)?">([^<]*WhatsApp[^<]*)</p>', h)
     if pr:
         label = "Get price on WhatsApp" if pr.group(2) == "Price on WhatsApp" else pr.group(2)  # owner D-335
+        if pr.group(2) == bulk_line("gold-flake-resin-tray"):
+            label = "Price on WhatsApp"  # the long line runs past the card on a phone; the minimum is on the product page
         h = h.replace(pr.group(0), f'<p class="pr ask"><span>{label}</span></p>', 1)
     return h.replace('<a class="p"', '<a class="p cc"', 1)
 
@@ -1656,7 +1658,7 @@ def page_product(p):
     if p.get("bulk_only"):
         msg = f"Hello Woodkari, I want to order: {p['name']} ({bulk_line(p['slug']) if p['slug'] in BULK_ONLY_PRICE else 'from 25 pieces'}).\nQuantity:\nMy city and PIN code: "
         btn = "Order on WhatsApp"
-        stick_l = bulk_line(p["slug"])
+        stick_l = bulk_line(p["slug"]).replace("Price on WhatsApp, from 25 pieces", "Price on WhatsApp")  # short: the bar also holds the button
     else:
         msg = f"Hello Woodkari, I want to order: {p['name']} ({rupee(p['price'])}).\nMy city and PIN code: "
         btn = "Order on WhatsApp"

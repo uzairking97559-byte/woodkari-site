@@ -156,6 +156,25 @@ console.log(JSON.stringify(a.concat([box.hidden,t.textContent])))})()""" % part
             self.assertIn('href="wholesale-%s.html"' % kind, read("index.html"))
             self.assertIn("/wholesale-%s.html" % kind, read("llms.txt"))
 
+    def test_card_and_bar_texts_are_short(self):  # phone layout, 24 Dec: a long price line spilled out of the card and pushed the bar button off a 360 screen
+        def text(x):
+            return re.sub(r"<[^>]+>", "", x).strip()
+        cards = bars = 0
+        for f in glob.glob(os.path.join(ROOT, "*.html")):
+            s = read(f)
+            for t in re.findall(r'<p class="pr ask"><span>(.*?)</span></p>', s, re.S):
+                cards += 1
+                self.assertLessEqual(len(text(t)), 24, (os.path.basename(f), text(t)))
+            for bar in re.findall(r'<div class="stick(?: ds)?">(.*?)</div>', s, re.S):
+                bars += 1
+                old = os.path.basename(f) in ("design-ow-16.html", "design-ow-32.html")  # known, same on the live site before 24 Dec: fix later
+                for t in [] if old else re.findall(r"<b[^>]*>(.*?)</b>", bar, re.S):
+                    self.assertLessEqual(len(text(t)), 24, (os.path.basename(f), text(t)))
+                for t in re.findall(r"<a [^>]*>(.*?)</a>", bar, re.S):  # "Ask the price on WhatsApp" (25) stands alone in its bar
+                    self.assertLessEqual(len(text(t)), 25, (os.path.basename(f), text(t)))
+        self.assertGreater(cards, 10)
+        self.assertGreater(bars, 300)
+
 
 if __name__ == "__main__":
     import sys

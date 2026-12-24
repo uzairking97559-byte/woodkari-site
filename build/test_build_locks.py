@@ -34,6 +34,10 @@ class Locks(unittest.TestCase):
         self.assertEqual(F["price_faults"]({"gold-flake-resin-tray": 650}, {"RT-04": row("tay", "650", "640.8")}), [])
         self.assertEqual(len(F["price_faults"]({"gold-flake-resin-tray": 650}, {"RT-04": row("tay", "650", "700")})), 1)
 
+    def test_price_only_when_settled(self):  # F001: a rate that is not 'tay' is never printed, however high
+        rates = {"OW-18": row("prastav", "640", "510"), "OW-25": row("prastav", "200", ""), "X": row("tay", "", "1")}
+        self.assertEqual(len(F["price_faults"]({"OW-18": 700, "OW-25": 600, "X": 5, "NO-ROW": 9}, rates)), 4)
+
     def test_material(self):
         item = lambda name, material: {"code": "X", "name": name, "material": material}
         bad = [item("Small box with black marble and white checker", "Stone"), item("Rose quartz look photo frames", "Rose quartz stone"),

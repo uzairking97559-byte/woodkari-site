@@ -240,7 +240,7 @@ MTO_PRICE = {
     'BS-6': (1899, 'Ask us about delivery.', 'About 4-piece resin set, pump 7 in tall'),
     'BS-7': (1899, 'Ask us about delivery.', 'About 4-piece resin set, pump 7 in tall'),
 }
-BULK_ONLY_PRICE = {'OW-16': 399, 'OW-32': 399}  # each, from 25 pieces
+BULK_ONLY_PRICE = {'OW-32': 399}  # each, from 25 pieces (OW-16: rate not 'tay', audit F001)
 
 
 def mto_pr(code):
@@ -293,20 +293,20 @@ OW = [
          what="A plain round wooden bowl.",
          views=["on a white background", "top view", "close-up of the rim", "side view",
                 "in use, filled with apples and oranges", "three bowls nested one inside another"]),
-    dict(code="OW-08", size="Board 14 × 9 in plus a 5 in handle (36 × 23 cm + 13 cm)", name="Serving board with heart-shaped handle", price=599, bulk=300,
+    dict(code="OW-08", size="Board 14 × 9 in plus a 5 in handle (36 × 23 cm + 13 cm)", name="Serving board with heart-shaped handle", price=599, bulk=None,
          what="A serving board with a heart-shaped handle.",
          views=["on a white background", "top view", "close-up of the heart-shaped handle", "side view",
                 "in use, with sliced bread, cheese and strawberries", "three boards fanned out"]),
-    dict(code="OW-16", size="Coasters 4 × 4 in (10 × 10 cm), with a slotted stand", name="Square coaster set with slotted stand", price=None, bulk=350,
+    dict(code="OW-16", size="Coasters 4 × 4 in (10 × 10 cm), with a slotted stand", name="Square coaster set with slotted stand", price=None, bulk=None,
          what="A set of square coasters with a slotted stand.",
          views=["on a white background, coasters standing in the stand and one lying beside it", "top view",
                 "close-up of the coasters in the slots", "side view",
                 "in use on a kitchen counter, a cup of coffee on one coaster", "two sets side by side"]),
-    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", name="Rectangular tray with handle cut-outs and sloped walls", price=1399, bulk=700,
+    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", name="Rectangular tray with handle cut-outs and sloped walls", price=1399, bulk=None,
          what="A rectangular tray with sloped walls and handle cut-outs.",
          views=["on a white background", "top view", "close-up of a handle cut-out", "side view",
                 "in use, carrying a teapot, two cups of tea and biscuits", "two trays stacked"]),
-    dict(code="OW-25", size="Set of 3, about 3, 6 and 9 in tall (8, 15, 22 cm)", name="Turned candle stands with metal tops, set of 3", price=1200, bulk=600, unit="set",
+    dict(code="OW-25", size="Set of 3, about 3, 6 and 9 in tall (8, 15, 22 cm)", name="Turned candle stands with metal tops, set of 3", price=1200, bulk=None, unit="set",
          what="A set of three turned candle stands with metal tops.",
          views=["on a white background", "top view", "close-up of a metal top", "side view, three heights",
                 "in use, holding three taper candles", "the three stands grouped together"]),
@@ -331,12 +331,12 @@ OW = [
 # only rows with a price and a real size (not "andaza"), box prices checked against each other (a larger box never costs less).
 # sizes = [(size, price)]; pics = [(letter, alt text)]; the "e" size picture is used only where its labels equal a listed size.
 BX_GID, BX_TITLE, BX_CHIP = "boxes", "Boxes, made to order", "Boxes"
-BX_LINE = "Bone inlay boxes. Each design shows its sizes and prices."
+BX_LINE = "Bone inlay boxes. Each design shows its sizes."
 SIZE_ON_ORDER = {"IC-N01", "PX-03",  # audit F527: the rate book has no row for these sizes yet; F528: PX-03 size is a guess
                  "OW-03", "OW-08", "OW-16", "OW-32"}  # audit F528: rate book size "(andaza)"
 BX = [
     dict(code="IC-N01", grp="boxes", name="Floral bone inlay jewellery box, small rectangular",
-         sizes=[("150 x 100 mm", 1199), ("250 x 150 mm", 1799)],
+         sizes=[("150 x 100 mm", None), ("250 x 150 mm", None)],  # None: cost not on file, rate not 'tay' (F001)
          pics=[("a", "Floral bone inlay jewellery box, small rectangular, made to order"),
                ("b", "Floral bone inlay jewellery box, small rectangular, made to order, open"),
                ]),
@@ -495,7 +495,13 @@ def bx_key(code, x="a"):
     return f"m-{code.lower()}-{x}"
 
 
+def bx_price(p):
+    return rupee(p) if p else "Price on WhatsApp"
+
+
 def bx_from(it):
+    if not all(p for _, p in it["sizes"]):
+        return "Price on WhatsApp"
     lo = min(p for _, p in it["sizes"])
     return ("From " if len(it["sizes"]) > 1 else "") + rupee(lo)
 
@@ -518,18 +524,21 @@ def page_bx(it):
     code, n = it["code"], it["name"]
     lede = f"Design {code}. {n}." + (f" {PX_SURFACE.get(code, 'Hand-painted on wood')}." if it["grp"] == "painted" else "") + " Made to order in India."
     top = bx_from(it)
-    sizes_txt = ", ".join(f"{a} {rupee(b)}" for a, b in it["sizes"])
+    priced = all(p for _, p in it["sizes"])
+    sizes_txt = ", ".join(f"{a} {rupee(b)}" if priced else a for a, b in it["sizes"])
+    btn = "Order on WhatsApp" if priced else "Ask the price on WhatsApp"
     msg = f"Hello Woodkari, I want to order design {code}: {n}.\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
     keys = [bx_key(code, x) for x, _ in it["pics"]]
     figs = "".join(
         f'<figure><img src="{UP}img/{k}.webp" alt="{e(v)}" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
         for j, (k, (_, v)) in enumerate(zip(keys, it["pics"])))
-    rows = "".join(f'<li><b>{e(a)}</b><span>{rupee(b)}</span></li>' for a, b in it["sizes"])
+    rows = "".join(f'<li><b>{e(a)}</b><span>{bx_price(b)}</span></li>' for a, b in it["sizes"])
     more = "\n".join(clean_card(bx_card(x)) for x in [y for y in NB if y["grp"] == it["grp"] and y["code"] != code][:3])
-    offer = {"@type": "AggregateOffer", "priceCurrency": "INR", "lowPrice": min(p for _, p in it["sizes"]), "highPrice": max(p for _, p in it["sizes"]), "availability": "https://schema.org/MadeToOrder"}
+    offer = {"offers": {"@type": "AggregateOffer", "priceCurrency": "INR", "lowPrice": min(p for _, p in it["sizes"]), "highPrice": max(p for _, p in it["sizes"]), "availability": "https://schema.org/MadeToOrder"}} if priced else {}
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code, "image": f"{SITE}/img/{keys[0]}.webp",
-                     "description": lede, "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
-    return head(fit_title(n, code), fit(f"{n}. Design {code}. Made to order. Sizes and prices: {sizes_txt}.", f"{n}. Made to order. {top}."),
+                     "description": lede, "brand": {"@type": "Brand", "name": "Woodkari"}, **offer})
+    meta = f"Sizes and prices: {sizes_txt}." if priced else f"Sizes: {sizes_txt}. Price on WhatsApp."
+    return head(fit_title(n, code), fit(f"{n}. Design {code}. Made to order. {meta}", f"{n}. Made to order. {top}."),
                 mto_page(code), f"{keys[0]}-600.webp") + f"""<body class="has-stick">
 {header('mto')}
 <main id="main"><div class="wrap">
@@ -540,16 +549,16 @@ def page_bx(it):
 <h1>{e(n)}</h1>
 <p class="pr">{top}</p>
 <ul class="facts">{rows}</ul>
-<p class="note">Prices are for one piece. Ask us about delivery on WhatsApp.{" Size confirmed on order." if code in SIZE_ON_ORDER else ""}</p>
+<p class="note">{"Prices are for one piece. " if priced else ""}Ask us about delivery on WhatsApp.{" Size confirmed on order." if code in SIZE_ON_ORDER else ""}</p>
 <p class="note">Made to order. We tell you the making time on WhatsApp.</p>
-<div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}Order on WhatsApp</a></div>
+<div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}{btn}</a></div>
 <p class="lede">{e(lede)}</p>
 <a class="lnk more-l" href="designs.html">All {ALL_N} designs{ARROW}</a>
 </div>
 </div>
 {('<section class="sec"><div class="hdr"><div><h2>More made to order</h2><p>' + HONEST + '</p></div></div><div class="grid more3">' + more + '</div></section>') if more else ''}
 </div></main>
-<div class="stick"><b>{e(top)}</b><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Order on WhatsApp</a></div>
+<div class="stick">{"<b>" + e(top) + "</b>" if priced else ""}<a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{btn}</a></div>
 {footer()}
 <script type="application/ld+json">{ld}</script>
 </body></html>
@@ -567,17 +576,16 @@ def ow_key(code, x="a"):
 def ow_price_lines(it):
     """the two price lines of a single-piece item, or the one line of a bulk-only item"""
     if it["price"] and it.get("unit") == "set":
-        return f"{rupee(it['price'])} for the set of 3", f"{OW_BULK_FROM} sets or more: {rupee(it['bulk'])} a set"
+        second = f"{rupee(it['bulk'])} a set" if it["bulk"] else "ask on WhatsApp"
+        return f"{rupee(it['price'])} for the set of 3", f"{OW_BULK_FROM} sets or more: {second}"
     if it.get("pack"):  # sold only in packs (D-430): the price is the pack price, never a single-piece price
         return f"Pack of {it['pack']} {rupee(it['price'])}", f"{OW_BULK_FROM} pieces or more: ask on WhatsApp."
-    if it["price"] and it["bulk"] is None:  # no settled 25+ rate for the public (OW-01: Jarvis card only, D-949)
+    if it["price"] and it["bulk"] is None:  # no settled 25+ rate for the public (rate book status not 'tay', F001)
         return rupee(it["price"]), f"{OW_BULK_FROM} pieces or more: ask on WhatsApp"
     if it["price"] and it["code"] == "OW-36":
         return rupee(it["price"]), f"{OW_BULK_FROM} pieces or more: {rupee(it['bulk'])} per piece"  # D-366, D-378
     if it["price"]:
         return rupee(it["price"]), f"{OW_BULK_FROM} pieces or more: {rupee(it['bulk'])} each"
-    if it["code"] not in BULK_ONLY_PRICE:
-        return "Price on WhatsApp", ""
     return bulk_line(it["code"]), ""
 
 
@@ -1950,9 +1958,10 @@ def page_ow(it):
         price = f'<p class="pr">{top}</p>\n<p class="note">{e(second)}</p>\n<p class="note">Ask us about delivery on WhatsApp.</p>'
         meta_price = (f"{top}; {second[0].lower() + second[1:].rstrip('.')}." if it.get("unit") == "set" else f"One piece {top}; {second[0].lower() + second[1:].rstrip('.')}.")
     else:
-        msg = f"Hello Woodkari, I want to order design {code}: {n} ({top}).\nQuantity:\nMy city and PIN code: "
+        unpriced = code not in BULK_ONLY_PRICE
+        msg = f"Hello Woodkari, I want to order design {code}: {n} ({'from 25 pieces' if unpriced else top}).\nQuantity:\nMy city and PIN code: "
         btn = stick_btn = "Order on WhatsApp"
-        stick_l = top
+        stick_l = "Price on WhatsApp" if unpriced else top  # short: the bar also holds the button
         price = f'<p class="pr">{e(top)}</p>\n<p class="note">Delivery extra.</p>'
         meta_price = top + "."
     order_block = stick_ds = first_line = ""
@@ -2036,6 +2045,10 @@ def page_ow(it):
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n + (f", pack of {it['pack']}" if it.get("pack") else ""), "sku": code,
                      "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{lede} {OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO}", "material": "Mango wood",
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
+    ld_obj = json.loads(ld)
+    if "price" not in offer:  # an offer without a price is not valid structured data
+        del ld_obj["offers"]
+        ld = json.dumps(ld_obj)
     stick = stick_ds if live else f'<div class="stick">{"" if ask else "<b>" + e(stick_l) + "</b>"}<a class="btn pri" href="{e(wa(msg))}">{WA_ICON}{stick_btn}</a></div>'
     out = head(fit_title(seo_name(OW_GID if ow_wood(it) == "acacia" else "mango", n), code), fit(f"{it['what']} Design {code}. {meta_wood} Made to order. {meta_price}", f"{it['what']} {meta_wood} Made to order. {meta_price}"),
                 mto_page(code), f"{keys[0]}-600.webp") + f"""<body class="has-stick">
@@ -2709,20 +2722,18 @@ RATE_CODE = {"gold-flake-resin-tray": "RT-04"}  # page key -> rate book code
 
 
 def price_faults(shown, rates):
-    """shown = {code: 25+ price printed on the site}; rates = {code: rate book row}. A settled ('tay') rate must be
-    printed exactly and is stopped only if under cost (D-935 keeps RT-04 650 under the floor); any other printed
-    rate may not be under cost x 1.25 (D-210, D-945)."""
+    """shown = {code: 25+ price printed on the site}; rates = {code: rate book row}. A number is printed only for a
+    settled ('tay') rate (audit F001): it must be that rate exactly and not under cost (D-935 keeps RT-04 650 under
+    the x 1.25 floor)."""
     bad = []
     for code, price in sorted(shown.items()):
         r = rates.get(RATE_CODE.get(code, code))
-        if not r:
-            continue
-        if r["status"].strip() == "tay" and r["thok_25"].strip() and price != int(float(r["thok_25"])):
+        if not r or r["status"].strip() != "tay" or not r["thok_25"].strip():
+            bad.append(f"{code}: site Rs {price}, but the rate book rate is not 'tay'")
+        elif price != int(float(r["thok_25"])):
             bad.append(f"{code}: site Rs {price}, rate book Rs {r['thok_25']} (tay)")
-        elif r["cost_rs"].strip():
-            settled = r["status"].strip() == "tay" and r["thok_25"].strip()
-            if price < float(r["cost_rs"]) * (1 if settled else 1.25) - 1:
-                bad.append(f"{code}: site Rs {price} is under cost {r['cost_rs']}" + ("" if settled else " x 1.25"))
+        elif r["cost_rs"].strip() and price < float(r["cost_rs"]) - 1:
+            bad.append(f"{code}: site Rs {price} is under cost {r['cost_rs']}")
     return bad
 
 
@@ -2740,6 +2751,8 @@ def check_prices():
     with open(RATEBOOK, newline="", encoding="utf-8") as f:
         rates = {r["code"].strip(): r for r in csv.DictReader(f)}
     bad = price_faults(shown_bulk_prices(), rates)
+    bad += [f"{it['code']}: size price printed, but the rate book rate is not 'tay'" for it in BX
+            if any(p for _, p in it["sizes"]) and (rates.get(it["code"]) or {}).get("status", "").strip() != "tay"]
     if bad:
         sys.exit("PRICE NOT AS RATE BOOK:\n" + "\n".join(bad))
 

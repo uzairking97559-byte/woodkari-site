@@ -36,6 +36,16 @@ class Pages(unittest.TestCase):
                 if os.path.basename(f) != page:
                     self.assertNotRegex(read(f), r"(?i)design-%s\.html|Design %s\b" % (code, code), f)
 
+    def test_unsettled_prices_say_whatsapp(self):  # F001
+        for code in ("ow-08", "ow-16", "ow-18", "ow-25"):
+            self.assertNotRegex(read("design-%s.html" % code), r"(pieces|sets) or more: \u20b9|\u20b9[0-9,]+ each, from 25 pieces</(p|b)>\s*<(p|a) class=\"(note|btn)", code)
+        self.assertNotRegex(read("design-ow-16.html").split('<section class="sec">')[0], "\u20b9")
+        self.assertNotRegex(read("design-ic-n01.html"), "1,199|1,799|1199|1799|\"(low|high)Price")
+        card = re.search(r'<a class="p cc"[^>]*href="design-ic-n01.html">.*?</a>', read("jewellery-boxes.html"), re.S).group(0)
+        self.assertNotIn("\u20b9", card)
+        entry = [x for x in json.loads(read("search.json")) if x["u"] == "design-ic-n01.html"]
+        self.assertNotIn("\u20b9", entry[0]["s"])
+
     def test_materials_and_sets(self):  # F266 F289 F296
         uz, sets = [], []
         for f in glob.glob(os.path.join(ROOT, "design-*.html")):
@@ -180,7 +190,7 @@ console.log(JSON.stringify(a.concat([box.hidden,t.textContent])))})()""" % part
                 self.assertLessEqual(len(text(t)), 24, (os.path.basename(f), text(t)))
             for bar in re.findall(r'<div class="stick(?: ds)?">(.*?)</div>', s, re.S):
                 bars += 1
-                old = os.path.basename(f) in ("design-ow-16.html", "design-ow-32.html")  # known, same on the live site before 24 Dec: fix later
+                old = os.path.basename(f) == "design-ow-32.html"  # known, same on the live site before 24 Dec: fix later
                 for t in [] if old else re.findall(r"<b[^>]*>(.*?)</b>", bar, re.S):
                     self.assertLessEqual(len(text(t)), 24, (os.path.basename(f), text(t)))
                 for t in re.findall(r"<a [^>]*>(.*?)</a>", bar, re.S):  # "Ask the price on WhatsApp" (25) stands alone in its bar

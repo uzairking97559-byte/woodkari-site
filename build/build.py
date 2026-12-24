@@ -2675,7 +2675,7 @@ TRADE_TERMS = [
     ("Size", "Made to order; sizes on request. Send the size you need."),
     ("Name or logo", "By laser, on wooden pieces, from 50 pieces of one design."),
     ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask."),
-    ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
+    ("Samples", "Ask us; we tell you what a sample costs. A sample takes 7 to 14 days."),
     ("Payment", BULK_PAY),
     ("Delivery", "At the buyer's cost, quoted before dispatch. Outside India: tell us your country and we reply with what we can do."),
 ]
@@ -2808,7 +2808,7 @@ def page_mdf():
     terms = [("Minimum order", "25 pieces of one design."),
              ("Size", "Ask us. Send the size you need and we tell you if it can be made."),
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask. After the order is confirmed; then the courier."),
-             ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
+             ("Samples", "Ask us; we tell you what a sample costs. A sample takes 7 to 14 days."),
              ("Payment", BULK_PAY),
              ("Delivery", "At the buyer's cost, quoted before dispatch.")]
     msg = "Hello Woodkari, I want a quote for MDF / gift boxes.\nSize:\nNumber of pieces:\nCity:\nPrint or foil wanted:\nDesign:"

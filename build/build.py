@@ -1667,7 +1667,7 @@ def home_picks():
 
 MAP_URL = "https://www.google.com/maps?q=Sambhal,+Uttar+Pradesh"
 GST_SEARCH = "https://services.gst.gov.in/services/searchtp"
-TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh. Registered 3 Dec 2026."
+TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh."
 TRUST_PICS = [("gst-trust-crop", 900, 445, "Top part of the GST registration certificate (Form GST REG-06) of Woodkari Exports"),
               ("udyam-trust-crop", 900, 376, "Top part of the Udyam (MSME) registration certificate of Woodkari Exports")]
 
@@ -2443,7 +2443,7 @@ TERMS_SINGLE = [
 TERMS_BULK = [
     BULK_PAY,
     "If you cancel before making starts, we return your advance. Once making has started, the advance is not returned, because the pieces are made for you.",
-    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them in your next lot, or give you a credit.",
+    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them.",
     "Delivery is at your cost, quoted before dispatch.",
     "Our price is valid for 15 days from our message.",
 ]

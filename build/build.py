@@ -2904,7 +2904,7 @@ def llms_kinds(pages):
     return out
 
 
-def llms_txt(pages):
+def llms_txt(pages=None):
     """/llms.txt (seo_plan_16nov.md row 24): plain facts that the site already prints, and links to the main pages. Linked from nowhere."""
     def price(p):
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
@@ -2927,7 +2927,7 @@ def llms_txt(pages):
          f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. {DESIGNS_PRICE_LINE}", "",
          "## Pieces", ""]
     L += [f"- [{p['name']}]({SITE}/{p['slug']}.html): {p['short']}; {price(p)}" for p in PRODUCTS]
-    L += ["", "## Made to order designs, by kind", ""] + llms_kinds(pages)
+    L += ["", "## Made to order designs, by kind", ""] + (llms_kinds(pages) if pages else [])
     L += ["", "## Wholesale pages, for trade buyers", ""]
     L += [f"- [{t['h1'].rstrip('.')}]({SITE}/{t['slug']}.html): {t['desc']} No prices on this page; ask for a quote." for t in TRADE]
     L += ["", "## Bulk terms (from the bulk page)", ""] + [f"- {a}: {b}" for a, b in terms]

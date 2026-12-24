@@ -1214,12 +1214,15 @@ ORG_ONLY_LD = json.dumps(ORG)
 HELLO = "Hello Woodkari, I have a question."
 BULK_MSG = "Hello Woodkari, I want a bulk order.\nPiece:\nQuantity:\nCity: "
 
+# 25 pieces or more (D-582 c; wording settled in terms_sheet_24dec, audit F038). Orders under 25 keep ADV_RULE.
+BULK_PAY = ("A 50% advance starts the order. The goods go with a proper bill. The other 50% is paid after the goods reach you. "
+            "For bone inlay pieces and furniture, it is paid before dispatch.")
 # Every answer repeats a line already checked on this site (ops/checks/2026-11-14-site-v2.md).
 FAQ = [("What is the minimum for a bulk order?", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes are made in larger lots; ask us."),
        ("Can you put our name or logo on the pieces?", "Yes, on the wooden pieces, by laser, on 50 pieces or more of one design: a hotel name, a company logo or a couple's names."),
        ("Can you change the size?", "Made to order; sizes on request."),
        ("How long does an order take?", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you the time when you ask."),
-       ("How does payment work?", ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. Payment is by UPI, card or bank transfer."),
+       ("How does payment work?", "Fewer than 25 pieces. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. 25 pieces or more of one design. " + BULK_PAY + " Payment is by UPI, card or bank transfer."),
        ("Can I cancel or return a piece?", "You can cancel for free until we start making. Every piece is made for you, so there are no returns for a change of mind. If a piece arrives damaged, tell us on WhatsApp within 48 hours with an uncut unboxing video, and we replace it. The full terms are on the Order terms page."),
        ("Who pays for delivery?", "Ask us on WhatsApp. Where the price includes delivery, the product page says so."),
        ("Can I buy just one piece?", "Yes, where the product page shows a price for one piece; some boxes are sold in packs, and the product page says so. Tap \"Order on WhatsApp\" on the piece and tell us your city and PIN code; we confirm the delivery charge, the time and how to pay.")]
@@ -1587,7 +1590,7 @@ def page_home():
     bulk_rows = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
                  ("Name or logo", "By laser, from 50 pieces of one design"),
                  ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
-                 ("Payment", "50% advance to start the order"),
+                 ("Payment", BULK_PAY),
                  ("Delivery", "At the buyer's cost, quoted before dispatch")]
     rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in bulk_rows)
     return head("Wooden & Resin Trays, Boxes in Bulk | Woodkari, India",
@@ -2317,7 +2320,7 @@ TERMS_SINGLE = [
     "Ask us about delivery on WhatsApp. Where the price includes delivery, the product page says so.",
 ]
 TERMS_BULK = [
-    "A 50% advance starts the order. The other 50% is paid before dispatch.",
+    BULK_PAY,
     "If you cancel before making starts, we return your advance. Once making has started, the advance is not returned, because the pieces are made for you.",
     "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them in your next lot, or give you a credit.",
     "Delivery is at your cost, quoted before dispatch.",
@@ -2430,7 +2433,7 @@ def page_bulk():
 <li><b>Size</b><span>Made to order; sizes on request</span></li>
 <li><b>Name or logo</b><span>By laser, from 50 pieces of one design</span></li>
 <li><b>Making time</b><span>Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you</span></li>
-<li><b>Payment</b><span>50% advance to start the order</span></li>
+<li><b>Payment</b><span>{BULK_PAY}</span></li>
 <li><b>Delivery</b><span>At the buyer's cost, quoted before dispatch</span></li>
 </ul>
 </div>
@@ -2552,7 +2555,7 @@ TRADE_TERMS = [
     ("Name or logo", "By laser, on wooden pieces, from 50 pieces of one design."),
     ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask."),
     ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
-    ("Payment", "50% advance to start the order; the rest before dispatch."),
+    ("Payment", BULK_PAY),
     ("Delivery", "At the buyer's cost, quoted before dispatch. Outside India: tell us your country and we reply with what we can do."),
 ]
 
@@ -2636,7 +2639,7 @@ def page_trade(t):
 <ol class="steps">
 <li><b>Send the design and the number</b><span>A link to the design or a photo, the size, the quantity, your country and city, and whether you want your name or logo on it.</span></li>
 <li><b>We send the price</b><span>With the making time and the delivery cost.</span></li>
-<li><b>Made and sent</b><span>A 50% advance starts the order; the rest is paid before dispatch.</span></li>
+<li><b>Made and sent</b><span>A 50% advance starts the order. The rest is paid after the goods reach you; for bone inlay pieces and furniture, before dispatch.</span></li>
 </ol>
 <div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}Email {EMAIL}</a></div>
 </div>
@@ -2693,7 +2696,7 @@ def llms_txt():
     terms = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
              ("Size", "Made to order; sizes on request"), ("Name or logo", "By laser, from 50 pieces of one design"),
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
-             ("Payment", "50% advance to start the order"), ("Delivery", "At the buyer's cost, quoted before dispatch")]
+             ("Payment", BULK_PAY), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
          "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",

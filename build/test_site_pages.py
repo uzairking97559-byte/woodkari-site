@@ -46,6 +46,14 @@ class Pages(unittest.TestCase):
         entry = [x for x in json.loads(read("search.json")) if x["u"] == "design-ic-n01.html"]
         self.assertNotIn("\u20b9", entry[0]["s"])
 
+    def test_bulk_balance_after_goods(self):  # F038, D-582 (c)
+        kinds = ("trays", "boxes", "bowls", "spice-boxes", "chopping-boards", "photo-frames")
+        for f in ["terms.html", "shipping.html", "bulk.html", "index.html", "llms.txt"] + ["wholesale-%s.html" % k for k in kinds]:
+            s = read(f).replace("and the rest before dispatch. We tell you", "")  # single furniture above Rs 10,000: unchanged
+            self.assertNotRegex(s, r"(?i)(the rest|other 50%)( is paid)? before dispatch|rest is paid before dispatch", f)
+            self.assertIn("after the goods reach you", s, f)
+            self.assertRegex(s, r"(?i)bone inlay pieces and furniture", f)
+
     def test_materials_and_sets(self):  # F266 F289 F296
         uz, sets = [], []
         for f in glob.glob(os.path.join(ROOT, "design-*.html")):

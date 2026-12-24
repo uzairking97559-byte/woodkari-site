@@ -1342,7 +1342,7 @@ BULK_MSG = "Hello Woodkari, I want a bulk order.\nPiece:\nQuantity:\nCity: "
 BULK_PAY = ("A 50% advance starts the order. The goods go with a proper bill. The other 50% is paid after the goods reach you. "
             "For bone inlay pieces and furniture, it is paid before dispatch.")
 # Every answer repeats a line already checked on this site (ops/checks/2026-11-14-site-v2.md).
-FAQ = [("What is the minimum for a bulk order?", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes are made in larger lots; ask us."),
+FAQ = [("What is the minimum for a bulk order?", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us."),
        ("Can you put our name or logo on the pieces?", "Yes, on the wooden pieces, by laser, on 50 pieces or more of one design: a hotel name, a company logo or a couple's names."),
        ("Can you change the size?", "Made to order; sizes on request."),
        ("How long does an order take?", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you the time when you ask."),
@@ -1711,7 +1711,7 @@ def page_home():
     cats = "".join(
         f'<a class="ct" href="{ss[0][1] if len(ss) == 1 else gp}.html"><img src="{UP}img/{GROUP_PIC[gp]}-600.webp" alt="" width="600" height="600" loading="lazy"><b>{e(g)}</b><span>{tot} pieces</span></a>'
         for g, gp, ss, tot in menu_tree())
-    bulk_rows = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
+    bulk_rows = [("Minimum", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us"),
                  ("Name or logo", "By laser, from 50 pieces of one design"),
                  ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
                  ("Payment", BULK_PAY),
@@ -2553,7 +2553,7 @@ def page_bulk():
 <div>
 <h2>Terms</h2>
 <ul class="facts" style="margin-top:26px">
-<li><b>Minimum</b><span>Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us</span></li>
+<li><b>Minimum</b><span>Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us</span></li>
 <li><b>Size</b><span>Made to order; sizes on request</span></li>
 <li><b>Name or logo</b><span>By laser, from 50 pieces of one design</span></li>
 <li><b>Making time</b><span>Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you</span></li>

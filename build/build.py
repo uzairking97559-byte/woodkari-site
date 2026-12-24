@@ -2447,7 +2447,7 @@ def page_bulk():
 
 <section class="sec"><div class="wrap">
 <div class="hdr"><div><h2>For trade buyers</h2><p>Shops, hotels, gifting companies and importers: what we make, sizes, terms and how to ask for a quote.</p></div></div>
-<div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}</div>
+<div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}<a class="btn line" href="wholesale-mdf-boxes.html">MDF and gift boxes{ARROW}</a></div>
 </div></section>
 
 <section class="sec" id="questions"><div class="wrap split" style="align-items:start">
@@ -2658,6 +2658,78 @@ def page_trade(t):
 <h2>Tell us what you need.</h2>
 <p>The design, the size and how many. We reply by email or on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(mail)}">{MAIL}{EMAIL}</a><a class="btn line" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a></div>
+</div></section>
+</main>
+{footer()}
+<script type="application/ld+json">{ORG_ONLY_LD}</script>
+<script type="application/ld+json">{crumb}</script>
+</body></html>
+"""
+
+
+# MDF and gift boxes (24 Dec, task site-2): live designs only, no price, no size claim; foil, foam and size are "ask us" until a maker says yes.
+MDF_CODES = ["SB-022", "SB-028", "SB-016", "UZ-168", "N100-028", "N100-030", "N100-031", "N100-035"]
+DRY_CODES = ["N100-093"]
+
+
+def page_mdf():
+    nopr = lambda k: re.sub(r'<p class="pr[^"]*">.*?</p>', "", CARD_BY[k][2], flags=re.S)
+    keys = {k.upper(): k for k in CARD_BY}
+    grid = lambda codes: "".join(nopr(keys[c]) for c in codes if c in keys)
+    what = [("MDF boxes", "Laser-cut MDF, shell or mother-of-pearl inlay on MDF, for some designs."),
+            ("Resin boxes", "Resin on MDF."),
+            ("Gift boxes", "Resin on wood or MDF."),
+            ("Dry fruit", "Jar sets for dry fruit and sweets."),
+            ("Print, foil, foam", "Ask us. Tell us what you want and we reply after checking with our makers.")]
+    terms = [("Minimum order", "25 pieces of one design."),
+             ("Size", "Ask us. Send the size you need and we tell you if it can be made."),
+             ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask. After the order is confirmed; then the courier."),
+             ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
+             ("Payment", BULK_PAY),
+             ("Delivery", "At the buyer's cost, quoted before dispatch.")]
+    msg = "Hello Woodkari, I want a quote for MDF / gift boxes.\nSize:\nNumber of pieces:\nCity:\nPrint or foil wanted:\nDesign:"
+    mail = f"mailto:{EMAIL}?subject=" + urllib.parse.quote("Quote for MDF / gift boxes") + "&body=" + urllib.parse.quote("Size:\nNumber of pieces:\nCity:\nPrint or foil wanted:\nDesign (link or photo):\n")
+    crumb = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Bulk orders", "item": f"{SITE}/bulk.html"},
+        {"@type": "ListItem", "position": 3, "name": "MDF and gift boxes", "item": f"{SITE}/wholesale-mdf-boxes.html"}]})
+    return head("Wholesale MDF Boxes and Gift Boxes | Woodkari India",
+                "MDF boxes, gift boxes and dry fruit jar sets made to order in India by Woodkari Exports. From 25 pieces. Ask for a quote on WhatsApp or by email.",
+                "wholesale-mdf-boxes.html", "bulk-hero.webp") + f"""<body>
+{header('bulk')}
+<main id="main">
+<section><div class="wrap mh">
+<p class="crumb" style="padding-top:0"><a href="./">Home</a> / <a href="bulk.html">Bulk orders</a> / MDF and gift boxes</p>
+<h1>MDF boxes and gift boxes, in bulk.</h1>
+<p>Made to order in India, from 25 pieces of one design. Send the size, the number of pieces, your city and the print or foil you want.</p>
+<div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask for a quote on WhatsApp</a><a class="btn line" href="{e(mail)}">{MAIL}Ask by email</a></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="hdr"><div><h2>MDF and gift boxes</h2><p>{HONEST}</p></div></div>
+<div class="grid four">{grid(MDF_CODES)}</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="hdr"><div><h2>Dry fruit</h2><p>Design picture. It shows wooden jars; tell us the box, jar and base you want. For a dry fruit box with sections, send us a photo and we reply.</p></div></div>
+<div class="grid four">{grid(DRY_CODES)}</div>
+</div></section>
+
+<section class="band stone"><div class="wrap split" style="align-items:start">
+<div>
+<h2>What to ask us for</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in what)}</ul>
+</div>
+<div>
+<h2>Trade terms</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in terms)}</ul>
+</div>
+</div></section>
+
+<section class="end"><div class="wrap">
+<h2>Tell us what you need.</h2>
+<p>Size, number of pieces, city, and print or foil if you want it.</p>
+<div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="{e(mail)}">{MAIL}{EMAIL}</a></div>
 </div></section>
 </main>
 {footer()}
@@ -2895,8 +2967,9 @@ def main():
     TRADE_PAGES_OK.update(pages)
     for t in TRADE:
         w(t["slug"] + ".html", page_trade(t))
+    w("wholesale-mdf-boxes.html", page_mdf())
     if not PREVIEW:
-        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html"] + [t["slug"] + ".html" for t in TRADE] + ["terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
+        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html"] + [t["slug"] + ".html" for t in TRADE] + ["wholesale-mdf-boxes.html", "terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
         w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

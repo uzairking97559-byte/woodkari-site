@@ -82,12 +82,14 @@
     var KEY='wk_list',MAX=40,DEF=25,MINS={"NP-04":[500,"sets"],"NP-06":[12,"sets"],"NP-08":[25,"sets"],"NP-09":[25,"sets"],"NP-10":[25,"sets"],"NP-11":[500,"pieces"],"NP-12":[500,"pieces"],"N100-024":[25,"sets"],"N100-026":[25,"sets"],"N100-033":[25,"sets"],"N100-041":[25,"sets"],"N100-049":[25,"sets"],"N100-054":[25,"sets"],"N100-055":[25,"sets"],"N100-057":[25,"sets"],"N100-058":[25,"sets"],"N100-060":[25,"sets"],"N100-061":[25,"sets"],"N100-093":[25,"sets"],"N100-097":[25,"sets"],"NP-03":[500,"sets"],"NP-35":[25,"sets"],"SB-011":[25,"sets"],"SB-067":[25,"sets"],"SB-084":[25,"sets"],"SB-091":[25,"sets"],"SB-096":[25,"sets"],"SB-109":[25,"sets"],"SB-110":[25,"sets"],"SB-111":[25,"sets"],"DR-18":[25,"sets"],"DR-23":[25,"sets"],"DR-37":[25,"sets"],"DR-39":[25,"sets"],"UZ-005":[25,"sets"],"UZ-008":[25,"sets"],"UZ-009":[25,"sets"],"UZ-014":[25,"sets"],"UZ-024":[25,"sets"],"UZ-029":[25,"sets"],"UZ-035":[25,"sets"],"UZ-041":[25,"sets"],"UZ-046":[25,"sets"],"UZ-065":[25,"sets"],"UZ-071":[25,"sets"],"UZ-075":[25,"sets"],"UZ-079":[25,"sets"],"UZ-081":[25,"sets"],"UZ-092":[25,"sets"],"UZ-094":[25,"sets"],"UZ-097":[25,"sets"],"UZ-098":[25,"sets"],"UZ-106":[25,"sets"],"UZ-111":[25,"sets"],"UZ-115":[25,"sets"],"UZ-122":[25,"sets"],"UZ-126":[25,"sets"],"UZ-128":[25,"sets"],"UZ-132":[25,"sets"],"UZ-136":[25,"sets"],"UZ-140":[25,"sets"],"UZ-142":[25,"sets"],"UZ-153":[25,"sets"],"OW-25":[25,"sets"],"IC-1":[1,"pieces"],"IC-2":[1,"pieces"],"IC-3":[1,"pieces"],"IC-4":[1,"pieces"],"IC-5":[1,"pieces"],"IC-6":[1,"pieces"],"IC-7":[1,"pieces"],"OW-38":[1,"pieces"],"OW-39":[1,"pieces"],"OW-40":[1,"pieces"],"OW-41":[1,"pieces"],"OW-42":[1,"pieces"],"OW-43":[1,"pieces"]},store; /* MINS: designs whose page states another minimum or counts sets */
     try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
     if(!window.HTMLDialogElement)return;
-    function min(c){return MINS[c]?MINS[c][0]:DEF}
+    var ONE={}; /* designs whose card or page shows a one-piece price: no minimum in the list */
+    function one(p){var t=p?p.textContent:'';return t.indexOf('\u20b9')>-1&&t.indexOf('each, from')<0}
+    function min(c){return ONE[c]?1:MINS[c]?MINS[c][0]:DEF}
     function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
     function qty(c,v){v=parseInt(v,10);return v>=min(c)?v:min(c)} /* never below the design's own minimum */
     function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
         o.items=(j.items||[]).filter(function(x){return x&&typeof x.c==='string'&&typeof x.n==='string'});o.city=String(j.city||'');
-        o.items.forEach(function(x){x.q=qty(x.c,x.q)})}catch(_){}return o}
+        o.items.forEach(function(x){if(x.s)ONE[x.c]=1;x.q=qty(x.c,x.q)})}catch(_){}return o}
     function save(o){try{store.setItem(KEY,JSON.stringify(o))}catch(_){}}
     function at(o,c){for(var i=0;i<o.items.length;i++)if(o.items[i].c===c)return i;return -1}
     function codeOf(href){var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(href||'');return m?m[1].toUpperCase():''}
@@ -97,12 +99,13 @@
     function addBtn(into,after,code,name,img){var b=el('button','wkl-add','Add to list');b.type='button';b.setAttribute('data-c',code);
       if(after)after.parentNode.insertBefore(b,after.nextSibling);else into.appendChild(b);
       b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var o=load(),i=at(o,code);
-        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,q:min(code)})}
+        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,s:ONE[code],q:min(code)})}
         save(o);paint()});
       picks.push(b)}
     $$('a.p[href]').forEach(function(a){var c=codeOf(a.getAttribute('href')),h=$('h3',a),im=$('img',a);
-      if(c&&h)addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')});
+      if(c&&h){if(one($('.pr',a)))ONE[c]=1;addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')}});
     var pc=codeOf(location.pathname),row=$('.buy .row'),h1=$('.buy h1'),gi=$('.gal img');
+    if(pc&&one($('.buy .pr')))ONE[pc]=1;
     if(pc&&row&&h1)addBtn(null,row,pc,h1.textContent.trim(),gi?gi.getAttribute('src').replace(/\.webp$/,'-600.webp'):'');
 
     var bar=el('div','wkl-bar');bar.hidden=true;

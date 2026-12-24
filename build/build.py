@@ -1229,12 +1229,14 @@ JS = r"""
     var KEY='wk_list',MAX=40,DEF=25,MINS=__MINS__,store; /* MINS: designs whose page states another minimum or counts sets */
     try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
     if(!window.HTMLDialogElement)return;
-    function min(c){return MINS[c]?MINS[c][0]:DEF}
+    var ONE={}; /* designs whose card or page shows a one-piece price: no minimum in the list */
+    function one(p){var t=p?p.textContent:'';return t.indexOf('\u20b9')>-1&&t.indexOf('each, from')<0}
+    function min(c){return ONE[c]?1:MINS[c]?MINS[c][0]:DEF}
     function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
     function qty(c,v){v=parseInt(v,10);return v>=min(c)?v:min(c)} /* never below the design's own minimum */
     function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
         o.items=(j.items||[]).filter(function(x){return x&&typeof x.c==='string'&&typeof x.n==='string'});o.city=String(j.city||'');
-        o.items.forEach(function(x){x.q=qty(x.c,x.q)})}catch(_){}return o}
+        o.items.forEach(function(x){if(x.s)ONE[x.c]=1;x.q=qty(x.c,x.q)})}catch(_){}return o}
     function save(o){try{store.setItem(KEY,JSON.stringify(o))}catch(_){}}
     function at(o,c){for(var i=0;i<o.items.length;i++)if(o.items[i].c===c)return i;return -1}
     function codeOf(href){var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(href||'');return m?m[1].toUpperCase():''}
@@ -1244,12 +1246,13 @@ JS = r"""
     function addBtn(into,after,code,name,img){var b=el('button','wkl-add','Add to list');b.type='button';b.setAttribute('data-c',code);
       if(after)after.parentNode.insertBefore(b,after.nextSibling);else into.appendChild(b);
       b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var o=load(),i=at(o,code);
-        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,q:min(code)})}
+        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,s:ONE[code],q:min(code)})}
         save(o);paint()});
       picks.push(b)}
     $$('a.p[href]').forEach(function(a){var c=codeOf(a.getAttribute('href')),h=$('h3',a),im=$('img',a);
-      if(c&&h)addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')});
+      if(c&&h){if(one($('.pr',a)))ONE[c]=1;addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')}});
     var pc=codeOf(location.pathname),row=$('.buy .row'),h1=$('.buy h1'),gi=$('.gal img');
+    if(pc&&one($('.buy .pr')))ONE[pc]=1;
     if(pc&&row&&h1)addBtn(null,row,pc,h1.textContent.trim(),gi?gi.getAttribute('src').replace(/\.webp$/,'-600.webp'):'');
 
     var bar=el('div','wkl-bar');bar.hidden=true;
@@ -2491,7 +2494,7 @@ def page_privacy():
     return policy_page("Privacy Policy | Woodkari, India", "What Woodkari collects when you order, why, and how to ask us to delete it.", "privacy.html",
         "Privacy policy", "This page says what we collect when you contact or order from Woodkari Exports, and what we do with it.",
         [("What we collect", ["Your name, phone number and delivery address.", "The messages you send us on WhatsApp or by email, including pictures and videos you send for a damage claim.", "Online payments are processed by Razorpay; we receive your name, phone, email and delivery address from the payment page, never your card or bank details."]),
-         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We also use the Google Ads tag. It loads on every page of this site, so Google can see visits, not only visits from our ads. When a visitor taps a WhatsApp button here, Google records that tap as a WhatsApp click. Google counts it toward our Google ads only when the visitor came to this site from one of those ads. This tells us how many ad visitors tap WhatsApp. It does not read your WhatsApp messages.", "We do not sell your details to anyone."]),
+         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We also use the Google Ads tag. It loads on every page of this site, so Google can see visits, not only visits from our ads. When a visitor taps a WhatsApp button here, Google records that tap as a WhatsApp click. Google counts it toward our Google ads only when the visitor came to this site from one of those ads. This tells us how many ad visitors tap WhatsApp. It does not read your WhatsApp messages.", "If you add designs to My list, the designs, the numbers and the city you type are saved in your own browser, so they are there when you come back. We see them only if you send us the message. Clear list removes the designs; clearing this site's data in your browser removes the city too.", "We do not sell your details to anyone."]),
          ("Delete your details", "To have your details deleted, message us on WhatsApp " + WA_PRINTED + " or write to " + EMAIL + ".")])
 
 
@@ -2908,7 +2911,7 @@ def llms_txt(pages=None):
     """/llms.txt (seo_plan_16nov.md row 24): plain facts that the site already prints, and links to the main pages. Linked from nowhere."""
     def price(p):
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
-    terms = [("Minimum", "Most designs: 25 pieces of one design; each design page shows its minimum. For coasters and tissue boxes, check the design page or ask us"),
+    terms = [("Minimum", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us"),
              ("Size", "Made to order; sizes on request"), ("Name or logo", "By laser, from 50 pieces of one design"),
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
              ("Payment", BULK_PAY), ("Delivery", "At the buyer's cost, quoted before dispatch")]

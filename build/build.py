@@ -1720,7 +1720,7 @@ def home_picks():
 MAP_URL = "https://www.google.com/maps?q=Sambhal,+Uttar+Pradesh"
 GST_SEARCH = "https://services.gst.gov.in/services/searchtp"
 TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh."
-TRUST_PICS = [("gst-trust-crop", 900, 445, "Top part of the GST registration certificate (Form GST REG-06) of Woodkari Exports"),
+TRUST_PICS = [("gst-trust-crop", 900, 445, "Top part of the GST registration certificate (Form GST REG-06) of Woodkari Exports (owner name covered)"),
               ("udyam-trust-crop", 900, 376, "Top part of the Udyam (MSME) registration certificate of Woodkari Exports")]
 
 

@@ -729,8 +729,8 @@ workshop-2-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop 
 workshop-3,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes,5b9dbd509c2a93cfb179d7457d3585c589c9f186,,
 workshop-3-800,workshop,owner approved 1 Dec 2026 in Jarvis chat (real workshop photo; face cropped out); Checker pending - Jarvis runs before merge,yes,778bf7d69fc647f923826c0e30994408ca5b8bf8,,
 workshop-clip-poster,workshop,owner approved 1 Dec 2026 in Jarvis chat (poster of silent clip; no faces); Checker pending - Jarvis runs before merge,yes,7da0bb1d634552aafd7b34c9a492e82593e268b3,,
-gst-trust-crop,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,,,9811fe65bfc64f5a7e6a99b63a6fe49e1b0c2963
-gst-trust-crop-900,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,96d028a3e115ad1eda969e97f0d8d57d13eef69c,,
+gst-trust-crop,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,,,cbb14b4ff22677fcbed023068e0bf971b2c13191
+gst-trust-crop-900,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,44d2164cb38a7a887cbc39259c0bcdc9a286d9fb,,
 udyam-trust-crop,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,,,e52af0f5191cf7e47f99fcbe45cb1d5b7239eb8d
 udyam-trust-crop-900,gst-msme,certificate crop cut by Jarvis; seen full size by build helper 5 Dec; resized only; Checker pending - runs before deploy,,873b4f5e2a5b904b67f7770cdba9c1939fa6fa35,,
 m-uz-002-a,UZ-002,Sonnet full-size check 9 Dec (ops/checks/2026-12-09-photos-UZ-a.md),D-758 9 Dec,194c3d9929228fd8a7fe442118e7d5aaf4913072,911333ba29a1066f96d9a4c3ff88b16fb1e58314,

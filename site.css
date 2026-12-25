@@ -334,7 +334,7 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 
-/* [12] designs.html: made-on-order designs (15 Nov) */
+/* [12] designs.html: made-on-order designs */
 .mh{padding-top:28px}
 .mh>p{color:var(--soft);font-size:18px;margin:14px 0 0;max-width:34em}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:24px -18px 0;padding:0 18px 2px}

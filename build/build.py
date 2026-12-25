@@ -419,9 +419,78 @@ def lst_src(sub, fn):
 # until a maker's yes is recorded: then add the code to MATERIAL_CONFIRMED.
 MATERIAL_CONFIRMED = set()
 
+# Headings must not state what the Material line calls unconfirmed (25 Dec). Used for the name, the description,
+# alt text, meta and messages until the code is in MATERIAL_CONFIRMED. SB-018's picture and Material do not match its CSV name.
+UNCONFIRMED_NAME = {
+    "SB-018": "Off-white box with black stripe inlay",
+    "UZ-002": "Photo frame with dark wood border",
+    "UZ-005": "Mosaic square wooden coasters, set of 4",
+    "UZ-009": "Set of 3 blue inlay photo frames",
+    "UZ-013": "Striped natural wood and off-white photo frame",
+    "UZ-018": "Wall mirror with black and white stripe inlay frame",
+    "UZ-019": "Wall mirror with navy and white fine stripe inlay frame",
+    "UZ-022": "Off-white box with black vertical stripe band",
+    "UZ-023": "Off-white serving tray with black stripe inserts",
+    "UZ-024": "Set of 2 stacked off-white boxes with black checker top",
+    "UZ-025": "Round lidded box with tan and white stripes",
+    "UZ-030": "Lidded box with navy and white stripe pattern and gold-colour knob",
+    "UZ-031": "Square off-white tray with blue bands",
+    "UZ-034": "Tray with blue and white stripe edges and wood base",
+    "UZ-037": "Wooden table organiser for napkins and condiment bottles",
+    "UZ-042": "Tray with navy and white stripes and gold-colour cut-out handles",
+    "UZ-044": "Wooden cutlery caddy with carved chevron band and black handles",
+    "UZ-048": "Wooden cutlery holders with engraved spoon and fork on an oval tray",
+    "UZ-049": "Cutlery caddy with brown and gold marbled look",
+    "UZ-051": "Black and cream striped photo frame",
+    "UZ-061": "Wood photo frame with white patches",
+    "UZ-063": "Rectangular tray with blue and white stripes",
+    "UZ-065": "Set of 2 round wooden trays with red and green stripe rim",
+    "UZ-068": "Two-tone scallop-disc photo frame",
+    "UZ-072": "Grey tray with black stripe band and handle cut-outs",
+    "UZ-082": "Round wall mirror with grey quatrefoil border",
+    "UZ-084": "Round mirror with cream border and gold-colour triangles",
+    "UZ-085": "Rectangular wall mirror with black and white herringbone frame",
+    "UZ-086": "Round sunburst mirror with cream and black wedges",
+    "UZ-087": "Rectangular mirror with blue and white chevron frame",
+    "UZ-090": "Green block-print photo frame with wood edge",
+    "UZ-095": "Lidded box in green, pink and black plaid with gold-colour diamond clasp",
+    "UZ-098": "Set of 2 wooden boards with black and white checker and stripe end",
+    "UZ-113": "Off-white inlay serving tray with handle cut-outs",
+    "UZ-122": "Set of 2 black and cream photo frames with gold-colour chevron inlay",
+    "UZ-125": "Photo frame with white top and wood block bottom",
+    "UZ-126": "Set of 3 mitred wood photo frames with off-white edge",
+    "UZ-127": "Square wooden tray with black ring handles",
+    "UZ-128": "Set of 3 herringbone photo frames with black corner blocks",
+    "UZ-131": "Cream photo frame with black stripe and gold-colour edge",
+    "UZ-133": "Wooden photo frame with white stripe inlay",
+    "UZ-134": "Octagonal wooden tray with gold-colour handles",
+    "UZ-136": "Set of 3 blue block-print photo frames",
+    "UZ-137": "Cream ribbed photo frame with gold-colour blocks",
+    "UZ-138": "White photo frame with small gold-colour inlays",
+    "UZ-139": "Two-tone photo frame, white on one side and wood block on the other",
+    "UZ-142": "X-shaped wooden coasters, set of 4",
+    "UZ-149": "Scalloped wooden tile photo frame",
+    "UZ-155": "Tissue box on a wooden board",
+    "UZ-157": "Carved WELCOME hanging sign",
+    "UZ-158": "Paddle board with engraved roses and strap, walnut finish",
+    "UZ-159": "Wooden boards with grey-blue handles",
+    "UZ-165": "Black and cream tile photo frames",
+    "UZ-171": "Wooden trays, bowls and servers with tropical print lining",
+}
+
+
+def shown_name(code, title, what):
+    """(name, description) with the unconfirmed material left out; the description starts with the CSV title"""
+    new = UNCONFIRMED_NAME.get(code)
+    if not new or code in MATERIAL_CONFIRMED:
+        return title, what
+    if not what.startswith(title):
+        sys.exit(f"UNCONFIRMED NAME: {code} description no longer starts with its title")
+    return new, new + what[len(title):]
+
 
 def shown_material(code, material):
-    if code.startswith("UZ-") and code not in MATERIAL_CONFIRMED and "on request" not in material.lower():
+    if (code.startswith("UZ-") or code == "SB-018") and code not in MATERIAL_CONFIRMED and "on request" not in material.lower():
         return f"{material} (to be confirmed with your quote)"
     return material
 
@@ -479,7 +548,8 @@ def load_listings():
         elif not any(t[0] == "a" for t in pics):
             LST_SKIPPED.append(c + " (main picture a not in photo_pass.csv or file missing)"); continue
         m = re.search(r"₹\s*([\d,]+)", r["price_text"])
-        out.append(dict(code=c, name=r["title"], cat=r["category"], what=r["short_desc"], material=shown_material(c, r["material"]), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
+        name, what = shown_name(c, r["title"], r["short_desc"])
+        out.append(dict(code=c, name=name, cat=r["category"], what=what, material=shown_material(c, r["material"]), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
                         price=int(m.group(1).replace(",", "")) if m else None, price_text=r["price_text"], sub=sub,
                         pics=[(x, k, fn) for x, k, fn in pics]))
     return out
@@ -685,8 +755,11 @@ def seo_name(gid, n):
 DESC_MAX = 160
 
 
+CODE_IN_TITLE = {"SB-099"}  # too long for both: keep the design code rather than "Made to Order"
+
+
 def fit_title(seo, code):
-    for t in (f"{seo} ({code}) | Made to Order", f"{seo} | Made to Order", f"{seo} ({code})"):
+    for t in (f"{seo} ({code}) | Made to Order", *([f"{seo} ({code})"] if code in CODE_IN_TITLE else []), f"{seo} | Made to Order", f"{seo} ({code})"):
         if len(t) <= TITLE_MAX:
             return t
     return short_title(seo)
@@ -1071,7 +1144,7 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 
-/* [12] designs.html: made-on-order designs (15 Nov) */
+/* [12] designs.html: made-on-order designs */
 .mh{padding-top:28px}
 .mh>p{color:var(--soft);font-size:18px;margin:14px 0 0;max-width:34em}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:24px -18px 0;padding:0 18px 2px}
@@ -1223,7 +1296,7 @@ JS = r"""
     ev.preventDefault();ev.stopPropagation();m.classList.add('on');p.classList.add('on');p.inert=false;$('.p0',m).inert=true;p.scrollTop=0;var f=$('.dm-back',p);if(f)f.focus({preventScroll:true})})});
   $$('.dm-back').forEach(function(bk){bk.addEventListener('click',function(ev){ev.stopPropagation();var p=bk.closest('.pane'),m=bk.closest('.dm');
     m.classList.remove('on');p.classList.remove('on');p.inert=true;var t=$('.p0',m);t.inert=false;var a=$('[data-pane="'+p.id+'"]',t);if(a)a.focus({preventScroll:true})})});
-  /* the search list is one file for all pages, fetched when search is first opened (audit F595) */
+  /* the search list is one file for all pages, fetched when search is first opened */
   var sd=d.getElementById('srch'),items=null,busy=0,list=$('.sr-list'),inp=$('.sr-bar input'),none=$('.sr-none');
   function say(t){if(none&&none.firstChild)none.firstChild.textContent=t}
   function load(){if(busy||!sd)return;busy=1;
@@ -1266,7 +1339,7 @@ JS = r"""
       if(en.isIntersecting&&i<0)near.push(en.target);else if(!en.isIntersecting&&i>=0)near.splice(i,1)});fab.classList.toggle('off',near.length>0)});
     $$('.end,.ft').forEach(function(x){fo.observe(x)});}
 
-  /* product gallery: arrows + small pictures (owner 16 Nov) */
+  /* product gallery: arrows + small pictures */
   $$('.galw.has-th').forEach(function(w){var g=$('.gal',w),th=$$('.th',w),pv=$('.gprev',w),nx=$('.gnext',w),n=th.length,cur=0,lock=0;
     function show(i,smooth){i=Math.max(0,Math.min(n-1,i));lock=Date.now()+700;mark(i);g.scrollTo({left:i*g.clientWidth,behavior:(smooth&&!rm)?'smooth':'auto'})}
     function mark(i){if(i===cur)return;cur=i;th.forEach(function(t,j){t.classList.toggle('on',j===i);if(j===i)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')});
@@ -1277,13 +1350,13 @@ JS = r"""
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
 
-  /* My list (site-3): shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
+  /* My list: shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
   (function(){
     var KEY='wk_list',MAX=40,DEF=25,MINS=__MINS__,store; /* MINS: designs whose page states another minimum or counts sets */
     try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
     if(!window.HTMLDialogElement)return;
     function min(c){return MINS[c]?MINS[c][0]:DEF}
-    function low(c){return min(c)===DEF?10:min(c)} /* D-644: a first order of 10 pieces of one design works */
+    function low(c){return min(c)===DEF?10:min(c)} /* a first order of 10 pieces of one design works */
     function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
     function qty(c,v){v=parseInt(v,10);return v>=low(c)?v:min(c)} /* never below the design's own minimum */
     function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
@@ -2295,7 +2368,7 @@ def page_lst(it):
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code,
                      **({"image": f"{SITE}/img/{keys[0]}.webp"} if keys else {}), "description": f"{it['what']} Material: {it['material']}.", "material": it["material"],
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
-    return head(fit_title(n, code), fit(f"{n}. Design {code}. {it['material']}. Made to order. {meta_price}", f"{n}. Made to order. {meta_price}", f"{n}. Made to order."),
+    return head(fit_title(n, code), fit(f"{n}. Design {code}. {it['material']}. Made to order. {meta_price}", f"{n}. Design {code}. Made to order. {meta_price}", f"{n}. Made to order. {meta_price}", f"{n}. Made to order."),
                 mto_page(code), f"{keys[0]}-600.webp" if keys else "") + f"""<body class="has-stick">
 {header('mto')}
 <main id="main"><div class="wrap">

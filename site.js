@@ -23,7 +23,7 @@
     ev.preventDefault();ev.stopPropagation();m.classList.add('on');p.classList.add('on');p.inert=false;$('.p0',m).inert=true;p.scrollTop=0;var f=$('.dm-back',p);if(f)f.focus({preventScroll:true})})});
   $$('.dm-back').forEach(function(bk){bk.addEventListener('click',function(ev){ev.stopPropagation();var p=bk.closest('.pane'),m=bk.closest('.dm');
     m.classList.remove('on');p.classList.remove('on');p.inert=true;var t=$('.p0',m);t.inert=false;var a=$('[data-pane="'+p.id+'"]',t);if(a)a.focus({preventScroll:true})})});
-  /* the search list is one file for all pages, fetched when search is first opened (audit F595) */
+  /* the search list is one file for all pages, fetched when search is first opened */
   var sd=d.getElementById('srch'),items=null,busy=0,list=$('.sr-list'),inp=$('.sr-bar input'),none=$('.sr-none');
   function say(t){if(none&&none.firstChild)none.firstChild.textContent=t}
   function load(){if(busy||!sd)return;busy=1;
@@ -66,7 +66,7 @@
       if(en.isIntersecting&&i<0)near.push(en.target);else if(!en.isIntersecting&&i>=0)near.splice(i,1)});fab.classList.toggle('off',near.length>0)});
     $$('.end,.ft').forEach(function(x){fo.observe(x)});}
 
-  /* product gallery: arrows + small pictures (owner 16 Nov) */
+  /* product gallery: arrows + small pictures */
   $$('.galw.has-th').forEach(function(w){var g=$('.gal',w),th=$$('.th',w),pv=$('.gprev',w),nx=$('.gnext',w),n=th.length,cur=0,lock=0;
     function show(i,smooth){i=Math.max(0,Math.min(n-1,i));lock=Date.now()+700;mark(i);g.scrollTo({left:i*g.clientWidth,behavior:(smooth&&!rm)?'smooth':'auto'})}
     function mark(i){if(i===cur)return;cur=i;th.forEach(function(t,j){t.classList.toggle('on',j===i);if(j===i)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')});
@@ -77,13 +77,13 @@
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
 
-  /* My list (site-3): shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
+  /* My list: shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
   (function(){
     var KEY='wk_list',MAX=40,DEF=25,MINS={"OW-16":[25,"sets"],"OW-25":[25,"sets"],"PX-03":[25,"sets"],"BS-1":[25,"sets"],"BS-2":[25,"sets"],"BS-3":[25,"sets"],"BS-4":[25,"sets"],"BS-5":[25,"sets"],"BS-6":[25,"sets"],"BS-7":[25,"sets"],"CS-1":[25,"sets"],"NP-04":[500,"sets"],"NP-06":[12,"sets"],"NP-08":[25,"sets"],"NP-09":[25,"sets"],"NP-10":[25,"sets"],"NP-11":[500,"pieces"],"NP-12":[500,"pieces"],"N100-024":[25,"sets"],"N100-026":[25,"sets"],"N100-033":[25,"sets"],"N100-041":[25,"sets"],"N100-049":[25,"sets"],"N100-054":[25,"sets"],"N100-055":[25,"sets"],"N100-057":[25,"sets"],"N100-058":[25,"sets"],"N100-060":[25,"sets"],"N100-061":[25,"sets"],"N100-093":[25,"sets"],"N100-097":[25,"sets"],"NP-03":[500,"sets"],"NP-35":[25,"sets"],"SB-011":[25,"sets"],"SB-067":[25,"sets"],"SB-084":[25,"sets"],"SB-091":[25,"sets"],"SB-096":[25,"sets"],"SB-109":[25,"sets"],"SB-110":[25,"sets"],"SB-111":[25,"sets"],"DR-18":[25,"sets"],"DR-23":[25,"sets"],"DR-37":[25,"sets"],"DR-39":[25,"sets"],"UZ-005":[25,"sets"],"UZ-008":[25,"sets"],"UZ-009":[25,"sets"],"UZ-014":[25,"sets"],"UZ-024":[25,"sets"],"UZ-029":[25,"sets"],"UZ-035":[25,"sets"],"UZ-041":[25,"sets"],"UZ-046":[25,"sets"],"UZ-065":[25,"sets"],"UZ-071":[25,"sets"],"UZ-075":[25,"sets"],"UZ-079":[25,"sets"],"UZ-081":[25,"sets"],"UZ-092":[25,"sets"],"UZ-094":[25,"sets"],"UZ-097":[25,"sets"],"UZ-098":[25,"sets"],"UZ-106":[25,"sets"],"UZ-111":[25,"sets"],"UZ-115":[25,"sets"],"UZ-122":[25,"sets"],"UZ-126":[25,"sets"],"UZ-128":[25,"sets"],"UZ-132":[25,"sets"],"UZ-136":[25,"sets"],"UZ-140":[25,"sets"],"UZ-142":[25,"sets"],"UZ-153":[25,"sets"],"IC-1":[1,"pieces"],"IC-2":[1,"pieces"],"IC-3":[1,"pieces"],"IC-4":[1,"pieces"],"IC-5":[1,"pieces"],"IC-6":[1,"pieces"],"IC-7":[1,"pieces"],"OW-38":[1,"pieces"],"OW-39":[1,"pieces"],"OW-40":[1,"pieces"],"OW-41":[1,"pieces"],"OW-42":[1,"pieces"],"OW-43":[1,"pieces"]},store; /* MINS: designs whose page states another minimum or counts sets */
     try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
     if(!window.HTMLDialogElement)return;
     function min(c){return MINS[c]?MINS[c][0]:DEF}
-    function low(c){return min(c)===DEF?10:min(c)} /* D-644: a first order of 10 pieces of one design works */
+    function low(c){return min(c)===DEF?10:min(c)} /* a first order of 10 pieces of one design works */
     function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
     function qty(c,v){v=parseInt(v,10);return v>=low(c)?v:min(c)} /* never below the design's own minimum */
     function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');

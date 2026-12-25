@@ -637,9 +637,14 @@ def mto_page(code):
     return f"design-{code.lower()}.html"
 
 
+# 25 Dec: new main pictures (ops/checks/2026-12-25-site-main-8.md). These older views show a differently patterned
+# piece than the new main picture, so the gallery leaves them out. The files stay in img/.
+VIEWS_OFF = {"bone-inlay-chest-1": "abcde", "bone-inlay-chest-2": "abcde", "bone-inlay-coffee-table-40": "f"}
+
+
 def mto_pics(f):
     """main picture first, then the extra angles that have been checked and converted (img/m-<f>-a.webp ... -e.webp)"""
-    return [f"m-{f}"] + [f"m-{f}-{x}" for x in "abcdef" if os.path.exists(os.path.join(ROOT, "img", f"m-{f}-{x}.webp"))]
+    return [f"m-{f}"] + [f"m-{f}-{x}" for x in "abcdef" if x not in VIEWS_OFF.get(f, "") and os.path.exists(os.path.join(ROOT, "img", f"m-{f}-{x}.webp"))]
 
 
 

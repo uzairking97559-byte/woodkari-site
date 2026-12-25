@@ -33,8 +33,19 @@ def sq(im):
     out.paste(im, (ox, oy))
     return out
 
+# 25 Dec: these main pictures come from photos/ai/site_main_25dec (ops/checks/2026-12-25-site-main-8.md), not from the
+# older sources, so a re-run of this script keeps them.
+NEW_MAIN_DIR = "/home/user/agency-research/businesses/woodkari/photos/ai/site_main_25dec"
+NEW_MAIN = {"bone-inlay-chest-1": "IC-1", "bone-inlay-chest-2": "IC-2", "bone-inlay-coffee-table-40": "OW-40"}
+
+
+def main_src(name, old):
+    """the source of a main picture: the 25 Dec one where there is one, else the older file"""
+    return os.path.join(NEW_MAIN_DIR, NEW_MAIN[name] + "_v0_s1.jpg") if name in NEW_MAIN else old
+
+
 def make(name):
-    im = Image.open(os.path.join(SRC, name + ".png")).convert("RGB")
+    im = Image.open(main_src(name, os.path.join(SRC, name + ".png"))).convert("RGB")
     for size, suffix in ((1200, ""), (600, "-600")):
         sq(im).resize((size, size), Image.LANCZOS).save(os.path.join(ROOT, "img", f"m-{name}{suffix}.webp"), "WEBP", quality=78, method=6)
 
@@ -76,6 +87,8 @@ def make_inlay(code, name):
             continue
         if not os.path.exists(p):
             continue
+        if x == ("e" if code == "OW-42" else "a"):
+            p = main_src(name, p)
         im = Image.open(p).convert("RGB")
         for size, suffix in ((1200, ""), (600, "-600")):
             tag = "" if x == ("e" if code == "OW-42" else "a") else "-" + x

@@ -201,8 +201,8 @@ MTO_SIZES = {"OW-38": [("36 × 16 in", 90900), ("30 × 16 in", 70900)],
 MTO_N = sum(len(g[4]) for g in MTO) - len(MTO_HOLD)
 # Made-to-order designs that have an owner-set price (D-241/D-242, 18 Nov 2026: IC-2 Rs 74,900 incl. packing, delivery extra)
 MTO_PRICE = {
-    'IC-1': (74900, 'Price includes packing. Delivery extra. Size confirmed on order.', '4-drawer chest 30 L × 16 W × 30 H in'),
-    'IC-2': (74900, 'Price includes packing. Delivery extra. Size confirmed on order.', '4-drawer chest 30 L × 16 W × 30 H in'),
+    'IC-1': (74900, 'Price includes packing. Delivery extra. Size confirmed on order.', 'Chest of drawers 30 L × 16 W × 30 H in'),
+    'IC-2': (74900, 'Price includes packing. Delivery extra. Size confirmed on order.', 'Chest of drawers 30 L × 16 W × 30 H in'),
     'IC-3': (46900, 'Price includes packing. Delivery extra.', 'About 3-drawer bedside 18 L × 14 W × 26 H in'),
     'IC-4': (46900, 'Price includes packing. Delivery extra.', 'About 3-drawer bedside 18 L × 14 W × 26 H in'),
     'IC-5': (74900, 'Price includes packing. Delivery extra. Size confirmed on order.', '4-drawer chest 30 L × 16 W × 30 H in'),
@@ -1690,6 +1690,7 @@ def clean_card(h):
             label = "Price on WhatsApp"  # the long line runs past the card on a phone
             h = re.sub(r'(<p class="sh">[^<]*)</p>', rf'\1 · from 25 {long.group(1)}</p>', h, count=1)  # the minimum stays on the card, in a normal line
         h = h.replace(pr.group(0), f'<p class="pr ask"><span>{label}</span></p>', 1)
+    h = re.sub(r'(<p class="pr">Approx\. ₹[\d,]+</p>)', r'\1<p class="sh">GST and delivery extra</p>', h)
     return h.replace('<a class="p"', '<a class="p cc"', 1)
 
 
@@ -2451,7 +2452,7 @@ def cat_page(slug, title, subs, group=None):
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0">{crumb}</p>
 <h1>{e(h1)}</h1>
-<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} {"Delivery is extra." if gp == "furniture" else "Ask us about delivery, unless the product page says it is included."}</p>
+<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} {"GST and delivery extra." if gp == "furniture" else "Ask us about delivery, unless the product page says it is included."}</p>
 {chips}
 </div></section>
 <section class="sec cat c24" id="list"{" data-more=24" if n > 24 else ""}><div class="wrap">

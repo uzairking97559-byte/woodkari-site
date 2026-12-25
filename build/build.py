@@ -290,10 +290,8 @@ def mto_msg(code, n):
 # what = one plain sentence that only restates the name. views = what pictures a-f show (alt text), read off the pictures.
 # Pictures: img/m-ow-01-a.webp ... -f.webp (+ -600), made by build/mto_images.py ow OW-01 ...
 OW_GID, OW_TITLE, OW_CHIP = "acacia", "Mango wood, made to order", "Mango wood"  # D-614: shown as mango; the id "acacia" stays so old links work
-OW_LINE = "Trays, a bowl, a serving board, a coaster set, candle stands and boxes. Mango wood; other woods on request. Each design shows its size; other sizes on request."
 OW_MATERIAL = "Mango wood. Other woods on request"
 MG_TITLE, MG_CHIP = "Mango wood, made to order", "Mango wood"
-MG_LINE = "A glass-lid box and an open tray, both with compartments. Mango wood; other woods on request. Each design shows its size."
 OW_MATERIAL_MANGO = "Mango wood. Other woods on request."
 OW_SIZE = "We confirm the size on WhatsApp."
 OW_BULK_FROM = 25  # pieces: the lower price each starts here (single-piece items)
@@ -345,7 +343,6 @@ OW = [
 # only rows with a price and a real size (not "andaza"), box prices checked against each other (a larger box never costs less).
 # sizes = [(size, price)]; pics = [(letter, alt text)]; the "e" size picture is used only where its labels equal a listed size.
 BX_GID, BX_TITLE, BX_CHIP = "boxes", "Boxes, made to order", "Boxes"
-BX_LINE = "Bone inlay boxes. Each design shows its sizes."
 SIZE_ON_ORDER = {"IC-N01", "PX-03",  # audit F527: the rate book has no row for these sizes yet; F528: PX-03 size is a guess
                  "OW-03", "OW-08", "OW-16", "OW-32"}  # audit F528: rate book size "(andaza)"
 BX = [
@@ -1157,6 +1154,34 @@ button,.btn,.fab{-webkit-user-select:none;user-select:none}
 }
 @keyframes drin{from{opacity:0;transform:translateX(-18px)}}
 @keyframes drfade{from{opacity:0}}
+/* My list: pick many designs, send one WhatsApp or mail. site.js adds all of it; without script or storage nothing shows */
+.wkl-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:8px 0 0;padding:8px 10px;border:0;border-radius:var(--r);background:transparent;box-shadow:inset 0 0 0 1px var(--green);color:var(--green);font:600 14px/1.2 var(--sans);cursor:pointer}
+.wkl-add[aria-pressed=true]{background:var(--green);color:#fff}
+.buy .wkl-add{min-height:52px;margin:10px 0 0;font-size:16px}
+.wkl-bar{position:fixed;left:0;right:0;bottom:0;z-index:16;background:#fff;border-top:1px solid var(--line);padding:8px 18px calc(8px + env(safe-area-inset-bottom))}
+.wkl-bar .btn{width:100%;max-width:420px;margin:0 auto;display:flex;min-height:46px;padding:8px 14px}
+.wkl{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;padding:0;border:0;border-radius:var(--r);color:var(--ink);background:#fff}
+.wkl{scroll-padding:60px 0 84px}
+.wkl::backdrop{background:rgba(12,30,22,.45)}
+.wkl-in{padding:0 18px calc(20px + env(safe-area-inset-bottom))}
+.wkl-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:8px 0}
+.wkl-hd h2{font-size:22px}
+.wkl ul{list-style:none;margin:0;padding:0}
+.wkl li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wkl li img{width:56px;height:56px;object-fit:cover;border-radius:var(--r);background:var(--stone);grid-row:span 2}
+.wkl li a{color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.wkl li a small{display:block;color:var(--soft);font-size:13px}
+.wkl-q{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--soft)}
+.wkl input{font:400 16px/1.2 var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);min-height:44px;padding:6px 10px;background:#fff}
+.wkl-q{flex-wrap:wrap}
+.wkl-q input{width:88px;margin-left:8px}
+.wkl-min{width:100%;font-size:13px}
+.wkl-x{border:0;background:none;color:var(--soft);min-height:44px;padding:0 4px;text-decoration:underline;cursor:pointer;font-size:14px}
+.wkl-city{display:block;margin:12px 0 0;font-size:14px;color:var(--soft)}
+.wkl-city input{display:block;width:100%;margin-top:4px}
+.wkl-ft{position:sticky;bottom:0;display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:14px -18px 0;padding:10px 18px;background:#fff;border-top:1px solid var(--line)}
+.wkl-ft .btn{width:100%;min-height:48px;padding:8px 6px;gap:6px;font-size:15px}
+.wkl-note{margin:12px 0 0;font-size:13px;color:var(--soft)}
 """
 
 JS = r"""
@@ -1238,8 +1263,106 @@ JS = r"""
     var tk;g.addEventListener('scroll',function(){clearTimeout(tk);tk=setTimeout(function(){if(Date.now()<lock)return;mark(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},80)},{passive:true});
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
+
+  /* My list (site-3): shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
+  (function(){
+    var KEY='wk_list',MAX=40,DEF=25,MINS=__MINS__,store; /* MINS: designs whose page states another minimum or counts sets */
+    try{store=window.localStorage;store.setItem(KEY+'_t','1');store.removeItem(KEY+'_t')}catch(_){return} /* storage blocked: the page stays as it is */
+    if(!window.HTMLDialogElement)return;
+    function min(c){return MINS[c]?MINS[c][0]:DEF}
+    function low(c){return min(c)===DEF?10:min(c)} /* D-644: a first order of 10 pieces of one design works */
+    function unit(c){return MINS[c]?MINS[c][1]:'pieces'}
+    function qty(c,v){v=parseInt(v,10);return v>=low(c)?v:min(c)} /* never below the design's own minimum */
+    function load(){var o={items:[],city:''};try{var j=JSON.parse(store.getItem(KEY)||'{}');
+        o.items=(j.items||[]).filter(function(x){return x&&typeof x.c==='string'&&typeof x.n==='string'});o.city=String(j.city||'');
+        o.items.forEach(function(x){x.q=qty(x.c,x.q)})}catch(_){}return o}
+    function save(o){try{store.setItem(KEY,JSON.stringify(o))}catch(_){}}
+    function at(o,c){for(var i=0;i<o.items.length;i++)if(o.items[i].c===c)return i;return -1}
+    function codeOf(href){var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(href||'');return m?m[1].toUpperCase():''}
+    function el(t,cls,txt){var x=d.createElement(t);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
+
+    var picks=[];
+    function addBtn(into,after,code,name,img){var b=el('button','wkl-add','Add to list');b.type='button';b.setAttribute('data-c',code);
+      if(after)after.parentNode.insertBefore(b,after.nextSibling);else into.appendChild(b);
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();var o=load(),i=at(o,code);
+        if(i>=0)o.items.splice(i,1);else{if(o.items.length>=MAX){alert('Your list has '+MAX+' designs. Please send it first, then start a new one.');return}o.items.push({c:code,n:name,i:img,q:min(code)})}
+        save(o);paint()});
+      picks.push(b)}
+    $$('a.p[href]').forEach(function(a){var c=codeOf(a.getAttribute('href')),h=$('h3',a),im=$('img',a);
+      if(c&&h){addBtn(a,null,c,h.textContent.trim(),im?im.getAttribute('src'):'')}});
+    var pc=codeOf(location.pathname),row=$('.buy .row'),h1=$('.buy h1'),gi=$('.gal img');
+    if(pc&&row&&h1)addBtn(null,row,pc,h1.textContent.trim(),gi?gi.getAttribute('src').replace(/\.webp$/,'-600.webp'):'');
+
+    var bar=el('div','wkl-bar');bar.hidden=true;
+    var open=el('button','btn pri');open.type='button';bar.appendChild(open);d.body.appendChild(bar);
+    var dg=el('dialog','wkl');dg.setAttribute('aria-label','My list');
+    dg.innerHTML='<div class="wkl-in"><div class="wkl-hd"><h2>My list</h2><button type="button" class="wkl-x" data-shut>Close</button></div>'
+      +'<label class="wkl-city">Your city<input type="text" autocomplete="address-level2" maxlength="60"></label>'
+      +'<ul></ul>'
+      +'<div class="wkl-ft"><a class="btn pri" data-wkl="wa">Send on WhatsApp</a><a class="btn line" data-wkl="mail">Send by mail</a></div>'
+      +'<p class="wkl-note">We reply with the rate and the minimum number of pieces for each design. This list is saved only in this browser.</p>'
+      +'<button type="button" class="wkl-x" data-clear>Clear list</button></div>';
+    d.body.appendChild(dg);
+    var ul=$('ul',dg),city=$('.wkl-city input',dg),wab=$('[data-wkl=wa]',dg),ml=$('[data-wkl=mail]',dg);
+
+    function links(){var o=load(),ad=false;try{ad=sessionStorage.getItem('wkad')==='1'}catch(_){}
+      var t=['Hello Woodkari, '+(ad?'I found you on Google. ':'')+'please send me the rate for these designs.'];
+      o.items.forEach(function(x,i){t.push((i+1)+'. '+x.c+' '+x.n+' - '+x.q+' '+(x.q==1?unit(x.c).slice(0,-1):unit(x.c)))});
+      t.push('City: '+o.city.trim());var body=t.join('\n');
+      wab.href='https://wa.me/__WA__?text='+encodeURIComponent(body);
+      ml.href='mailto:__MAIL__?subject='+encodeURIComponent('Rate for '+o.items.length+(o.items.length===1?' design':' designs'))+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'))}
+
+    function rows(){var o=load();ul.textContent='';
+      o.items.forEach(function(x){var li=el('li'),im=el('img'),a=el('a',null,x.n),q=el('div','wkl-q'),u=unit(x.c),lb=el('label',null,u==='sets'?'Sets':'Pieces'),inp=el('input'),rm=el('button','wkl-x','Remove');
+        im.src=x.i||'';im.alt='';a.href='design-'+x.c.toLowerCase()+'.html';a.appendChild(el('small',null,'Design '+x.c));
+        inp.type='number';inp.min=low(x.c);inp.inputMode='numeric';inp.value=x.q;lb.appendChild(inp);rm.type='button';rm.setAttribute('aria-label','Remove design '+x.c);
+        function set(v){var n=load(),i=at(n,x.c);if(i<0)return;n.items[i].q=v;save(n);links()}
+        inp.addEventListener('input',function(){var v=parseInt(inp.value,10);if(v>=low(x.c))set(v)});
+        inp.addEventListener('change',function(){var v=qty(x.c,inp.value);inp.value=v;set(v)});
+        rm.addEventListener('click',function(){var n=load(),i=at(n,x.c);if(i>=0)n.items.splice(i,1);save(n);paint();rows();if(!n.items.length)dg.close()});
+        q.appendChild(lb);q.appendChild(rm);if(min(x.c)>1)q.appendChild(el('small','wkl-min','Minimum '+min(x.c)+' '+u+(low(x.c)<min(x.c)?'; a first order of '+low(x.c)+' works':'')));li.appendChild(im);li.appendChild(a);li.appendChild(q);ul.appendChild(li)});
+      city.value=o.city;links()}
+
+    /* the bar sits above the price bar of a design page, and pushes the floating WhatsApp button up */
+    function place(){var on=!bar.hidden,st=$('.stick'),sh=st?st.offsetHeight:0,f=$('.fab');
+      bar.style.bottom=sh+'px';if(f)f.style.marginBottom=on?bar.offsetHeight+'px':'';
+      d.body.style.paddingBottom=on?(sh+bar.offsetHeight)+'px':''}
+    function paint(){var o=load(),n=o.items.length;
+      picks.forEach(function(b){var on=at(o,b.getAttribute('data-c'))>=0;b.textContent=on?'Added (tap to remove)':'Add to list';b.setAttribute('aria-pressed',on?'true':'false')});
+      open.textContent='My list ('+n+')';bar.hidden=!n;place()}
+
+    open.addEventListener('click',function(){rows();dg.showModal()});
+    dg.addEventListener('click',function(ev){if(ev.target===dg||ev.target.closest('[data-shut]'))dg.close()});
+    $('[data-clear]',dg).addEventListener('click',function(){if(!confirm('Remove all designs from your list?'))return;var o=load();o.items=[];save(o);paint();dg.close()});
+    city.addEventListener('input',function(){var o=load();o.city=city.value;save(o);links()});
+    addEventListener('resize',place);
+    addEventListener('pageshow',paint); /* back button: show what is in the list now */
+    addEventListener('storage',function(ev){if(ev.key===KEY){paint();if(dg.open)rows()}});
+    paint();
+  })();
 })();
 """
+def wkl_mins():
+    """"My list": designs whose page states a minimum other than "25 pieces", or a price per set. Furniture (chests,
+    tables) has a one-piece price and starts at 1. All others start at 25 (a first order of 10 works)."""
+    named = [(i["code"], i["name"]) for i in OW + NB] + [(c, n) for _, c, _, n in mto_items()]
+    out = {c: [OW_BULK_FROM, "sets"] for c, n in named if "25 sets" in moq_line(n, c)}
+    for it in LST:
+        m = re.match(r"\s*(\d+)\s+(pieces|sets)", it["moq"])
+        if m and (m.group(1), m.group(2)) != ("25", "pieces"):
+            out[it["code"]] = [int(m.group(1)), m.group(2)]
+    for it in OW:
+        if it.get("unit") == "set":
+            out[it["code"]] = [OW_BULK_FROM, "sets"]
+    for gid, pre, _, _, items in MTO:
+        if gid in ("chests", "tables"):
+            for j in range(MTO_START.get(gid, 1), MTO_START.get(gid, 1) + len(items)):
+                out[f"{pre}-{j}"] = [1, "pieces"]
+    return out
+
+
+JS = JS.replace("__WA__", WHATSAPP).replace("__MAIL__", EMAIL).replace("__MINS__", json.dumps(wkl_mins(), separators=(",", ":")))
+
 
 # Organization: only what the footer and header print (name, Sambhal, Uttar Pradesh, the mail and the WhatsApp number). Home, designs.html, bulk.html.
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Woodkari Exports", "alternateName": "Woodkari",
@@ -1587,7 +1710,7 @@ def home_picks():
 
 MAP_URL = "https://www.google.com/maps?q=Sambhal,+Uttar+Pradesh"
 GST_SEARCH = "https://services.gst.gov.in/services/searchtp"
-TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh. Registered 3 Dec 2026."
+TRUST_LINE = "GST registered and MSME (Udyam) registered business, Sambhal, Uttar Pradesh."
 TRUST_PICS = [("gst-trust-crop", 900, 445, "Top part of the GST registration certificate (Form GST REG-06) of Woodkari Exports"),
               ("udyam-trust-crop", 900, 376, "Top part of the Udyam (MSME) registration certificate of Woodkari Exports")]
 
@@ -2368,7 +2491,7 @@ TERMS_FIRST = [  # D-1050 (owner, 25 Dec); no day count for the balance
 TERMS_BULK = [
     BULK_PAY,
     "If you cancel before making starts, we return your advance. Once making has started, the advance is not returned, because the pieces are made for you.",
-    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them in your next lot, or give you a credit.",
+    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them.",
     "Delivery is at your cost, quoted before dispatch.",
     "Our price is valid for 15 days from our message.",
 ]
@@ -2418,7 +2541,7 @@ def page_privacy():
     return policy_page("Privacy Policy | Woodkari, India", "What Woodkari collects when you order, why, and how to ask us to delete it.", "privacy.html",
         "Privacy policy", "This page says what we collect when you contact or order from Woodkari Exports, and what we do with it.",
         [("What we collect", ["Your name, phone number and delivery address.", "The messages you send us on WhatsApp or by email, including pictures and videos you send for a damage claim.", "Online payments are processed by Razorpay; we receive your name, phone, email and delivery address from the payment page, never your card or bank details."]),
-         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We also use the Google Ads tag. It loads on every page of this site, so Google can see visits, not only visits from our ads. When a visitor taps a WhatsApp button here, Google records that tap as a WhatsApp click. Google counts it toward our Google ads only when the visitor came to this site from one of those ads. This tells us how many ad visitors tap WhatsApp. It does not read your WhatsApp messages.", "We do not sell your details to anyone."]),
+         ("How we use it", ["We use your details to make, deliver and support your order.", "This site also uses Google Analytics and the Meta pixel to count visits and to measure our ads.", "We also use the Google Ads tag. It loads on every page of this site, so Google can see visits, not only visits from our ads. When a visitor taps a WhatsApp button here, Google records that tap as a WhatsApp click. Google counts it toward our Google ads only when the visitor came to this site from one of those ads. This tells us how many ad visitors tap WhatsApp. It does not read your WhatsApp messages.", "If you add designs to My list, the designs, the numbers and the city you type are saved in your own browser, so they are there when you come back. We see them only if you send us the message. Clear list removes the designs; clearing this site's data in your browser removes the city too.", "We do not sell your details to anyone."]),
          ("Delete your details", "To have your details deleted, message us on WhatsApp " + WA_PRINTED + " or write to " + EMAIL + ".")])
 
 
@@ -2498,7 +2621,7 @@ def page_bulk():
 
 <section class="sec"><div class="wrap">
 <div class="hdr"><div><h2>For trade buyers</h2><p>Shops, hotels, gifting companies and importers: what we make, sizes, terms and how to ask for a quote.</p></div></div>
-<div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}</div>
+<div class="row">{"".join(f'<a class="btn line" href="{t["slug"]}.html">{e(t["kind"].capitalize())}{ARROW}</a>' for t in TRADE)}<a class="btn line" href="wholesale-mdf-boxes.html">MDF and gift boxes{ARROW}</a></div>
 </div></section>
 
 <section class="sec" id="questions"><div class="wrap split" style="align-items:start">
@@ -2602,7 +2725,7 @@ TRADE_TERMS = [
     ("Size", "Made to order; sizes on request. Send the size you need."),
     ("Name or logo", "By laser, on wooden pieces, from 50 pieces of one design."),
     ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask."),
-    ("Samples", "Ask us; we tell you what a sample costs and how long it takes."),
+    ("Samples", "Ask us; we tell you what a sample costs. A sample takes 7 to 14 days."),
     ("Payment", BULK_PAY),
     ("Delivery", "At the buyer's cost, quoted before dispatch. Outside India: tell us your country and we reply with what we can do."),
 ]
@@ -2719,6 +2842,78 @@ def page_trade(t):
 """
 
 
+# MDF and gift boxes (24 Dec, task site-2): live designs only, no price, no size claim; foil, foam and size are "ask us" until a maker says yes.
+MDF_CODES = ["UZ-168", "N100-028", "N100-030", "N100-031"]
+DRY_CODES = ["N100-093"]
+
+
+def page_mdf():
+    nopr = lambda k: re.sub(r'<p class="pr[^"]*">.*?</p>', "", CARD_BY[k][2], flags=re.S)
+    keys = {k.upper(): k for k in CARD_BY}
+    grid = lambda codes: "".join(pictured_first([nopr(keys[c]) for c in codes if c in keys]))
+    what = [("MDF boxes", "Laser-cut MDF, shell or mother-of-pearl inlay on MDF, for some designs."),
+            ("Resin boxes", "Resin on MDF."),
+            ("Gift boxes", "Resin on wood or MDF."),
+            ("Dry fruit", "Jar sets for dry fruit and sweets."),
+            ("Print, foil, foam", "Ask us. Tell us what you want and we reply after checking with our makers.")]
+    terms = [("Minimum order", "25 pieces of one design."),
+             ("Size", "Ask us. Send the size you need and we tell you if it can be made."),
+             ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you when you ask. After the order is confirmed; then the courier."),
+             ("Samples", "Ask us; we tell you what a sample costs. A sample takes 7 to 14 days."),
+             ("Payment", BULK_PAY),
+             ("Delivery", "At the buyer's cost, quoted before dispatch.")]
+    msg = "Hello Woodkari, I want a quote for MDF / gift boxes.\nSize:\nNumber of pieces:\nCity:\nPrint or foil wanted:\nDesign:"
+    mail = f"mailto:{EMAIL}?subject=" + urllib.parse.quote("Quote for MDF / gift boxes") + "&body=" + urllib.parse.quote("Size:\nNumber of pieces:\nCity:\nPrint or foil wanted:\nDesign (link or photo):\n")
+    crumb = json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Bulk orders", "item": f"{SITE}/bulk.html"},
+        {"@type": "ListItem", "position": 3, "name": "MDF and gift boxes", "item": f"{SITE}/wholesale-mdf-boxes.html"}]})
+    return head("Wholesale MDF Boxes and Gift Boxes | Woodkari India",
+                "MDF boxes, gift boxes and dry fruit jar sets made to order in India by Woodkari Exports. From 25 pieces. Ask for a quote on WhatsApp or by email.",
+                "wholesale-mdf-boxes.html", "bulk-hero.webp") + f"""<body>
+{header('bulk')}
+<main id="main">
+<section><div class="wrap mh">
+<p class="crumb" style="padding-top:0"><a href="./">Home</a> / <a href="bulk.html">Bulk orders</a> / MDF and gift boxes</p>
+<h1>MDF boxes and gift boxes, in bulk.</h1>
+<p>Made to order in India, from 25 pieces of one design. Send the size, the number of pieces, your city and the print or foil you want.</p>
+<div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask for a quote on WhatsApp</a><a class="btn line" href="{e(mail)}">{MAIL}Ask by email</a></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="hdr"><div><h2>MDF and gift boxes</h2><p>{HONEST}</p></div></div>
+<div class="grid four">{grid(MDF_CODES)}</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="hdr"><div><h2>Dry fruit</h2><p>Design picture. It shows wooden jars; tell us the box, jar and base you want. For a dry fruit box with sections, send us a photo and we reply.</p></div></div>
+<div class="grid four">{grid(DRY_CODES)}</div>
+</div></section>
+
+<section class="band stone"><div class="wrap split" style="align-items:start">
+<div>
+<h2>What to ask us for</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in what)}</ul>
+</div>
+<div>
+<h2>Trade terms</h2>
+<ul class="facts" style="margin-top:26px">{"".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in terms)}</ul>
+</div>
+</div></section>
+
+<section class="end"><div class="wrap">
+<h2>Tell us what you need.</h2>
+<p>Size, number of pieces, city, and print or foil if you want it.</p>
+<div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Chat on WhatsApp</a><a class="btn line" href="{e(mail)}">{MAIL}{EMAIL}</a></div>
+</div></section>
+</main>
+{footer()}
+<script type="application/ld+json">{ORG_ONLY_LD}</script>
+<script type="application/ld+json">{crumb}</script>
+</body></html>
+"""
+
+
 def page_404():
     """GitHub Pages serves this for any missing address, at any depth: <base> keeps the relative links working"""
     base = "/" if OUT == "." else f"/{OUT}/"
@@ -2738,11 +2933,33 @@ def page_404():
 """
 
 
-def llms_txt():
+LLMS_SIZE_RE = re.compile(r"\d\s*(?:[LWH]\b\s*)?(?:in\b|inch|cm\b|mm\b|×|x\s*\d)")
+
+
+def llms_kinds(pages):
+    """one line per group of designs.html, counted from the built pieces: designs, prices shown on the cards, sizes printed on the design pages"""
+    skip = {p["slug"] for p in PRODUCTS} | {k for k, _ in DESIGNS}  # not on designs.html (same rule as page_designs)
+    out = []
+    for g, gp, subs in TAX:
+        its = [(k, sp, h) for k, _, sp, h in CARDS if k not in skip and SUB_OF[sp] == gp]
+        if not its:
+            continue
+        n = len(its)
+        priced = sum('<p class="pr">' in h for _, _, h in its)
+        sized = sum(bool(LLMS_SIZE_RE.search(re.sub(r"<[^>]+>", " ", pages[mto_page(k)].split("<main", 1)[1].split("<h2>More ", 1)[0]))) for k, _, _ in its)
+        types = ", ".join(f"[{name}]({SITE}/{page}.html)" for name, page in subs if any(sp == page for _, sp, _ in its))
+        price = f"Price shown for {priced}; for the other {n - priced}, ask on WhatsApp with the design number." if priced < n else "Price shown for each."
+        if not priced:
+            price = "No price shown; ask on WhatsApp with the design number."
+        out.append(f"- [{g}]({SITE}/designs.html#c-{gp}): {n} designs. {price} Size in numbers on the design page for {sized} of them. Kinds: {types}.")
+    return out
+
+
+def llms_txt(pages=None):
     """/llms.txt (seo_plan_16nov.md row 24): plain facts that the site already prints, and links to the main pages. Linked from nowhere."""
     def price(p):
         return bulk_line(p["slug"]) if p.get("bulk_only") else rupee(p["price"]) + (f" / {p['unit']}" if p.get("unit") else "")
-    terms = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
+    terms = [("Minimum", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us"),
              ("Size", "Made to order; sizes on request"), ("Name or logo", "By laser, from 50 pieces of one design"),
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
              ("Payment", BULK_PAY), ("Delivery", "At the buyer's cost, quoted before dispatch")]
@@ -2761,10 +2978,9 @@ def llms_txt():
          f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece; some designs have no picture yet. {DESIGNS_PRICE_LINE}", "",
          "## Pieces", ""]
     L += [f"- [{p['name']}]({SITE}/{p['slug']}.html): {p['short']}; {price(p)}" for p in PRODUCTS]
-    L += ["", "## Made to order designs, by kind", "",
-          f"- [{OW_TITLE}]({SITE}/designs.html#g-{OW_GID}): {OW_LINE} [{MG_LINE.split('. ')[0]}.]({SITE}/designs.html#g-mango)",
-          f"- [{BX_TITLE}]({SITE}/designs.html#g-{BX_GID}): {BX_LINE}"]
-    L += [f"- [{title}]({SITE}/designs.html#g-{gid}): {line}" for gid, pre, title, line, items in MTO]
+    L += ["", "## Made to order designs, by kind", ""] + (llms_kinds(pages) if pages else [])
+    L += ["", "## Wholesale pages, for trade buyers", ""]
+    L += [f"- [{t['h1'].rstrip('.')}]({SITE}/{t['slug']}.html): {t['desc']} No prices on this page; ask for a quote." for t in TRADE]
     L += ["", "## Bulk terms (from the bulk page)", ""] + [f"- {a}: {b}" for a, b in terms]
     return "\n".join(L) + "\n"
 
@@ -2882,6 +3098,86 @@ def orphan_pages(outdir, pages):
     return sorted(f for f in os.listdir(outdir) if f.startswith("design-") and f.endswith(".html") and f not in pages)
 
 
+# Ask path on design pages (site-4): quantity chips, optional city box and "Ask by email". Added to the built design pages
+# in one place, so the page functions stay as they are. Direct-sale pages with pay links keep their own pack chips.
+ASK_NONE_Q, ASK_NONE_C = "not chosen yet", "I will send it"
+
+
+def ask_block(name, page):
+    m = re.search(r'<div class="row"><a class="btn pri wide" href="(https://wa\.me/\d+\?text=[^"]*)">.*?</a></div>', page, re.S)
+    if not name.startswith("design-") or not m or 'data-ds="' in page:
+        return page
+    msg = urllib.parse.unquote(html.unescape(m.group(1)).split("?text=", 1)[1]).rstrip()
+    code = re.search(r"design ([A-Za-z0-9-]+)", msg).group(1)
+    lines = [x.rstrip() for x in msg.split("\n")]
+    lines = [x for x in lines if not x.startswith(("Quantity:", "My city and PIN code:"))]
+    lines = [x + " " + ASK_NONE_Q if x.startswith("Size (") and x.endswith(":") else x for x in lines]
+    head_txt = "\n".join(lines)
+    full = f"{head_txt}\nQuantity: {ASK_NONE_Q}\nMy city and PIN code: {ASK_NONE_C}"
+    # "1" only where the page itself shows a one-piece price (D-584, D-609: otherwise we make from a minimum)
+    mm = re.search(r"<b>Minimum order</b><span>(\d+) (pieces|sets)", page)
+    n, unit = (int(mm.group(1)), mm.group(2)) if mm else (0, "pieces")
+    pm = re.search(r'<p class="pr[^"]*"[^>]*>(.*?)</p>', page, re.S)
+    price = re.sub(r"<[^>]+>", "", pm.group(1)) if pm else ""
+    if "25 sets of one design" in page.split("<h2>More ", 1)[0]:
+        unit = "sets"
+    one = "\u20b9" in price and "each, from" not in price
+    qs = [n, n * 2, n * 4] if n else ([1, 25, 50, 100] if one else [25, 50, 100])
+    if not one and qs[0] == 25:
+        qs = [10] + qs  # D-644
+    chips = "".join(f'<button type="button" data-q="{q}" aria-pressed="false">{q}</button>' for q in qs)
+    mail = (f"mailto:{EMAIL}?subject=" + urllib.parse.quote(f"Price for design {code}")
+            + "&body=" + urllib.parse.quote(full.replace("\n", "\r\n")))
+    block = (f'<div class="askbox" data-head="{e(head_txt)}" data-code="{e(code)}">'
+             f'<div class="ask-pick"><p class="ask-l">How many {unit}?</p><div class="ask-chips" role="group" aria-label="How many {unit}">{chips}'
+             f'<button type="button" data-q="other" aria-pressed="false">Other</button></div>'
+             f'<input class="ask-n" type="text" inputmode="numeric" maxlength="7" aria-label="Number of {unit}" placeholder="Number of {unit}" hidden>'
+             f'<input class="ask-c" type="text" maxlength="60" autocomplete="off" aria-label="City and PIN code (optional)" placeholder="City and PIN code (optional)"></div>'
+             f'<a class="btn line wide ask-mail" href="{e(mail)}">{MAIL}Ask by email</a></div>')
+    # the two WhatsApp buttons get the complete message even with no tap (and with no JavaScript)
+    old, new = 'href="' + m.group(1) + '"', 'href="' + e(wa(full)) + '"'
+    end = m.end()
+    page = page[:end] + "\n" + block + page[end:]
+    return page.replace(old, new)
+
+
+ASK_CSS = r"""
+.askbox{margin-top:18px}.ask-pick{display:none}.js .ask-pick{display:block}
+.ask-l{margin:0 0 8px;font-weight:600}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ask-chips button{min-width:56px;min-height:44px;padding:8px 14px;border:0;border-radius:var(--r);background:#fff;color:var(--green);box-shadow:inset 0 0 0 1px var(--line);font:600 16px/1.2 var(--sans);cursor:pointer}
+.ask-chips button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+.askbox input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font:400 16px/1.2 var(--sans);color:inherit}
+.askbox input[hidden]{display:none}
+.ask-mail{margin-top:12px}
+"""
+
+ASK_JS = r"""
+(function(){
+  var box=document.querySelector('.askbox');if(!box)return;
+  var head=box.getAttribute('data-head'),code=box.getAttribute('data-code'),q='';
+  var other=box.querySelector('.ask-n'),city=box.querySelector('.ask-c'),mail=box.querySelector('.ask-mail');
+  var links=document.querySelectorAll('.buy .row a[href*="wa.me/"], .stick a[href*="wa.me/"]');
+  var chips=box.querySelectorAll('[data-q]');
+  function put(){
+    var m=/^\s*(\d[\d,]*)\s*(pcs?|pieces?|sets?)?\s*$/i.exec(other.value),typed=m?m[1].replace(/,/g,'').replace(/^0+/,''):'';
+    var n=q==='other'?typed:q,c=city.value.replace(/\s+/g,' ').trim();
+    var text=head+'\nQuantity: '+(n||'__Q__')+'\nMy city and PIN code: '+(c||'__C__');
+    var ad='';try{if(sessionStorage.getItem('wkad')==='1')ad='\nI found you on Google.'}catch(x){}
+    for(var i=0;i<links.length;i++){links[i].setAttribute('data-picked','1');links[i].setAttribute('href',links[i].getAttribute('href').split('?')[0]+'?text='+encodeURIComponent(text+ad))}
+    mail.setAttribute('href',mail.getAttribute('href').split('&body=')[0]+'&body='+encodeURIComponent(text.replace(/\n/g,'\r\n')));
+  }
+  Array.prototype.forEach.call(chips,function(b){b.addEventListener('click',function(){
+    var v=b.getAttribute('data-q');q=q===v?'':v;
+    Array.prototype.forEach.call(chips,function(x){x.setAttribute('aria-pressed',x.getAttribute('data-q')===q?'true':'false')});
+    other.hidden=q!=='other';if(q==='other')other.focus();
+    put();
+  })});
+  other.addEventListener('input',put);city.addEventListener('input',put);
+})();
+""".replace("__Q__", ASK_NONE_Q).replace("__C__", ASK_NONE_C)
+
+
 def main():
     global CARDS, CARD_BY
     if LST_SKIPPED:
@@ -2891,14 +3187,15 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     pages = {}
     w = lambda name, s: pages.__setitem__(name, s)  # buffered: nothing is written until the photo check below passes
-    css = CSS.strip() + "\n"
+    css = CSS.strip() + "\n" + ASK_CSS.strip() + "\n"
     if PREVIEW:
         css = css.replace("url(fonts/", "url(../fonts/")
     import hashlib
     ASSET_V["css"] = hashlib.md5(css.encode("utf-8")).hexdigest()[:8]
-    ASSET_V["js"] = hashlib.md5((JS.strip() + "\n").encode("utf-8")).hexdigest()[:8]
+    js = JS.strip() + "\n" + ASK_JS.strip() + "\n"
+    ASSET_V["js"] = hashlib.md5(js.encode("utf-8")).hexdigest()[:8]
     w("site.css", css)
-    w("site.js", JS.strip() + "\n")
+    w("site.js", js)
     sx = search_data()
     ASSET_V["sx"] = hashlib.md5(sx.encode("utf-8")).hexdigest()[:8]
     w("search.json", sx + "\n")
@@ -2926,12 +3223,13 @@ def main():
     TRADE_PAGES_OK.update(pages)
     for t in TRADE:
         w(t["slug"] + ".html", page_trade(t))
+    w("wholesale-mdf-boxes.html", page_mdf())
     if not PREVIEW:
-        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html"] + [t["slug"] + ".html" for t in TRADE] + ["terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
+        urls = [""] + [p["slug"] + ".html" for p in PRODUCTS] + ["designs.html"] + list(category_pages()) + [mto_page(it["code"]) for it in OW] + [mto_page(it["code"]) for it in NB] + [mto_page(it["code"]) for it in LST] + [mto_page(c) for _, c, _, _ in mto_items()] + ["bulk.html"] + [t["slug"] + ".html" for t in TRADE] + ["wholesale-mdf-boxes.html", "terms.html", "privacy.html", "refund-cancellation.html", "shipping.html", "contact.html", "about.html"]
         w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
         w("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-        w("llms.txt", llms_txt())
+        w("llms.txt", llms_txt(pages))
     for src, dst in (("shop.html", "designs.html"), ("name-and-logo.html", "index.html"), ("fluted-box-tray.html", "trays.html"), ("room-tray.html", "trays.html"), ("design-n100-020.html", "trays.html"), ("design-n100-025.html", "designs.html"), ("design-n100-046.html", "designs.html"), ("design-n100-047.html", "designs.html"), ("design-n100-063.html", "designs.html"), ("design-n100-099.html", "designs.html"), ("design-n100-006.html", "designs.html"), ("design-uz-120.html", "designs.html"), ("design-n100-029.html", "boxes.html"), ("design-uz-150.html", "designs.html"), *((mto_page(c), d) for c, d in HIDE.items())):
         w(src, redirect_page(dst))
     # SEO 13 Dec: BreadcrumbList on every piece page, through its category pages (Google can show this path in place of the bare address)
@@ -2943,6 +3241,8 @@ def main():
         ld = '<script type="application/ld+json">' + crumb_ld(cat_trail(sp) + [(nm, fname)]) + '</script>\n'
         i = pages[fname].rfind("</body></html>")
         pages[fname] = pages[fname][:i] + ld + pages[fname][i:]
+    for name in list(pages):
+        pages[name] = ask_block(name, pages[name])
     for name in orphan_pages(OUT, pages):
         print("OLD PAGE -> redirect to designs.html:", name)
         w(name, redirect_page("designs.html"))

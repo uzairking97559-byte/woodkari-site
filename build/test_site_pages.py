@@ -86,6 +86,13 @@ class Pages(unittest.TestCase):
             self.assertNotIn("img/m-uz-", s, f)
             self.assertNotRegex(s, r"(?i)bank transfer|3rqlwpHJ|voBuglT|One piece \u20b9|Prices are for one piece", f)
 
+    def test_furniture_and_damage_line(self):  # D-1058, D-1060
+        for c in ("ic-1", "ic-2", "ic-3", "ic-6", "ow-38", "ow-43"):
+            chips = re.findall(r'data-q="(\w+)"', read("design-%s.html" % c))
+            self.assertEqual(chips, ["1", "25", "50", "100", "other"], c)
+        for f in glob.glob(os.path.join(ROOT, "*.html")) + [os.path.join(ROOT, "llms.txt")]:
+            self.assertNotIn("We replace them.", read(f), f)
+
     def test_no_children_wording(self):  # F316
         self.assertNotRegex(read("design-n100-096.html"), r"(?i)kids|for children|child's")
 

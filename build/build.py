@@ -252,8 +252,16 @@ MTO_PRICE = {
     'BS-7': (1899, 'Ask us about delivery.', 'About 4-piece resin set, pump 7 in tall'),
 }
 DESIGN_SIZE = {c: v[2] for c, v in MTO_PRICE.items()}
-MTO_PRICE = {c: v for c, v in MTO_PRICE.items() if c.startswith(("IC-", "OW-"))}  # D-1051: furniture only
+# D-1058 (25 Dec): the 30 x 16 x 30 in chests carry an approximate rate; every other piece of furniture is "Price on WhatsApp"
+CHEST_APPROX = ("IC-1", "IC-2", "IC-5")
+SIZE_TO_CONFIRM = {c for c, v in MTO_PRICE.items() if "Size confirmed on order" in v[1]}  # audit F527, kept when the figure goes
+MTO_PRICE = {c: (37300, "Approx. price, final rate at order. GST and delivery extra. Size confirmed on order.", DESIGN_SIZE[c]) for c in CHEST_APPROX}
+SIZES_ASK = {c: [sz for sz, _ in v] for c, v in MTO_SIZES.items()}  # sizes stay listed, without a figure
+MTO_SIZES = {}
 BULK_ONLY_PRICE = {'OW-32': 399, 'OW-03': 299, 'OW-33': 800}  # each, from 25 pieces (OW-16: rate not 'tay', audit F001)
+
+
+FURNITURE = ("chests", "tables")  # sold one piece at a time: no 25-piece minimum line
 
 
 def mto_pr(code):
@@ -261,7 +269,7 @@ def mto_pr(code):
     if code in MTO_SIZES:
         return "From " + rupee(min(p for _, p in MTO_SIZES[code])), MTO_PRICE[code][1]
     if code in MTO_PRICE:
-        return rupee(MTO_PRICE[code][0]), MTO_PRICE[code][1]
+        return ("Approx. " if code in CHEST_APPROX else "") + rupee(MTO_PRICE[code][0]), MTO_PRICE[code][1]
     return "Price on WhatsApp", None
 
 
@@ -1917,7 +1925,7 @@ def page_design(gid, pre, title, line, items, i):
     if code in MTO_SIZES:
         fl = [("Design", code), ("Kind", title), ("Made", "On order")] + [(f"Size {sz}", rupee(pp)) for sz, pp in MTO_SIZES[code]]
     else:
-        fl = [("Design", code), ("Kind", title), ("Made", "On order"), ("Price", mto_pr(code)[0] if code in MTO_PRICE else "On WhatsApp")] + ([("Size", DESIGN_SIZE[code])] if code in DESIGN_SIZE else [])
+        fl = [("Design", code), ("Kind", title), ("Made", "On order"), ("Price", mto_pr(code)[0] if code in MTO_PRICE else "On WhatsApp")] + ([(f"Size {sz}", "Price on WhatsApp") for sz in SIZES_ASK[code]] if code in SIZES_ASK else [("Size", DESIGN_SIZE[code])] if code in DESIGN_SIZE else [])
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in fl)
     pr_txt, pr_note = mto_pr(code)
     others = [(j, x) for j, x in enumerate(items, MTO_START.get(gid, 1)) if j != i and f"{pre}-{j}" not in MTO_HOLD][:3]
@@ -1943,7 +1951,7 @@ def page_design(gid, pre, title, line, items, i):
 <div class="buy">
 <h1>{e(n)}</h1>
 <p class="pr{"" if pr_note else " bo"}">{e(pr_txt)}</p>
-<p class="note">{"Made to order. " + e(pr_note) if pr_note else "Made to order. We reply with the price on WhatsApp."}</p>{"" if pr_note else chr(10) + '<p class="note">' + moq_line(n) + '</p>'}
+<p class="note">{"Made to order. " + e(pr_note) if pr_note else "Made to order. We reply with the price on WhatsApp." + (" Size confirmed on order." if code in SIZE_TO_CONFIRM else "")}</p>{"" if pr_note or gid in FURNITURE else chr(10) + '<p class="note">' + moq_line(n) + '</p>'}
 <div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}{"Order on WhatsApp" if pr_note else "Ask the price on WhatsApp"}</a></div>
 <p class="lede">{e(lede)}</p>
 <ul class="facts">{facts}</ul>
@@ -2443,7 +2451,7 @@ def cat_page(slug, title, subs, group=None):
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0">{crumb}</p>
 <h1>{e(h1)}</h1>
-<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} Ask us about delivery, unless the product page says it is included.</p>
+<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} {"Delivery is extra." if gp == "furniture" else "Ask us about delivery, unless the product page says it is included."}</p>
 {chips}
 </div></section>
 <section class="sec cat c24" id="list"{" data-more=24" if n > 24 else ""}><div class="wrap">
@@ -2491,7 +2499,7 @@ TERMS_FIRST = [  # D-1050 (owner, 25 Dec); no day count for the balance
 TERMS_BULK = [
     BULK_PAY,
     "If you cancel before making starts, we return your advance. Once making has started, the advance is not returned, because the pieces are made for you.",
-    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them.",
+    "If pieces arrive damaged, tell us within 48 hours of delivery, with an uncut unboxing video and photos. We replace them in your next lot, or give you a credit.",
     "Delivery is at your cost, quoted before dispatch.",
     "Our price is valid for 15 days from our message.",
 ]
@@ -3121,7 +3129,8 @@ def ask_block(name, page):
     price = re.sub(r"<[^>]+>", "", pm.group(1)) if pm else ""
     if "25 sets of one design" in page.split("<h2>More ", 1)[0]:
         unit = "sets"
-    one = "\u20b9" in price and "each, from" not in price
+    furniture = code in {c for gid, c, _, _ in mto_items() if gid in FURNITURE}  # one piece at a time, priced or not (D-1058)
+    one = furniture or ("\u20b9" in price and "each, from" not in price)
     qs = [n, n * 2, n * 4] if n else ([1, 25, 50, 100] if one else [25, 50, 100])
     if not one and qs[0] == 25:
         qs = [10] + qs  # D-644

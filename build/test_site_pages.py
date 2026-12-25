@@ -73,6 +73,19 @@ class Pages(unittest.TestCase):
         self.assertGreater(len(uz), 100)
         self.assertGreater(len(sets), 50)
 
+    def test_owner_rules_25dec(self):  # D-1051
+        off = [x for x in read("build/pictures_off.txt").split("\n") if x.startswith("UZ-")]
+        self.assertEqual(len(off), 133)
+        for c in off:
+            self.assertEqual(glob.glob(os.path.join(ROOT, "img", "m-%s-*" % c.lower())), [], c)
+            s = read("design-%s.html" % c.lower())
+            self.assertIn("Picture coming soon. Ask us on WhatsApp.", s, c)
+            self.assertNotIn('"image"', s, c)
+        for f in glob.glob(os.path.join(ROOT, "*.html")) + [os.path.join(ROOT, n) for n in ("search.json", "llms.txt", "sitemap.xml")]:
+            s = read(f)
+            self.assertNotIn("img/m-uz-", s, f)
+            self.assertNotRegex(s, r"(?i)bank transfer|3rqlwpHJ|voBuglT|One piece \u20b9|Prices are for one piece", f)
+
     def test_no_children_wording(self):  # F316
         self.assertNotRegex(read("design-n100-096.html"), r"(?i)kids|for children|child's")
 

@@ -119,8 +119,19 @@ PRODUCTS = [
 ]
 
 # owner D-334 (22 Nov 18:20): Fluted Box Tray and Room Tray off the site for now ("abhi unki zaroorat nahi"); their data stays here, their URLs redirect to trays.html
+# D-1051 (owner, 25 Dec: "Moq rakho"): no one-piece price and no one-box Pay button; the minimum is shown (D-644: a first order of 10 works).
+SET_KEYS = {"black-white-floral-tray-set", "OW-25"}
+
+
+def moq_line(name, key=""):
+    u = "sets" if key in SET_KEYS or re.search(r"\b(?:sets?|pairs?)\b", name, re.I) else "pieces"
+    return f"Minimum order: 25 {u} of one design. A first order of 10 {u} of one design works."
+
+
 PRODUCTS_OFF = {"fluted-box-tray", "room-tray"}
 PRODUCTS = [p for p in PRODUCTS if p["slug"] not in PRODUCTS_OFF]
+for _p in PRODUCTS:  # D-1051: no one-piece price; these read like the bulk-only tray
+    _p.update(price=None, bulk_only=True)
 
 CATS = [("all", "Everything"), ("wood", "Mango wood"), ("resin", "Resin trays"), ("u1500", "Under ₹1,500")]
 
@@ -240,7 +251,9 @@ MTO_PRICE = {
     'BS-6': (1899, 'Ask us about delivery.', 'About 4-piece resin set, pump 7 in tall'),
     'BS-7': (1899, 'Ask us about delivery.', 'About 4-piece resin set, pump 7 in tall'),
 }
-BULK_ONLY_PRICE = {'OW-32': 399}  # each, from 25 pieces (OW-16: rate not 'tay', audit F001)
+DESIGN_SIZE = {c: v[2] for c, v in MTO_PRICE.items()}
+MTO_PRICE = {c: v for c, v in MTO_PRICE.items() if c.startswith(("IC-", "OW-"))}  # D-1051: furniture only
+BULK_ONLY_PRICE = {'OW-32': 399, 'OW-03': 299, 'OW-33': 800}  # each, from 25 pieces (OW-16: rate not 'tay', audit F001)
 
 
 def mto_pr(code):
@@ -253,9 +266,10 @@ def mto_pr(code):
 
 
 def bulk_line(key):
+    u = "sets" if key in SET_KEYS else "pieces"
     if key not in BULK_ONLY_PRICE:  # gold-flake: the page states no size, so no number
-        return "Price on WhatsApp, from 25 pieces"
-    return f"{rupee(BULK_ONLY_PRICE[key])} each, from 25 pieces"
+        return f"Price on WhatsApp, from 25 {u}"
+    return f"{rupee(BULK_ONLY_PRICE[key])} each, from 25 {u}"
 
 
 def mto_items():
@@ -285,15 +299,15 @@ OW_SIZE = "We confirm the size on WhatsApp."
 OW_BULK_FROM = 25  # pieces: the lower price each starts here (single-piece items)
 OW_BULK_MIN = 500  # pieces: the minimum for the "bulk only" items
 OW = [
-    dict(code="OW-01", size="14 × 10 × 1.5 in (36 × 25 × 3.8 cm)", name="Scalloped-edge rectangular tray", price=999, bulk=None,
+    dict(code="OW-01", size="14 × 10 × 1.5 in (36 × 25 × 3.8 cm)", name="Scalloped-edge rectangular tray", price=None, bulk=None,
          what="A rectangular tray with a scalloped edge.",
          views=["on a white background", "top view", "close-up of the scalloped edge", "side view",
                 "in use on a table, holding a bowl of fruit and a napkin", "two trays stacked"]),
-    dict(code="OW-03", size="6 in across, 3 in deep (15 × 7.5 cm)", name="Plain round wooden bowl", price=300, bulk=299, skip="f",
+    dict(code="OW-03", size="6 in across, 3 in deep (15 × 7.5 cm)", name="Plain round wooden bowl", price=None, bulk=299, skip="f",
          what="A plain round wooden bowl.",
          views=["on a white background", "top view", "close-up of the rim", "side view",
                 "in use, filled with apples and oranges", "three bowls nested one inside another"]),
-    dict(code="OW-08", size="Board 14 × 9 in plus a 5 in handle (36 × 23 cm + 13 cm)", name="Serving board with heart-shaped handle", price=599, bulk=None,
+    dict(code="OW-08", size="Board 14 × 9 in plus a 5 in handle (36 × 23 cm + 13 cm)", name="Serving board with heart-shaped handle", price=None, bulk=None,
          what="A serving board with a heart-shaped handle.",
          views=["on a white background", "top view", "close-up of the heart-shaped handle", "side view",
                 "in use, with sliced bread, cheese and strawberries", "three boards fanned out"]),
@@ -302,11 +316,11 @@ OW = [
          views=["on a white background, coasters standing in the stand and one lying beside it", "top view",
                 "close-up of the coasters in the slots", "side view",
                 "in use on a kitchen counter, a cup of coffee on one coaster", "two sets side by side"]),
-    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", name="Rectangular tray with handle cut-outs and sloped walls", price=1399, bulk=None,
+    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", name="Rectangular tray with handle cut-outs and sloped walls", price=None, bulk=None,
          what="A rectangular tray with sloped walls and handle cut-outs.",
          views=["on a white background", "top view", "close-up of a handle cut-out", "side view",
                 "in use, carrying a teapot, two cups of tea and biscuits", "two trays stacked"]),
-    dict(code="OW-25", size="Set of 3, about 3, 6 and 9 in tall (8, 15, 22 cm)", name="Turned candle stands with metal tops, set of 3", price=1200, bulk=None, unit="set",
+    dict(code="OW-25", size="Set of 3, about 3, 6 and 9 in tall (8, 15, 22 cm)", name="Turned candle stands with metal tops, set of 3", price=None, bulk=None, unit="set",
          what="A set of three turned candle stands with metal tops.",
          views=["on a white background", "top view", "close-up of a metal top", "side view, three heights",
                 "in use, holding three taper candles", "the three stands grouped together"]),
@@ -314,11 +328,11 @@ OW = [
          what="A round, flat tray with a low rim.",
          views=["on a white background", "top view", "close-up of the low rim", "side view",
                 "in use, carrying a teapot and two cups of tea", "three trays stacked"]),
-    dict(code="OW-33", size="16 × 11 × 2.5 in (41 × 28 × 6.4 cm)", name="Rectangular tray with oval handle cut-outs", price=1399, bulk=800,
+    dict(code="OW-33", size="16 × 11 × 2.5 in (41 × 28 × 6.4 cm)", name="Rectangular tray with oval handle cut-outs", price=None, bulk=800,
          what="A rectangular tray with oval handle cut-outs.",
          views=["on a white background", "top view", "close-up of an oval handle cut-out", "side view",
                 "in use, holding a loaf of bread, a jar of jam and a knife", "three trays stacked"]),
-    dict(code="OW-36", wood="mango", size="8 × 8 × 3 in (20 × 20 × 7.6 cm)", name="9-compartment wooden box with glass lid", price=1899, bulk=530,
+    dict(code="OW-36", wood="mango", size="8 × 8 × 3 in (20 × 20 × 7.6 cm)", name="9-compartment wooden box with glass lid", price=2799, bulk=530, pack=2,
          what="Square box with nine compartments under a glass lid, for spices, dry fruit or small items.",
          views=["on a white background", "top view", "close-up of the corner and the glass lid", "side view",
                 "in use, holding nine different spices", "three boxes stacked"]),
@@ -371,6 +385,7 @@ PXL = [
          pics=[('a', 'Printed round platter / plate, made to order'), ('b', 'Printed round platter / plate, made to order, second view'), ('e', 'Printed round platter / plate, made to order, 6 in')]),
 ]
 PXL, BX = [p for p in PXL if p["code"] in {"PX-02", "PX-03", "PX-04", "PX-05", "PX-06", "PX-09", "PX-16"}], [b for b in BX if b["code"] == "IC-N01"]  # D-301 19 Nov: 5 back after Checker + owner OK; 21 Nov owner "photo laga do": PX-16 + IC-N01 (a,b only) back; PX-06 back after Checker 21 Nov; rest HIDDEN (owner D-288)
+PXL = [dict(x, sizes=[(sz, None) for sz, _ in x["sizes"]]) for x in PXL]  # D-1051: no one-piece price
 NB = PXL + BX  # D-301: the 5 painted pages. Rest HIDDEN 19 Nov (D-288; PXL + BX come back only after new photos pass full-size check + owner OK)
 NB_BY = {x["code"]: x for x in NB}
 PX_LINE = "Hand-painted on wood."
@@ -417,6 +432,14 @@ HIDE = {"N100-008": "inlay-trays.html", "N100-014": "resin-trays.html", "N100-03
 LST_SKIPPED = []  # codes in listings_live.txt that got no page (audit F438: the build stops)
 
 
+def pictures_off():
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pictures_off.txt"), encoding="utf-8") as f:
+        return {x.split("#")[0].strip() for x in f} - {""}
+
+
+PIC_OFF = pictures_off()
+
+
 def load_listings():
     import csv
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -446,7 +469,9 @@ def load_listings():
         pics = [(x[:-4].rsplit("-", 1)[1], f"m-{c.lower()}-{x[:-4].rsplit('-', 1)[1]}", x) for x in files]  # (view letter, photo_pass key, source file)
         sub = "uz" if c.startswith("UZ-") else "np" if c.startswith("NP-") else ("flat" if c[:3] in ("SB-", "DR-") else "n100")
         pics = [t for t in pics if t[1] in passed and os.path.exists(lst_src(sub, t[2]))]  # per picture: only those with a photo_pass row are shown
-        if not any(t[0] == "a" for t in pics):
+        if c in PIC_OFF:
+            pics = []
+        elif not any(t[0] == "a" for t in pics):
             LST_SKIPPED.append(c + " (main picture a not in photo_pass.csv or file missing)"); continue
         m = re.search(r"₹\s*([\d,]+)", r["price_text"])
         out.append(dict(code=c, name=r["title"], cat=r["category"], what=r["short_desc"], material=shown_material(c, r["material"]), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
@@ -456,6 +481,15 @@ def load_listings():
 
 
 LST = load_listings()
+NOPIC_TEXT = "Picture coming soon. Ask us on WhatsApp."
+NOPIC = f'<div class="nopic">{NOPIC_TEXT}</div>'
+
+
+def pictured_first(cards, html_of=lambda c: c):
+    """cards without a picture go to the end (stable)"""
+    return sorted(cards, key=lambda c: 'class="nopic"' in html_of(c))
+
+
 LST_BY = {x["code"]: x for x in LST}
 
 
@@ -550,6 +584,7 @@ def page_bx(it):
 <p class="pr">{top}</p>
 <ul class="facts">{rows}</ul>
 <p class="note">{"Prices are for one piece. " if priced else ""}Ask us about delivery on WhatsApp.{" Size confirmed on order." if code in SIZE_ON_ORDER else ""}</p>
+<p class="note">{moq_line(n)}</p>
 <p class="note">Made to order. We tell you the making time on WhatsApp.</p>
 <div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}{btn}</a></div>
 <p class="lede">{e(lede)}</p>
@@ -579,7 +614,8 @@ def ow_price_lines(it):
         second = f"{rupee(it['bulk'])} a set" if it["bulk"] else "ask on WhatsApp"
         return f"{rupee(it['price'])} for the set of 3", f"{OW_BULK_FROM} sets or more: {second}"
     if it.get("pack"):  # sold only in packs (D-430): the price is the pack price, never a single-piece price
-        return f"Pack of {it['pack']} {rupee(it['price'])}", f"{OW_BULK_FROM} pieces or more: ask on WhatsApp."
+        more = f"{rupee(it['bulk'])} per piece" if it["bulk"] else "ask on WhatsApp."
+        return f"Pack of {it['pack']} {rupee(it['price'])}", f"{OW_BULK_FROM} pieces or more: {more}"
     if it["price"] and it["bulk"] is None:  # no settled 25+ rate for the public (rate book status not 'tay', F001)
         return rupee(it["price"]), f"{OW_BULK_FROM} pieces or more: ask on WhatsApp"
     if it["price"] and it["code"] == "OW-36":
@@ -833,6 +869,10 @@ body:has(dialog[open]){overflow:hidden}
 .p .ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--stone);border-radius:var(--r)}
 .p .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s,transform .2s var(--ease)}
 .p .ph .u{opacity:0}
+.nopic{display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:1/1;padding:14px;background:var(--stone);color:var(--soft);border-radius:var(--r);font-size:14px;line-height:1.45;text-wrap:balance}
+.p .ph .nopic{position:absolute;inset:0}
+.gal .nopic{width:100%;font-size:17px}
+@media(max-width:959px){.gal .nopic{aspect-ratio:3/2}}
 .p:focus-visible .ph img{transform:scale(1.04)}
 .p:focus-visible .ph .u{opacity:1}
 @media(hover:none){.p .ph .u{display:none}}
@@ -1218,14 +1258,14 @@ BULK_MSG = "Hello Woodkari, I want a bulk order.\nPiece:\nQuantity:\nCity: "
 BULK_PAY = ("A 50% advance starts the order. The goods go with a proper bill. The other 50% is paid after the goods reach you. "
             "For bone inlay pieces and furniture, it is paid before dispatch.")
 # Every answer repeats a line already checked on this site (ops/checks/2026-11-14-site-v2.md).
-FAQ = [("What is the minimum for a bulk order?", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes are made in larger lots; ask us."),
+FAQ = [("What is the minimum for a bulk order?", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us."),
        ("Can you put our name or logo on the pieces?", "Yes, on the wooden pieces, by laser, on 50 pieces or more of one design: a hotel name, a company logo or a couple's names."),
        ("Can you change the size?", "Made to order; sizes on request."),
        ("How long does an order take?", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you the time when you ask."),
-       ("How does payment work?", "Fewer than 25 pieces. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. 25 pieces or more of one design. " + BULK_PAY + " Payment is by UPI, card or bank transfer."),
+       ("How does payment work?", "Fewer than 25 pieces. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. 25 pieces or more of one design. " + BULK_PAY + " Payment is by UPI or card."),
        ("Can I cancel or return a piece?", "You can cancel for free until we start making. Every piece is made for you, so there are no returns for a change of mind. If a piece arrives damaged, tell us on WhatsApp within 48 hours with an uncut unboxing video, and we replace it. The full terms are on the Order terms page."),
        ("Who pays for delivery?", "Ask us on WhatsApp. Where the price includes delivery, the product page says so."),
-       ("Can I buy just one piece?", "Yes, where the product page shows a price for one piece; some boxes are sold in packs, and the product page says so. Tap \"Order on WhatsApp\" on the piece and tell us your city and PIN code; we confirm the delivery charge, the time and how to pay.")]
+       ("What is the smallest order?", "25 pieces of one design; a first order of 10 pieces of one design works. Some items have their own minimum, shown on their page. Some boxes are sold online in packs, and the product page says so. Furniture can be ordered one piece at a time.")]
 
 
 def pixel():
@@ -1283,7 +1323,7 @@ def head(title, desc, path, image):
 <meta property="og:site_name" content="Woodkari">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="{SITE}/img/{image}">
+<meta property="og:image" content="{SITE}/{"img/" + image if image else "icon-512.png"}">
 <meta name="theme-color" content="#1d4a3a">
 <link rel="preload" href="{UP}fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{UP}fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -1309,12 +1349,12 @@ def search_data():
     for k, n in DESIGNS:
         items.append({"n": n, "s": "Made to order · in bulk", "u": wa("Hello Woodkari, I am asking about: " + n + "\nQuantity: "), "i": f"{UP}img/{k}.webp"})
     for it in OW:
-        sub = rupee(it["price"]) if it["price"] and not it.get("pack") else ow_price_lines(it)[0]
+        sub = ow_price_lines(it)[0] + (", GST included" if it["code"] in DIRECT_SALE else "")
         items.append({"n": it["name"], "s": f"Design {it['code']} · mango wood, made to order · {sub}", "u": mto_page(it["code"]), "i": f"{UP}img/{ow_key(it['code'])}-600.webp"})
     for it in NB:
         items.append({"n": it["name"], "s": f"Design {it['code']} · made to order, {bx_from(it)}", "u": mto_page(it["code"]), "i": f"{UP}img/{bx_key(it["code"])}-600.webp"})
     for it in LST:
-        items.append({"n": it["name"], "s": f"Design {it['code']} · made to order, {it['price_text'].lower() if not it['price'] else it['price_text']}", "u": mto_page(it["code"]), "i": f"{UP}img/{it['pics'][0][1]}-600.webp"})
+        items.append({"n": it["name"], "s": f"Design {it['code']} · made to order, {it['price_text'].lower() if not it['price'] else it['price_text']}", "u": mto_page(it["code"]), "i": f"{UP}img/{it['pics'][0][1]}-600.webp" if it["pics"] else f"{UP}icon-96.png"})
     for gid, code, f, n in mto_items():
         items.append({"n": n, "s": f"Design {code} · made to order, " + (mto_pr(code)[0] if code in MTO_PRICE else "price on WhatsApp"), "u": mto_page(code), "i": f"{UP}img/m-{f}-600.webp"})
     items.append({"n": "Bulk and hotel orders", "s": "Trays and boxes from 25 of one design · Design picture", "u": "bulk.html", "i": f"{UP}img/room-front-600.webp"})
@@ -1375,7 +1415,7 @@ def trade_links():
 def footer():
     return f"""<footer class="ft"><div class="wrap">
 <div><a class="fl" href="./" aria-label="Woodkari home"><img src="{UP}icon-96.png" width="40" height="40" alt=""><b>Woodkari</b></a>
-<p>Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.</p>
+<p>Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; a first order of 10 pieces of one design works.</p>
 <p>GSTIN: 09ARPPU0389Q1ZI</p></div>
 <div><h3>Shop</h3><div class="fcols">{foot_cats()}<a class="l" href="designs.html">Made to order designs</a><a class="l" href="bulk.html">Bulk and hotel orders</a>{trade_links()}<a class="l" href="terms.html">Order terms</a><a class="l" href="refund-cancellation.html">Refund and cancellation</a><a class="l" href="shipping.html">Shipping and delivery</a><a class="l" href="privacy.html">Privacy policy</a><a class="l" href="about.html">About us</a><a class="l" href="contact.html">Contact us</a><a class="l" href="./#engraving">Name and logo engraving</a><a class="l" href="./#questions">Questions</a></div></div>
 <div><h3>Talk to us</h3><a class="l" href="{e(wa(HELLO))}">WhatsApp {WA_PRINTED}</a><a class="l" href="mailto:{EMAIL}">{EMAIL}</a></div>
@@ -1514,9 +1554,10 @@ def clean_card(h):
     pr = re.search(r'<p class="pr( bo)?">([^<]*WhatsApp[^<]*)</p>', h)
     if pr:
         label = "Get price on WhatsApp" if pr.group(2) == "Price on WhatsApp" else pr.group(2)  # owner D-335
-        if pr.group(2) == bulk_line("gold-flake-resin-tray"):
+        long = re.fullmatch(r"Price on WhatsApp, from 25 (pieces|sets)", pr.group(2))
+        if long:
             label = "Price on WhatsApp"  # the long line runs past the card on a phone
-            h = re.sub(r'(<p class="sh">[^<]*)</p>', r'\1 · from 25 pieces</p>', h, count=1)  # the minimum stays on the card, in a normal line
+            h = re.sub(r'(<p class="sh">[^<]*)</p>', rf'\1 · from 25 {long.group(1)}</p>', h, count=1)  # the minimum stays on the card, in a normal line
         h = h.replace(pr.group(0), f'<p class="pr ask"><span>{label}</span></p>', 1)
     return h.replace('<a class="p"', '<a class="p cc"', 1)
 
@@ -1587,14 +1628,14 @@ def page_home():
     cats = "".join(
         f'<a class="ct" href="{ss[0][1] if len(ss) == 1 else gp}.html"><img src="{UP}img/{GROUP_PIC[gp]}-600.webp" alt="" width="600" height="600" loading="lazy"><b>{e(g)}</b><span>{tot} pieces</span></a>'
         for g, gp, ss, tot in menu_tree())
-    bulk_rows = [("Minimum", "Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us"),
+    bulk_rows = [("Minimum", "Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us"),
                  ("Name or logo", "By laser, from 50 pieces of one design"),
                  ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
                  ("Payment", BULK_PAY),
                  ("Delivery", "At the buyer's cost, quoted before dispatch")]
     rows = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in bulk_rows)
     return head("Wooden & Resin Trays, Boxes in Bulk | Woodkari, India",
-                "Mango wood and resin trays and boxes from India, making since 2008. Bulk from 25 pieces, name or logo from 50, single pieces on WhatsApp.",
+                "Mango wood and resin trays and boxes from India, making since 2008. Bulk from 25 pieces, a first order from 10, name or logo from 50.",
                 "", "fluted-front.jpg") + f"""<body>
 {header('all')}
 <main id="main">
@@ -1602,7 +1643,7 @@ def page_home():
 <figure><img src="{UP}img/workshop-1-800.webp" srcset="{UP}img/workshop-1-800.webp 800w, {UP}img/workshop-1.webp 1600w" sizes="(min-width:900px) 55vw, 100vw" alt="Hands fitting a nine-compartment wooden box frame in our workshop" width="800" height="450" fetchpriority="high"><figcaption>Photo from our workshop</figcaption></figure>
 <div>
 <h1>Wooden trays, boxes and bowls, made to order.</h1>
-<p>Bulk orders from 25 pieces of one design. Your name or logo from 50. Single pieces too, on WhatsApp.</p>
+<p>Bulk orders from 25 pieces of one design. Your name or logo from 50. A first order of 10 pieces of one design works.</p>
 <div class="row"><a class="btn pri" href="designs.html">See the designs</a><a class="btn line" href="bulk.html">Bulk orders</a></div>
 </div>
 </div></section>
@@ -1613,7 +1654,7 @@ def page_home():
 </div></section>
 
 <section class="sec" id="shop"><div class="wrap">
-<div class="hdr"><div><h2>Some of our designs</h2><p>{HONEST} Prices are for one piece. Ask us about delivery, unless the product page says it is included.</p></div></div>
+<div class="hdr"><div><h2>Some of our designs</h2><p>{HONEST} Ask us about delivery, unless the product page says it is included.</p></div></div>
 <div class="grid four">
 {cards}
 </div>
@@ -1671,9 +1712,9 @@ def page_home():
 
 def page_product(p):
     if p.get("bulk_only"):
-        msg = f"Hello Woodkari, I want to order: {p['name']} ({bulk_line(p['slug']) if p['slug'] in BULK_ONLY_PRICE else 'from 25 pieces'}).\nQuantity:\nMy city and PIN code: "
+        msg = f"Hello Woodkari, I want to order: {p['name']} ({bulk_line(p['slug']) if p['slug'] in BULK_ONLY_PRICE else 'from 25 sets' if p['slug'] in SET_KEYS else 'from 25 pieces'}).\nQuantity:\nMy city and PIN code: "
         btn = "Order on WhatsApp"
-        stick_l = bulk_line(p["slug"]).replace("Price on WhatsApp, from 25 pieces", "Price on WhatsApp")  # short: the bar also holds the button
+        stick_l = re.sub(r"Price on WhatsApp, from 25 \w+", "Price on WhatsApp", bulk_line(p["slug"]))  # short: the bar also holds the button
     else:
         msg = f"Hello Woodkari, I want to order: {p['name']} ({rupee(p['price'])}).\nMy city and PIN code: "
         btn = "Order on WhatsApp"
@@ -1692,7 +1733,7 @@ def page_product(p):
                      "brand": {"@type": "Brand", "name": "Woodkari"}, **({"offers": offer} if "price" in offer else {})})
     notes = ""
     if p.get("bulk_only"):
-        notes += '<p class="note">Delivery extra.</p>'
+        notes += f'<p class="note">{moq_line(p["name"], p["slug"])}</p>\n<p class="note">Delivery extra.</p>'
     else:
         notes += '<p class="note">Ask us about delivery on WhatsApp.</p>'
     if p.get("mto"):
@@ -1753,7 +1794,7 @@ def page_design(gid, pre, title, line, items, i):
     if code in MTO_SIZES:
         fl = [("Design", code), ("Kind", title), ("Made", "On order")] + [(f"Size {sz}", rupee(pp)) for sz, pp in MTO_SIZES[code]]
     else:
-        fl = [("Design", code), ("Kind", title), ("Made", "On order"), ("Price", mto_pr(code)[0] if code in MTO_PRICE else "On WhatsApp")] + ([("Size", MTO_PRICE[code][2])] if code in MTO_PRICE else [])
+        fl = [("Design", code), ("Kind", title), ("Made", "On order"), ("Price", mto_pr(code)[0] if code in MTO_PRICE else "On WhatsApp")] + ([("Size", DESIGN_SIZE[code])] if code in DESIGN_SIZE else [])
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in fl)
     pr_txt, pr_note = mto_pr(code)
     others = [(j, x) for j, x in enumerate(items, MTO_START.get(gid, 1)) if j != i and f"{pre}-{j}" not in MTO_HOLD][:3]
@@ -1779,7 +1820,7 @@ def page_design(gid, pre, title, line, items, i):
 <div class="buy">
 <h1>{e(n)}</h1>
 <p class="pr{"" if pr_note else " bo"}">{e(pr_txt)}</p>
-<p class="note">{"Made to order. " + e(pr_note) if pr_note else "Made to order. We reply with the price on WhatsApp."}</p>
+<p class="note">{"Made to order. " + e(pr_note) if pr_note else "Made to order. We reply with the price on WhatsApp."}</p>{"" if pr_note else chr(10) + '<p class="note">' + moq_line(n) + '</p>'}
 <div class="row"><a class="btn pri wide" href="{e(wa(msg))}">{WA_ICON}{"Order on WhatsApp" if pr_note else "Ask the price on WhatsApp"}</a></div>
 <p class="lede">{e(lede)}</p>
 <ul class="facts">{facts}</ul>
@@ -1804,8 +1845,6 @@ def page_design(gid, pre, title, line, items, i):
 PAY_LINKS = {
     ("OW-37", 10, "advance"): "https://rzp.io/rzp/bYG54X9",  # ₹1,700
     ("OW-37", 10, "full"): "https://rzp.io/rzp/XVfrkW5h",     # ₹3,399
-    ("OW-36", 1, "advance"): "https://rzp.io/rzp/3rqlwpHJ",   # ₹200
-    ("OW-36", 1, "full"): "https://rzp.io/rzp/voBuglT",      # ₹1,899
     ("OW-36", 2, "advance"): "https://rzp.io/rzp/lytLmIo",   # ₹1,400
     ("OW-36", 2, "full"): "https://rzp.io/rzp/zLOHrQ3",      # ₹2,799
     ("OW-36", 4, "advance"): "https://rzp.io/rzp/8DKqjBJ",   # ₹2,350
@@ -1817,7 +1856,7 @@ PAY_LINKS = {
 # advances: D-448, Checker ops/checks/2026-11-25-advance-amounts.md (ARITHMETIC OK). The first pack is the default.
 DS_PACKS = {
     "OW-37": [(10, 3399, 1700, "Pack of 10", "about ₹340 per box")],
-    "OW-36": [(1, 1899, 200, "1 box", ""), (2, 2799, 1400, "Pack of 2", "about ₹1,400 per box"),
+    "OW-36": [(2, 2799, 1400, "Pack of 2", "about ₹1,400 per box"),
               (4, 4699, 2350, "Pack of 4", "about ₹1,175 per box"), (10, 11199, 5600, "Pack of 10", "about ₹1,120 per box")],
 }
 
@@ -1892,15 +1931,15 @@ DS_JS = ("<script>(function(){var done=0;document.addEventListener('click',funct
 # Direct-sale pages: text that is not a price (prices and advances are in DS_PACKS).
 DIRECT_SALE = {
     "OW-36": dict(msg="Hello Woodkari, I want to order the 9-compartment mango wood gift box.",
-                  adv=ADV_RULE,
-                  bulk="25 pieces or more: ₹530 per piece. Bulk: delivery extra, 50% advance.", meta="One box ₹1,899, delivery in India included.",
-                  first="Made to order. Delivery in India is included. ₹200 advance, the balance before dispatch.",
+                  adv="Advance: 50% of the pack price starts the making. Or pay the full amount now. The balance is paid before dispatch.",
+                  bulk="25 pieces or more: ₹530 per piece. Bulk: delivery extra, 50% advance.", meta="Pack of 2 ₹2,799, GST and delivery in India included.",
+                  first="Made to order. GST included, delivery in India included. ₹1,400 advance, the balance before dispatch.",
                   ask="Hello Woodkari, I have a question about the 9-compartment box"),
     "OW-37": dict(msg="Hello Woodkari, I want to order a pack of 10 of the 4-compartment mango wood box.",
                   adv="Advance ₹1,700 starts the making. The balance ₹1,699 is paid before dispatch. Or pay the full amount now.",
                   bulk="25 pieces or more: ask on WhatsApp.", meta="Pack of 10 ₹3,399, delivery in India included.",
                   wa_covers_bulk=True,
-                  first="Made to order. Delivery in India is included. ₹1,700 advance, the balance before dispatch.",
+                  first="Made to order. GST included, delivery in India included. ₹1,700 advance, the balance before dispatch.",
                   ask="Hello Woodkari, I have a question about the 4-compartment box, pack of 10"),  # with pay buttons, "Questions or 25+ pieces? Order on WhatsApp" replaces the bulk line
 }
 # lock: the OW-37 concrete line says the same numbers as DS_PACKS
@@ -1947,7 +1986,7 @@ def ow_card(it, anchor=False):
     pr = f'<p class="pr">{top}</p>'
     aid = f' id="{it["code"]}"' if anchor else ""
     return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{ow_key(it["code"])}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
-            f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · mango wood</p>{pr}</a>')
+            f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · mango wood{" · GST included" if it["code"] in DIRECT_SALE else ""}</p>{pr}</a>')
 
 
 def page_ow(it):
@@ -1964,8 +2003,8 @@ def page_ow(it):
         unpriced = code not in BULK_ONLY_PRICE
         msg = f"Hello Woodkari, I want to order design {code}: {n} ({'from 25 pieces' if unpriced else top}).\nQuantity:\nMy city and PIN code: "
         btn = stick_btn = "Order on WhatsApp"
-        stick_l = "Price on WhatsApp" if unpriced else top  # short: the bar also holds the button
-        price = f'<p class="pr">{e(top)}</p>\n<p class="note">Delivery extra.</p>'
+        stick_l = "Price on WhatsApp" if unpriced else f"{rupee(BULK_ONLY_PRICE[code])} each, 25 or more"  # short: the bar also holds the button
+        price = f'<p class="pr">{e(top)}</p>\n<p class="note">{moq_line(n, code)}</p>\n<p class="note">Delivery extra.</p>'
         meta_price = top + "."
     order_block = stick_ds = first_line = ""
     live = False
@@ -1976,17 +2015,17 @@ def page_ow(it):
         msg = ds["msg"]
         btn = stick_btn = "Order now"
         n0, p0, a0, nm0, pb0 = packs[0]
-        unit0 = nm0 + (" · " + pb0 if pb0 else "")
-        stick_l = f"{nm0} {rupee(p0)}"
+        unit0 = nm0 + (" · " + pb0 if pb0 else "") + " · GST included"
+        stick_l = f"{rupee(p0)} · GST included"
         price = ""
         wa_u = e(wa(msg))
         live = any(ds_link(code, x[0], k) for x in packs for k in ("advance", "full"))
-        notes = (f'<p class="note">Price includes delivery in India.</p>\n<p class="note">{e(ds["adv"])}</p>\n'
+        notes = (f'<p class="note">Price is GST included, with delivery in India.</p>\n<p class="note">{e(ds["adv"])}</p>\n'
                  '<p class="note">Made to order. After you pay, we message you on WhatsApp to confirm your order and the making time. You can cancel for free until we start making.</p>\n'
                  '<p class="note">The box comes empty. Dry fruit or sweets in pictures are not included. Wood colour and grain vary from piece to piece.</p>\n')
         if not live:
             # no link yet: the page as before (pack list and one "Order now" WhatsApp button)
-            lst = ('<ul class="obp">' + "".join(f"<li><b>{e(nm)}</b><span>{e(rupee(pr) + ' · ' + pb)}</span></li>" for _, pr, _, nm, pb in packs[1:]) + "</ul>\n") if len(packs) > 1 else ""
+            lst = ('<ul class="obp">' + "".join(f"<li><b>{e(nm)}</b><span>{e(rupee(pr) + ' · ' + pb + ' · GST included')}</span></li>" for _, pr, _, nm, pb in packs[1:]) + "</ul>\n") if len(packs) > 1 else ""
             order_block = f"""<div class="ob">
 <p class="pr">{e(rupee(p0))} <span>{e(unit0)}</span></p>
 {lst}{notes}<div class="row"><a class="btn pri wide" href="{wa_u}">{WA_ICON}Order now</a></div>
@@ -2001,16 +2040,16 @@ def page_ow(it):
                 def chip(x, first):
                     n, pr, ad, nm, pb = x
                     la, lf = ds_link(code, n, "advance"), ds_link(code, n, "full")
-                    data = (f' data-price="{e(rupee(pr))}" data-unit="{e(nm + (" · " + pb if pb else ""))}" data-stick="{e(nm + " " + rupee(pr))}"'
+                    data = (f' data-price="{e(rupee(pr))}" data-unit="{e(nm + (" · " + pb if pb else "") + " · GST included")}" data-stick="{e(rupee(pr) + " · GST included")}"'
                             f' data-adv-href="{e(la)}" data-adv-amt="{ad}" data-adv-txt="{e(rupee(ad))}" data-full-href="{e(lf)}" data-full-amt="{pr}" data-full-txt="{e(rupee(pr))}"')
                     return (f'<label class="chip{" on" if first else ""}"><input type="radio" name="pk" value="{n}" autocomplete="off"{" checked" if first else ""}{data}>'
-                            f'<span class="cn">{e(nm)}</span><span class="cp">{e(rupee(pr))}</span>{("<span class=" + chr(34) + "cb" + chr(34) + ">" + e(pb) + "</span>") if pb else ""}</label>')
+                            f'<span class="cn">{e(nm)}</span><span class="cp">{e(rupee(pr))}</span><span class="cb">GST included</span>{("<span class=" + chr(34) + "cb" + chr(34) + ">" + e(pb) + "</span>") if pb else ""}</label>')
                 chips = ('<fieldset class="pk-ch"><legend>Choose a pack</legend><div class="pk-g">' + "".join(chip(x, i == 0) for i, x in enumerate(packs)) + "</div></fieldset>\n")
                 def row(x):
                     n, pr, ad, nm, pb = x
                     has = ds_link(code, n, "advance") or ds_link(code, n, "full")
                     b2 = ds_btns(code, n, ad, pr) if has else f'<a class="btn line" href="{wa_u}">{WA_ICON}Order on WhatsApp</a>'
-                    return f'<li><p class="pkr"><b>{e(nm)} {e(rupee(pr))}</b>{(" <span>" + e(pb) + "</span>") if pb else ""}</p><div class="payb">{b2}</div></li>'
+                    return f'<li><p class="pkr"><b>{e(nm)} {e(rupee(pr))}</b> <span>GST included{(" · " + e(pb)) if pb else ""}</span></p><div class="payb">{b2}</div></li>'
                 rows = '<ul class="pk-rows">' + "".join(row(x) for x in packs) + "</ul>\n"
             order_block = f"""<div class="ob" data-ds="{code}">
 <p class="pr" aria-live="polite">{e(rupee(p0))} <span>{e(unit0)}</span></p>
@@ -2041,9 +2080,10 @@ def page_ow(it):
         offer["price"] = it["price"]
     elif code in BULK_ONLY_PRICE:
         offer["price"] = BULK_ONLY_PRICE[code]
+        offer["eligibleQuantity"] = {"@type": "QuantitativeValue", "minValue": 25, "unitText": "pieces"}
     if it.get("pack"):  # the price is for the whole pack: say so in the offer and in the schema name, so it is never read as a single-piece price
         offer["name"] = f"Pack of {it['pack']}"
-        offer["description"] = f"Price is for a pack of {it['pack']} pieces, delivery in India included."
+        offer["description"] = f"Price is for a pack of {it['pack']} pieces, GST and delivery in India included."
         offer["eligibleQuantity"] = {"@type": "QuantitativeValue", "value": it["pack"], "unitText": "pieces"}
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n + (f", pack of {it['pack']}" if it.get("pack") else ""), "sku": code,
                      "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{lede} {OW_MATERIAL if ow_wood(it) == "acacia" else OW_MATERIAL_MANGO}", "material": "Mango wood",
@@ -2085,7 +2125,8 @@ def page_ow(it):
 def lst_card(it, anchor=False):
     aid = f' id="{it["code"]}"' if anchor else ""
     pr = e(it["price_text"])
-    return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph"><img src="{UP}img/{it["pics"][0][1]}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy"><span class="tag">Made to order</span></div>'
+    pic = f'<img src="{UP}img/{it["pics"][0][1]}-600.webp" alt="{e(it["name"])}, design picture" width="600" height="600" loading="lazy">' if it["pics"] else NOPIC
+    return (f'<a class="p"{aid} href="{mto_page(it["code"])}"><div class="ph">{pic}<span class="tag">Made to order</span></div>'
             f'<h3>{e(it["name"])}</h3><p class="sh">Design {it["code"]} · made on order</p><p class="pr">{pr}</p></a>')
 
 
@@ -2106,24 +2147,24 @@ def page_lst(it):
     btn = "Ask the price on WhatsApp" if ask else "Order on WhatsApp"
     figs = "".join(
         f'<figure><img src="{UP}img/{k}.webp" alt="{e(n)}{LST_VIEWS.get(x, "")}, design picture" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
-        for j, (x, k, _) in enumerate(it["pics"]))
+        for j, (x, k, _) in enumerate(it["pics"])) or f"<figure>{NOPIC}</figure>"
     facts = "".join(f"<li><b>{e(a)}</b><span>{e(b)}</span></li>" for a, b in
                     [("Design", code), ("Material", it["material"]), ("Size", it["size"]), ("Minimum order", it["moq"]), ("Made", "On order")])
-    more = "\n".join(clean_card(lst_card(x)) for x in [y for y in LST if y["cat"] == it["cat"] and y["code"] != code][:3])
+    more = "\n".join(clean_card(lst_card(x)) for x in sorted([y for y in LST if y["cat"] == it["cat"] and y["code"] != code], key=lambda y: not y["pics"])[:3])
     gid = lst_gid(it["cat"])
     offer = {"@type": "Offer", "priceCurrency": "INR", "availability": "https://schema.org/MadeToOrder"}
     if it["price"]:
         offer["price"] = it["price"]
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code,
-                     "image": f"{SITE}/img/{keys[0]}.webp", "description": f"{it['what']} Material: {it['material']}.", "material": it["material"],
+                     **({"image": f"{SITE}/img/{keys[0]}.webp"} if keys else {}), "description": f"{it['what']} Material: {it['material']}.", "material": it["material"],
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
     return head(fit_title(n, code), fit(f"{n}. Design {code}. {it['material']}. Made to order. {meta_price}", f"{n}. Made to order. {meta_price}", f"{n}. Made to order."),
-                mto_page(code), f"{keys[0]}-600.webp") + f"""<body class="has-stick">
+                mto_page(code), f"{keys[0]}-600.webp" if keys else "") + f"""<body class="has-stick">
 {header('mto')}
 <main id="main"><div class="wrap">
 <p class="crumb"><a href="designs.html">Made to order</a> / <a href="designs.html#g-{gid}">{e(it["cat"])}</a> / {code}</p>
 <div class="pd">
-{gallery(keys, figs)}
+{gallery(keys or [""], figs)}
 <div class="buy">
 <h1>{e(n)}</h1>
 {price}
@@ -2189,6 +2230,7 @@ def page_designs():
         if not its:
             continue
         n = len(its)
+        its = pictured_first(its, lambda c: c[1])
         chips += f'<a href="#c-{gp}">{e(g)}<span>{n}</span></a>'
         more = more_btn(n, GROUP_NOUN[gp]) if n > 8 else ""
         groups.append(f'<section class="sec mto c8" id="c-{gp}"{" data-more=8" if n > 8 else ""}><div class="wrap">{"".join(anchors.get(gp, []))}\n<div class="hdr"><div><h2>{e(g)}</h2></div></div>\n<div class="grid four">{"".join(h for _, h in its)}</div>{more}\n</div></section>')
@@ -2253,14 +2295,14 @@ def cat_trail(slug):
 
 def cat_page(slug, title, subs, group=None):
     """one category page. subs = the type pages whose pieces it lists. group = (group name, group page, [(type name, page, count)]) for the chips"""
-    cards = [(k, n, h) for k, n, sp, h in CARDS if sp in subs]
+    cards = pictured_first([(k, n, h) for k, n, sp, h in CARDS if sp in subs], lambda c: c[2])
     chips = ""
     gname, gp, ss, tot = group
     if len(ss) > 1:
         chips = '<nav class="chips" aria-label="Kinds of ' + e(gname.lower()) + '">' + f'<a href="{gp}.html"{" aria-current=true" if slug == gp else ""}>All<span>{tot}</span></a>' + "".join(
             f'<a href="{p}.html"{" aria-current=true" if slug == p else ""}>{e(n)}<span>{c}</span></a>' for n, p, c in ss) + "</nav>"
     first_img = re.search(r'img/([A-Za-z0-9_.-]+?)-?6?0?0?\.webp', cards[0][2])
-    og = (first_img.group(1) if first_img else "m-og") + ".webp"
+    og = first_img.group(1) + ".webp" if first_img else ""
     crumb = f'<a href="./">Home</a> / ' + (f'<a href="{gp}.html">{e(gname)}</a> / ' if slug != gp and len(ss) > 1 else "") + e(title)
     n = len(cards)
     seo = CAT_SEO.get(slug, title)
@@ -2278,7 +2320,7 @@ def cat_page(slug, title, subs, group=None):
 <section><div class="wrap mh">
 <p class="crumb" style="padding-top:0">{crumb}</p>
 <h1>{e(h1)}</h1>
-<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} Prices are for one piece. Ask us about delivery, unless the product page says it is included.</p>
+<p>{e(lead)}{n} {"piece" if n == 1 else "pieces"}. {HONEST} Ask us about delivery, unless the product page says it is included.</p>
 {chips}
 </div></section>
 <section class="sec cat c24" id="list"{" data-more=24" if n > 24 else ""}><div class="wrap">
@@ -2312,12 +2354,16 @@ def category_pages():
 
 
 TERMS_SINGLE = [
-    "Every piece is made to order. We start making it once you have ordered and paid, by UPI, card or bank transfer. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance, and the rest before dispatch. We tell you the making time on WhatsApp.",
+    "Every piece is made to order. We start making it once you have ordered and paid, by UPI or card. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance, and the rest before dispatch. We tell you the making time on WhatsApp.",
     "You can cancel for free until we start making. Once making has started, the order cannot be cancelled.",
     "Each piece is made for you, so we do not take returns for a change of mind.",
     "If a piece arrives damaged or is not what you ordered, tell us on WhatsApp within 48 hours of delivery, with an uncut unboxing video and photos. We replace it, or return your money if we cannot replace it. We pay the shipping for this.",
     "Handmade pieces differ a little: wood grain and colour change from piece to piece. This is not a defect.",
     "Ask us about delivery on WhatsApp. Where the price includes delivery, the product page says so.",
+]
+TERMS_FIRST = [  # D-1050 (owner, 25 Dec); no day count for the balance
+    "A first order may be 10 pieces of one design.",
+    "On an order of 10 to 24 pieces, you pay the courier. Where a pack is sold online with delivery included, its page still applies.",
 ]
 TERMS_BULK = [
     BULK_PAY,
@@ -2332,14 +2378,16 @@ def page_terms():
     """Order terms (owner 18 Nov: "dekho baaki log kya karte hain"; research in agency-research businesses/woodkari/site/order_terms_research_18nov.md)."""
     li = lambda xs: "".join(f"<li>{e(x)}</li>" for x in xs)
     return head("Order Terms | Woodkari, India",
-                "How ordering works at Woodkari: payment, cancellation, damage and delivery, for single pieces and for bulk orders.",
+                "How ordering works at Woodkari: payment, cancellation, damage and delivery, for first orders and bulk orders.",
                 "terms.html", "room-front.jpg") + f"""<body>
 {header('terms')}
 <main id="main">
 <section class="sec"><div class="wrap terms">
 <h1>Order terms</h1>
 <p>Short and simple. If anything is unclear, ask us on WhatsApp.</p>
-<h2>Single pieces</h2>
+<h2>First orders</h2>
+<ol>{li(TERMS_FIRST)}</ol>
+<h2>Orders under 25 pieces</h2>
 <ol>{li(TERMS_SINGLE)}</ol>
 <h2>Bulk orders, 25 pieces or more of one design</h2>
 <ol>{li(TERMS_BULK)}</ol>
@@ -2375,16 +2423,16 @@ def page_privacy():
 
 
 def page_refund():
-    return policy_page("Refund and Cancellation | Woodkari, India", "How cancellation, returns and damage claims work at Woodkari, for single pieces and bulk orders.", "refund-cancellation.html",
+    return policy_page("Refund and Cancellation | Woodkari, India", "How cancellation, returns and damage claims work at Woodkari, for small and bulk orders.", "refund-cancellation.html",
         "Refund and cancellation", "Short and simple. The full order terms are on the Order terms page.",
-        [("Single pieces", [TERMS_SINGLE[1], TERMS_SINGLE[2], TERMS_SINGLE[3]]),
+        [("Orders under 25 pieces", [TERMS_SINGLE[1], TERMS_SINGLE[2], TERMS_SINGLE[3]]),
          ("Bulk orders, 25 pieces or more of one design", [TERMS_BULK[1], TERMS_BULK[2]])])
 
 
 def page_shipping():
-    return policy_page("Shipping and Delivery | Woodkari, India", "How delivery works at Woodkari: single pieces and bulk orders.", "shipping.html",
+    return policy_page("Shipping and Delivery | Woodkari, India", "How delivery works at Woodkari: small and bulk orders.", "shipping.html",
         "Shipping and delivery", "Every piece is made to order. We tell you the making time on WhatsApp.",
-        [("Single pieces", ["For products sold with a price that includes delivery (a single box or a pack), the price shown includes delivery in India.", TERMS_SINGLE[5], TERMS_SINGLE[3]]),
+        [("Orders under 25 pieces", ["For products sold with a price that includes delivery (a pack), the price shown includes delivery in India.", TERMS_SINGLE[5], TERMS_SINGLE[3]]),
          ("Bulk orders, 25 pieces or more of one design", [TERMS_BULK[0], TERMS_BULK[3], TERMS_BULK[2]])])
 
 
@@ -2398,7 +2446,7 @@ def page_about():
     return policy_page("About Woodkari | India", "Woodkari Exports makes wooden and resin trays and boxes in India.", "about.html",
         "About Woodkari", "Woodkari Exports is a maker of wooden and resin trays and boxes in India.",
         [("What we make", "We make wooden trays and boxes. We cut the wood on a CNC router, engrave by laser and finish the wooden pieces by hand. Our resin trays are made with other makers near our workshop."),
-         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. Single pieces are welcome too. Orders start on WhatsApp or by email.")], trust=True)
+         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. A first order of 10 pieces of one design works. Orders start on WhatsApp or by email.")], trust=True)
 
 
 def page_bulk():
@@ -2429,7 +2477,7 @@ def page_bulk():
 <div>
 <h2>Terms</h2>
 <ul class="facts" style="margin-top:26px">
-<li><b>Minimum</b><span>Trays and boxes: 25 pieces of one design. Small pieces such as coasters and tissue boxes: larger lots, ask us</span></li>
+<li><b>Minimum</b><span>Most designs: 25 pieces of one design; some have a different minimum, shown on their design page or ask us</span></li>
 <li><b>Size</b><span>Made to order; sizes on request</span></li>
 <li><b>Name or logo</b><span>By laser, from 50 pieces of one design</span></li>
 <li><b>Making time</b><span>Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you</span></li>
@@ -2577,12 +2625,13 @@ def page_trade(t):
     mine = [(k, h) for k, n, sp, h in CARDS if sp in t.get("subs", ())]
     total = len(mine)
     # pictures: only UZ maker's own photos (D-758, "only OUR pictures"); other design pictures and the four resin tray photos stay off these pages (D-404, D-811)
-    pick = [h for k, h in mine if k.startswith("UZ-")]
+    pick = [h for k, h in mine if k.startswith("UZ-") and k not in PIC_OFF]
     cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", h, flags=re.S) for h in pick[:8]]  # no prices on trade pages
     sizes = trade_sizes(t.get("subs", ()))
     # one line per design, the whole row a link (44 px+ tap area); a long name would not fit the narrow label column of .facts on a phone
     if t.get("picks"):  # pages of one kind (23 Dec): a hand-picked list of designs and sizes in place of a whole type page
         cards = [re.sub(r'<p class="pr[^"]*">.*?</p>', "", CARD_BY[c][2], flags=re.S) for c in t["picks"]]
+        cards = pictured_first(cards)
         by = {x["code"]: x for x in OW + LST}
         sizes = [(x[0], x[1], x[2], mto_page(x[3])) if isinstance(x, tuple) else
                  (by[x]["name"], by[x]["size"], by[x].get("material") or "Mango wood", mto_page(x)) for x in t["sizes"]]
@@ -2698,7 +2747,7 @@ def llms_txt():
              ("Making time", "Wooden pieces: about 20 days for 25 to 50 pieces and 20 to 30 days for 100. Resin pieces: we tell you"),
              ("Payment", BULK_PAY), ("Delivery", "At the buyer's cost, quoted before dispatch")]
     L = ["# Woodkari Exports", "",
-         "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; single pieces on WhatsApp.", "",
+         "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; a first order of 10 pieces of one design works.", "",
          "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
          "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
          'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
@@ -2706,10 +2755,10 @@ def llms_txt():
          f"- WhatsApp: {WA_PRINTED} ({wa(HELLO).split('?')[0]})", f"- Email: {EMAIL}",
          "- How an order starts: send the piece and the number, on WhatsApp or by mail, with your city.", "",
          "## Main pages", "",
-         f"- [Home and shop]({SITE}/): trays and boxes, mango wood from our workshop, and resin trays made to order. Prices are for one piece. Ask us about delivery, unless the product page says it is included.",
+         f"- [Home and shop]({SITE}/): trays and boxes, mango wood from our workshop, and resin trays made to order. Ask us about delivery, unless the product page says it is included.",
          f"- [Bulk and hotel orders]({SITE}/bulk.html): bulk orders from 25 pieces, for hotels, gifting companies, shops and importers.",
          *[f"- [{t['h1'].rstrip('.')}]({SITE}/{t['slug']}.html): {t['kind']} made to order, for shops, hotels, gifting companies and importers." for t in TRADE],
-         f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece. {DESIGNS_PRICE_LINE}", "",
+         f"- [Made to order designs]({SITE}/designs.html): {ALL_N} more designs. Every picture there is a design picture, made to show the piece; some designs have no picture yet. {DESIGNS_PRICE_LINE}", "",
          "## Pieces", ""]
     L += [f"- [{p['name']}]({SITE}/{p['slug']}.html): {p['short']}; {price(p)}" for p in PRODUCTS]
     L += ["", "## Made to order designs, by kind", "",
@@ -2897,6 +2946,9 @@ def main():
     for name in orphan_pages(OUT, pages):
         print("OLD PAGE -> redirect to designs.html:", name)
         w(name, redirect_page("designs.html"))
+    back = [f for c in PIC_OFF for f in glob.glob(os.path.join(ROOT, "img", f"m-{c.lower()}-*"))]
+    if back:
+        sys.exit("TAKEN-DOWN PICTURE IS IN img/: " + ", ".join(sorted(back)[:10]))
     check_prices()
     check_materials()
     lst_images()  # before the photo check: a new web copy must exist to be compared with its passed sha1

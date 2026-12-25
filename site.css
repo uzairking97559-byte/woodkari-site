@@ -142,6 +142,10 @@ body:has(dialog[open]){overflow:hidden}
 .p .ph{position:relative;aspect-ratio:1/1;overflow:hidden;background:var(--stone);border-radius:var(--r)}
 .p .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s,transform .2s var(--ease)}
 .p .ph .u{opacity:0}
+.nopic{display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:1/1;padding:14px;background:var(--stone);color:var(--soft);border-radius:var(--r);font-size:14px;line-height:1.45;text-wrap:balance}
+.p .ph .nopic{position:absolute;inset:0}
+.gal .nopic{width:100%;font-size:17px}
+@media(max-width:959px){.gal .nopic{aspect-ratio:3/2}}
 .p:focus-visible .ph img{transform:scale(1.04)}
 .p:focus-visible .ph .u{opacity:1}
 @media(hover:none){.p .ph .u{display:none}}

@@ -1265,7 +1265,7 @@ FAQ = [("What is the minimum for a bulk order?", "Most designs: 25 pieces of one
        ("How does payment work?", "Fewer than 25 pieces. " + ADV_RULE + " For a piece above ₹10,000, such as furniture, a 50% advance. 25 pieces or more of one design. " + BULK_PAY + " Payment is by UPI or card."),
        ("Can I cancel or return a piece?", "You can cancel for free until we start making. Every piece is made for you, so there are no returns for a change of mind. If a piece arrives damaged, tell us on WhatsApp within 48 hours with an uncut unboxing video, and we replace it. The full terms are on the Order terms page."),
        ("Who pays for delivery?", "Ask us on WhatsApp. Where the price includes delivery, the product page says so."),
-       ("What is the smallest order?", "25 pieces of one design; a first order of 10 pieces of one design works. Some items have their own minimum, shown on their page. Some boxes are sold online in packs, and the product page says so. Furniture can be ordered one piece at a time.")]
+       ("What is the smallest order?", "25 pieces of one design; a first order of 10 pieces of one design works. Some items have their own minimum, shown on their page. Some boxes are sold online in packs, and the product page says so. For furniture, ask us on WhatsApp.")]
 
 
 def pixel():
@@ -2363,7 +2363,7 @@ TERMS_SINGLE = [
 ]
 TERMS_FIRST = [  # D-1050 (owner, 25 Dec); no day count for the balance
     "A first order may be 10 pieces of one design.",
-    "On an order of 10 to 24 pieces, you pay the courier. Where a pack is sold online with delivery included, its page still applies.",
+    "On a first order of 10 to 24 pieces of a design, you pay the courier. Where a pack is sold online with delivery included, its page still applies.",
 ]
 TERMS_BULK = [
     BULK_PAY,

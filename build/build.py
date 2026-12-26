@@ -158,7 +158,7 @@ MTO = [
         ("resin-tableware-5", "Bowls and vase, teal"), ("resin-tableware-6", "Bowls, platter and servers, blue marble look")]),
     ("boards", "WB", "Wooden boards", "Chopping and serving boards, engraved by laser or with a resin pour.", [
         ("wooden-chopping-board-1", "Board, engraved sprig"), ("wooden-chopping-board-2", "Dark board, engraved flowers"),
-        ("wooden-chopping-board-3", "Board with white resin pour and two spatulas"), ("wooden-chopping-board-4", "Board, engraved lotus"),
+        ("wooden-chopping-board-3", "Board with white resin pour, 2 wooden spatulas"), ("wooden-chopping-board-4", "Board, engraved lotus"),
         ("wooden-chopping-board-5", "Board, engraved leaf branch"), ("wooden-chopping-board-6", "Slim board, engraved herb"),
         ("wooden-chopping-board-7", "Board with pink resin pour")]),
     ("candles", "CS", "Candle stands", "Wooden tealight holders and candle stands.", [
@@ -185,7 +185,7 @@ MTO_START = {"tables": 38}
 # approved text of a design, used as the page text instead of "Design <code>. <group line>"
 MTO_TEXT = {
     "RB-4": "Design RB-4. Salad bowl with two servers, three small bowls and a cake stand, in resin. The slab in the picture is for display, not included.",
-    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips set in the handle tip.",
+    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two wooden spatulas, with small chips set in the handle tip.",
     "OW-38": "Round drum coffee table with a sunburst pattern on top and stripes down the side. Bone inlay, black and white. Two sizes: 36 in across × 16 in high, or 30 in across × 16 in high. Made to order in India.",
     "OW-40": "Eight-sided coffee table with a pattern of nested lines on the top and sides. Bone inlay, black and white. 40 in across, 17 in high. Made to order in India.",
     "OW-41": "Small round stool or side table with a honeycomb pattern all over. Bone inlay, black and white. 16 in across, 18 in high. Made to order in India.",
@@ -231,7 +231,7 @@ MTO_PRICE = {
     'WB-5': (499, 'Ask us about delivery.', 'About board 14 × 9 in, engraved'),
     'WB-6': (499, 'Ask us about delivery.', 'About board 14 × 9 in, engraved'),
     'WB-7': (1499, 'Ask us about delivery.', 'About board 14 × 9 in with pink resin pour'),
-    'WB-3': (1899, 'Ask us about delivery.', 'About board 14 × 9 in with white resin pour + 2 spatulas'),
+    'WB-3': (1899, 'Ask us about delivery.', 'About board 14 × 9 in with white resin pour + 2 wooden spatulas'),
     'CS-2': (999, 'Ask us about delivery.', 'About set of 3 holders 6-10 in'),
     'CS-3': (999, 'Ask us about delivery.', 'About set of 3 holders 6-10 in'),
     'CS-1': (699, 'Ask us about delivery.', 'About 7 hexagon blocks 3 in'),
@@ -1948,10 +1948,16 @@ def page_home():
 """
 
 
+ASK_PRICE_PAGES = {"red-chevron-tray"}
+
+
 def page_product(p):
     if p.get("bulk_only"):
         msg = f"Hello Woodkari, I want to order: {p['name']} ({bulk_line(p['slug']) if p['slug'] in BULK_ONLY_PRICE else 'from 25 sets' if p['slug'] in SET_KEYS else 'from 25 pieces'}).\nQuantity:\nMy city and PIN code: "
         btn = "Order on WhatsApp"
+        if p["slug"] in ASK_PRICE_PAGES:  # no price on the page: ask for it, do not order (26 Dec check)
+            msg = msg.replace("I want to order: ", "I want a price for: ")
+            btn = "Ask the price on WhatsApp"
         stick_l = re.sub(r"Price on WhatsApp, from 25 \w+", "Price on WhatsApp", bulk_line(p["slug"]))  # short: the bar also holds the button
     else:
         msg = f"Hello Woodkari, I want to order: {p['name']} ({rupee(p['price'])}).\nMy city and PIN code: "
@@ -1980,7 +1986,7 @@ def page_product(p):
     ogimg = {"fluted-box-tray": "fluted-front.jpg", "room-tray": "room-front.jpg"}.get(p["slug"], p["imgs"][0][0] + ".webp")
     bulk_l = "" if p.get("bulk_only") else '<a class="lnk more-l" href="bulk.html">Need 25 or more? Bulk orders' + ARROW + '</a>'
     pr = "" if p.get("bulk_only") else (f" {rupee(p['price'])} / {p['unit']}." if p.get('unit') else f" One piece {rupee(p['price'])}.")
-    desc = fit(f"{p['desc']}{pr} Order on WhatsApp.", f"{p['desc']}{pr}")
+    desc = fit(f"{p['desc']}{pr} {btn}.", f"{p['desc']}{pr}")
     return head(p["title"], desc, p["slug"] + ".html", ogimg) + f"""<body class="has-stick">
 {header(p['cat'])}
 <main id="main"><div class="wrap">
@@ -2394,9 +2400,10 @@ def page_lst(it):
     if it["price"]:
         offer["price"] = it["price"]
     ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": n, "sku": code,
-                     **({"image": f"{SITE}/img/{keys[0]}.webp"} if keys else {}), "description": f"{it['what']} Material: {it['material']}.", "material": it["material"],
+                     **({"image": f"{SITE}/img/{keys[0]}.webp"} if keys else {}), "description": f"{it['what']} Material: {it['material']}.", **({} if it["material"].startswith("Not fixed yet") else {"material": it["material"]}),
                      "brand": {"@type": "Brand", "name": "Woodkari"}, "offers": offer})
-    return head(fit_title(n, code), fit(f"{n}. Design {code}. {it['material']}. Made to order. {meta_price}", f"{n}. Design {code}. Made to order. {meta_price}", f"{n}. Made to order. {meta_price}", f"{n}. Made to order."),
+    meta_mat = "Material to be confirmed with your quote" if it["material"].startswith("Not fixed yet") else it["material"]
+    return head(fit_title(n, code), fit(f"{n}. Design {code}. {meta_mat}. Made to order. {meta_price}", f"{n}. Design {code}. Made to order. {meta_price}", f"{n}. Made to order. {meta_price}", f"{n}. Made to order."),
                 mto_page(code), f"{keys[0]}-600.webp" if keys else "") + f"""<body class="has-stick">
 {header('mto')}
 <main id="main"><div class="wrap">

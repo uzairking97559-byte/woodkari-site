@@ -77,6 +77,17 @@
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
 
+  /* a card's "Price on WhatsApp" button opens WhatsApp with that design; the rest of the card still opens its page */
+  $$('a.p .pr.ask').forEach(function(b){var a=b.closest('a.p'),h=$('h3',a);if(!h)return;
+    var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(a.getAttribute('href')||''),name=h.textContent.trim();
+    var what=m?'design '+m[1].toUpperCase()+': '+name:name;
+    b.setAttribute('role','link');b.setAttribute('tabindex','0');b.setAttribute('aria-label','Ask the price of '+what+' on WhatsApp');
+    function go(ev){ev.preventDefault();ev.stopPropagation();
+      var w=d.createElement('a');w.href='https://wa.me/916397121223?text='+encodeURIComponent('Hello Woodkari, please send me the price of '+what+'.\nQuantity:\nMy city and PIN code: ');
+      w.hidden=true;d.body.appendChild(w);w.click();w.parentNode.removeChild(w)} /* a real link, so the click is counted like any WhatsApp link */
+    b.addEventListener('click',go);
+    b.addEventListener('keydown',function(ev){if(ev.key==='Enter')go(ev)})});
+
   /* My list: shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
   (function(){
     var KEY='wk_list',MAX=40,DEF=25,MINS={"OW-16":[25,"sets"],"OW-25":[25,"sets"],"PX-03":[25,"sets"],"BS-1":[25,"sets"],"BS-2":[25,"sets"],"BS-3":[25,"sets"],"BS-4":[25,"sets"],"BS-5":[25,"sets"],"BS-6":[25,"sets"],"BS-7":[25,"sets"],"CS-1":[25,"sets"],"NP-04":[500,"sets"],"NP-06":[12,"sets"],"NP-08":[25,"sets"],"NP-09":[25,"sets"],"NP-10":[25,"sets"],"NP-11":[500,"pieces"],"NP-12":[500,"pieces"],"N100-024":[25,"sets"],"N100-026":[25,"sets"],"N100-033":[25,"sets"],"N100-041":[25,"sets"],"N100-049":[25,"sets"],"N100-054":[25,"sets"],"N100-055":[25,"sets"],"N100-057":[25,"sets"],"N100-058":[25,"sets"],"N100-060":[25,"sets"],"N100-061":[25,"sets"],"N100-093":[25,"sets"],"N100-097":[25,"sets"],"NP-03":[500,"sets"],"NP-35":[25,"sets"],"SB-011":[25,"sets"],"SB-067":[25,"sets"],"SB-084":[25,"sets"],"SB-091":[25,"sets"],"SB-096":[25,"sets"],"SB-109":[25,"sets"],"SB-110":[25,"sets"],"SB-111":[25,"sets"],"DR-18":[25,"sets"],"DR-23":[25,"sets"],"DR-37":[25,"sets"],"DR-39":[25,"sets"],"UZ-005":[25,"sets"],"UZ-008":[25,"sets"],"UZ-009":[25,"sets"],"UZ-014":[25,"sets"],"UZ-024":[25,"sets"],"UZ-029":[25,"sets"],"UZ-035":[25,"sets"],"UZ-041":[25,"sets"],"UZ-046":[25,"sets"],"UZ-065":[25,"sets"],"UZ-071":[25,"sets"],"UZ-075":[25,"sets"],"UZ-079":[25,"sets"],"UZ-081":[25,"sets"],"UZ-092":[25,"sets"],"UZ-094":[25,"sets"],"UZ-097":[25,"sets"],"UZ-098":[25,"sets"],"UZ-106":[25,"sets"],"UZ-111":[25,"sets"],"UZ-115":[25,"sets"],"UZ-122":[25,"sets"],"UZ-126":[25,"sets"],"UZ-128":[25,"sets"],"UZ-132":[25,"sets"],"UZ-136":[25,"sets"],"UZ-140":[25,"sets"],"UZ-142":[25,"sets"],"UZ-153":[25,"sets"],"IC-1":[1,"pieces"],"IC-2":[1,"pieces"],"IC-3":[1,"pieces"],"IC-4":[1,"pieces"],"IC-5":[1,"pieces"],"IC-6":[1,"pieces"],"IC-7":[1,"pieces"],"OW-38":[1,"pieces"],"OW-39":[1,"pieces"],"OW-40":[1,"pieces"],"OW-41":[1,"pieces"],"OW-42":[1,"pieces"],"OW-43":[1,"pieces"]},store; /* MINS: designs whose page states another minimum or counts sets */

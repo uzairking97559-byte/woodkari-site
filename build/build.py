@@ -638,7 +638,8 @@ def page_bx(it):
     priced = all(p for _, p in it["sizes"])
     sizes_txt = ", ".join(f"{a} {rupee(b)}" if priced else a for a, b in it["sizes"])
     btn = "Order on WhatsApp" if priced else "Ask the price on WhatsApp"
-    msg = f"Hello Woodkari, I want to order design {code}: {n}.\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
+    start = f"I want to order design {code}: {n}." if priced else f"please send me the price of design {code}: {n}."
+    msg = f"Hello Woodkari, {start}\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
     keys = [bx_key(code, x) for x, _ in it["pics"]]
     figs = "".join(
         f'<figure><img src="{UP}img/{k}.webp" alt="{e(v)}" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
@@ -973,7 +974,7 @@ body:has(dialog[open]){overflow:hidden}
 .p.cc .sh{font-size:12.5px;line-height:1.4;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p.cc .sh{margin-bottom:10px}
 .p.cc .pr{margin:auto 0 0;min-height:32px;display:flex;align-items:center;font-size:17px}
-.p.cc .pr.ask{align-self:flex-start;max-width:100%;height:32px;padding:0 10px;border:1px solid var(--green);border-radius:var(--r);font:600 12.5px/1 var(--sans);letter-spacing:0;color:var(--green);white-space:nowrap;box-sizing:border-box}
+.p.cc .pr.ask{cursor:pointer;align-self:flex-start;max-width:100%;height:32px;padding:0 10px;border:1px solid var(--green);border-radius:var(--r);font:600 12.5px/1 var(--sans);letter-spacing:0;color:var(--green);white-space:nowrap;box-sizing:border-box}
 .p.cc .pr.ask span{font:inherit;color:inherit}
 .p.cc .pr:not(.ask) span{margin-left:.3em}
 .p.cc .pr.ask svg{flex:none}
@@ -1353,6 +1354,17 @@ JS = r"""
     var tk;g.addEventListener('scroll',function(){clearTimeout(tk);tk=setTimeout(function(){if(Date.now()<lock)return;mark(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},80)},{passive:true});
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
+
+  /* a card's "Price on WhatsApp" button opens WhatsApp with that design; the rest of the card still opens its page */
+  $$('a.p .pr.ask').forEach(function(b){var a=b.closest('a.p'),h=$('h3',a);if(!h)return;
+    var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(a.getAttribute('href')||''),name=h.textContent.trim();
+    var what=m?'design '+m[1].toUpperCase()+': '+name:name;
+    b.setAttribute('role','link');b.setAttribute('tabindex','0');b.setAttribute('aria-label','Ask the price of '+what+' on WhatsApp');
+    function go(ev){ev.preventDefault();ev.stopPropagation();
+      var w=d.createElement('a');w.href='https://wa.me/__WA__?text='+encodeURIComponent('Hello Woodkari, please send me the price of '+what+'.\nQuantity:\nMy city and PIN code: ');
+      w.hidden=true;d.body.appendChild(w);w.click();w.parentNode.removeChild(w)} /* a real link, so the click is counted like any WhatsApp link */
+    b.addEventListener('click',go);
+    b.addEventListener('keydown',function(ev){if(ev.key==='Enter')go(ev)})});
 
   /* My list: shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
   (function(){
@@ -1877,7 +1889,7 @@ def page_home():
 <section class="sec" id="bulk"><div class="wrap split" style="align-items:start">
 <div>
 <h2>For hotels, shops and gifting.</h2>
-<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
+<p class="lead">Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
 <div class="row"><a class="btn pri" href="{e(wa(BULK_MSG))}">{WA_ICON}Discuss your order</a></div>
 <p><a class="lnk" href="bulk.html">Bulk orders in detail</a></p>
 </div>
@@ -2400,7 +2412,8 @@ def page_lst(it):
 
 # nouns for the "Show all N ..." buttons
 GROUP_NOUN = {"trays": "trays", "tableware": "tableware pieces", "home-decor": "home decor pieces", "boxes": "boxes", "furniture": "furniture pieces", "bathroom": "bathroom pieces"}
-DESIGNS_PRICE_LINE = "Some designs show a price. For the others, ask us on WhatsApp with the design number."
+DESIGNS_PRICE_LINE = ("Bulk orders from 25 pieces of one design; a first order of 10 pieces works. Some items have their own minimum, shown on their page. "
+                      "Some designs show a price. For the others, tap Add to list and send us the list on WhatsApp. We reply with the rate.")
 
 
 def more_btn(n, noun):
@@ -2448,6 +2461,7 @@ def page_designs():
         chips += f'<a href="#c-{gp}">{e(g)}<span>{n}</span></a>'
         more = more_btn(n, GROUP_NOUN[gp]) if n > 8 else ""
         groups.append(f'<section class="sec mto c8" id="c-{gp}"{" data-more=8" if n > 8 else ""}><div class="wrap">{"".join(anchors.get(gp, []))}\n<div class="hdr"><div><h2>{e(g)}</h2></div></div>\n<div class="grid four">{"".join(h for _, h in its)}</div>{more}\n</div></section>')
+    resin_names = ", ".join(f'<a href="{p["slug"]}.html">{e(p["name"])}</a>' for p in PRODUCTS if p["cat"] == "resin")
     return head("Made to Order Trays, Bowls, Boards, Candle Stands | Woodkari",
                 f"{ALL_N} designs made on order: mango wood trays, painted trays and bowls, resin bathroom sets and tableware, wooden boards, candle stands and inlay chests.",
                 "designs.html", "m-og.jpg") + f"""<body>
@@ -2456,6 +2470,7 @@ def page_designs():
 <section><div class="wrap mh">
 <h1>Made on order.</h1>
 <p>{ALL_N} designs. {HONEST} {DESIGNS_PRICE_LINE}</p>
+<p><a href="resin-trays.html">Resin trays</a>: {resin_names}.</p>
 <nav class="chips" aria-label="Kinds of pieces">{chips}</nav>
 </div></section>
 {chr(10).join(groups)}
@@ -2660,7 +2675,7 @@ def page_about():
     return policy_page("About Woodkari | India", "Woodkari Exports makes wooden and resin trays and boxes in India.", "about.html",
         "About Woodkari", "Woodkari Exports is a maker of wooden and resin trays and boxes in India.",
         [("What we make", "We make wooden trays and boxes. We cut the wood on a CNC router, engrave by laser and finish the wooden pieces by hand. Our resin trays are made with other makers near our workshop."),
-         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. A first order of 10 pieces of one design works. Orders start on WhatsApp or by email.")], trust=True)
+         ("Who we make for", "We take bulk orders from hotels, gifting companies and shops. A first order of 10 pieces of one design works. Orders start on WhatsApp or by email.")], trust=True)
 
 
 def page_bulk():
@@ -2673,7 +2688,7 @@ def page_bulk():
 <section><div class="wrap bh">
 <div>
 <h1>Bulk orders, from 25 pieces.</h1>
-<p>Bulk is most of our work. We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
+<p>We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}?subject=Bulk%20order">{MAIL}Email us</a></div>
 </div>
 <div class="fig"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Design picture</span></div>
@@ -3057,7 +3072,7 @@ def llms_txt(pages=None):
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; a first order of 10 pieces of one design works.", "",
          "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
-         "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
+         "Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
          'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
          "## Contact", "",
          f"- WhatsApp: {WA_PRINTED} ({wa(HELLO).split('?')[0]})", f"- Email: {EMAIL}",

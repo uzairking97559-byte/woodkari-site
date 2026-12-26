@@ -1948,7 +1948,7 @@ def page_home():
 """
 
 
-ASK_PRICE_PAGES = {"red-chevron-tray"}
+ASK_PRICE_PAGES = {"red-chevron-tray", "navy-ivory-floral-tray", "black-white-floral-tray-set", "gold-flake-resin-tray"}
 
 
 def page_product(p):
@@ -2247,6 +2247,9 @@ def page_ow(it):
         unpriced = code not in BULK_ONLY_PRICE
         msg = f"Hello Woodkari, I want to order design {code}: {n} ({'from 25 pieces' if unpriced else top}).\nQuantity:\nMy city and PIN code: "
         btn = stick_btn = "Order on WhatsApp"
+        if unpriced:  # no price on the page: ask for it, do not order (26 Dec check)
+            msg = msg.replace("I want to order design", "I want a price for design")
+            btn = stick_btn = "Ask the price on WhatsApp"
         stick_l = "Price on WhatsApp" if unpriced else f"{rupee(BULK_ONLY_PRICE[code])} each, 25 or more"  # short: the bar also holds the button
         price = f'<p class="pr">{e(top)}</p>\n<p class="note">{moq_line(n, code)}</p>\n<p class="note">Delivery extra.</p>'
         meta_price = top + "."

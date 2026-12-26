@@ -184,8 +184,8 @@ MTO = [
 MTO_START = {"tables": 38}
 # approved text of a design, used as the page text instead of "Design <code>. <group line>"
 MTO_TEXT = {
-    "RB-4": "Design RB-4. Bowls, platters and salad servers in resin. The slab in the picture is for display, not included.",
-    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips in the handle tip.",
+    "RB-4": "Design RB-4. Salad bowl with two servers, three small bowls and a cake stand, in resin. The slab in the picture is for display, not included.",
+    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips set in the handle tip.",
     "OW-38": "Round drum coffee table with a sunburst pattern on top and stripes down the side. Bone inlay, black and white. Two sizes: 36 in across × 16 in high, or 30 in across × 16 in high. Made to order in India.",
     "OW-40": "Eight-sided coffee table with a pattern of nested lines on the top and sides. Bone inlay, black and white. 40 in across, 17 in high. Made to order in India.",
     "OW-41": "Small round stool or side table with a honeycomb pattern all over. Bone inlay, black and white. 16 in across, 18 in high. Made to order in India.",
@@ -497,6 +497,17 @@ def shown_material(code, material):
     return material
 
 
+WOOD_ONLY = {"N100-033", "NP-11", "NP-12"}  # the kind of wood is not confirmed for these pieces
+
+
+def wood_only(code, text):
+    if code not in WOOD_ONLY:
+        return text
+    text = text.replace(", in mango wood", "").replace("Mango wood", "Wood")
+    assert "mango" not in text.lower(), (code, text)
+    return text
+
+
 def shown_moq(title, moq):
     """F296: a set is counted and priced as one set, so its minimum is in sets, not pieces"""
     return re.sub(r"\bpieces\b", "sets", moq) if re.search(r"\bsets?\b", title, re.I) else moq
@@ -551,7 +562,8 @@ def load_listings():
             LST_SKIPPED.append(c + " (main picture a not in photo_pass.csv or file missing)"); continue
         m = re.search(r"₹\s*([\d,]+)", r["price_text"])
         name, what = shown_name(c, r["title"], r["short_desc"])
-        out.append(dict(code=c, name=name, cat=r["category"], what=what, material=shown_material(c, r["material"]), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
+        what = wood_only(c, what)
+        out.append(dict(code=c, name=name, cat=r["category"], what=what, material=wood_only(c, shown_material(c, r["material"])), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
                         price=int(m.group(1).replace(",", "")) if m else None, price_text=r["price_text"], sub=sub,
                         pics=[(x, k, fn) for x, k, fn in pics]))
     return out

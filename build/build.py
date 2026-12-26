@@ -184,6 +184,8 @@ MTO = [
 MTO_START = {"tables": 38}
 # approved text of a design, used as the page text instead of "Design <code>. <group line>"
 MTO_TEXT = {
+    "RB-4": "Design RB-4. Bowls, platters and salad servers in resin. The slab in the picture is for display, not included.",
+    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips in the handle tip.",
     "OW-38": "Round drum coffee table with a sunburst pattern on top and stripes down the side. Bone inlay, black and white. Two sizes: 36 in across × 16 in high, or 30 in across × 16 in high. Made to order in India.",
     "OW-40": "Eight-sided coffee table with a pattern of nested lines on the top and sides. Bone inlay, black and white. 40 in across, 17 in high. Made to order in India.",
     "OW-41": "Small round stool or side table with a honeycomb pattern all over. Bone inlay, black and white. 16 in across, 18 in high. Made to order in India.",
@@ -709,7 +711,9 @@ def mto_page(code):
 
 # 25 Dec: new main pictures (ops/checks/2026-12-25-site-main-8.md). These older views show a differently patterned
 # piece than the new main picture, so the gallery leaves them out. The files stay in img/.
-VIEWS_OFF = {"bone-inlay-chest-1": "abcde", "bone-inlay-chest-2": "abcde", "bone-inlay-coffee-table-40": "f"}
+VIEWS_OFF = {"bone-inlay-chest-1": "abcde", "bone-inlay-chest-2": "abcde", "bone-inlay-coffee-table-40": "f",
+             # f has white marks on the top; OW-43: b has smudged patches, e is now the main picture (the same file)
+             "bone-inlay-side-table-42": "f", "bone-inlay-coffee-table-43": "be"}
 
 
 def mto_pics(f):
@@ -1888,7 +1892,7 @@ def page_home():
 <p>Photos and a clip from our workshop.</p>
 </div>
 <div class="shots">
-<figure class="vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-3.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
+<figure class="vid"><video muted playsinline loop controls preload="none" poster="{UP}img/workshop-clip-poster.webp" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-3.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
 {shot(2, "s2", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 33vw, 92vw")}
 {shot(3, "s3", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 33vw, 92vw")}
 </div></section>

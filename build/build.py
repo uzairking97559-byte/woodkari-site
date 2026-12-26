@@ -184,6 +184,8 @@ MTO = [
 MTO_START = {"tables": 38}
 # approved text of a design, used as the page text instead of "Design <code>. <group line>"
 MTO_TEXT = {
+    "RB-4": "Design RB-4. Salad bowl with two servers, three small bowls and a cake stand, in resin. The slab in the picture is for display, not included.",
+    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips set in the handle tip.",
     "OW-38": "Round drum coffee table with a sunburst pattern on top and stripes down the side. Bone inlay, black and white. Two sizes: 36 in across × 16 in high, or 30 in across × 16 in high. Made to order in India.",
     "OW-40": "Eight-sided coffee table with a pattern of nested lines on the top and sides. Bone inlay, black and white. 40 in across, 17 in high. Made to order in India.",
     "OW-41": "Small round stool or side table with a honeycomb pattern all over. Bone inlay, black and white. 16 in across, 18 in high. Made to order in India.",
@@ -495,6 +497,17 @@ def shown_material(code, material):
     return material
 
 
+WOOD_ONLY = {"N100-033", "NP-11", "NP-12"}  # the kind of wood is not confirmed for these pieces
+
+
+def wood_only(code, text):
+    if code not in WOOD_ONLY:
+        return text
+    text = text.replace(", in mango wood", "").replace("Mango wood", "Wood")
+    assert "mango" not in text.lower(), (code, text)
+    return text
+
+
 def shown_moq(title, moq):
     """F296: a set is counted and priced as one set, so its minimum is in sets, not pieces"""
     return re.sub(r"\bpieces\b", "sets", moq) if re.search(r"\bsets?\b", title, re.I) else moq
@@ -549,7 +562,8 @@ def load_listings():
             LST_SKIPPED.append(c + " (main picture a not in photo_pass.csv or file missing)"); continue
         m = re.search(r"₹\s*([\d,]+)", r["price_text"])
         name, what = shown_name(c, r["title"], r["short_desc"])
-        out.append(dict(code=c, name=name, cat=r["category"], what=what, material=shown_material(c, r["material"]), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
+        what = wood_only(c, what)
+        out.append(dict(code=c, name=name, cat=r["category"], what=what, material=wood_only(c, shown_material(c, r["material"])), size=r["size_text"], moq=shown_moq(r["title"], r["moq"]),
                         price=int(m.group(1).replace(",", "")) if m else None, price_text=r["price_text"], sub=sub,
                         pics=[(x, k, fn) for x, k, fn in pics]))
     return out
@@ -636,7 +650,8 @@ def page_bx(it):
     priced = all(p for _, p in it["sizes"])
     sizes_txt = ", ".join(f"{a} {rupee(b)}" if priced else a for a, b in it["sizes"])
     btn = "Order on WhatsApp" if priced else "Ask the price on WhatsApp"
-    msg = f"Hello Woodkari, I want to order design {code}: {n}.\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
+    start = f"I want to order design {code}: {n}." if priced else f"please send me the price of design {code}: {n}."
+    msg = f"Hello Woodkari, {start}\nSize ({sizes_txt}):\nQuantity:\nMy city and PIN code: "
     keys = [bx_key(code, x) for x, _ in it["pics"]]
     figs = "".join(
         f'<figure><img src="{UP}img/{k}.webp" alt="{e(v)}" width="1200" height="1200"{"" if j == 0 else " loading=lazy"}><figcaption>Design picture · made to order</figcaption></figure>'
@@ -709,7 +724,9 @@ def mto_page(code):
 
 # 25 Dec: new main pictures (ops/checks/2026-12-25-site-main-8.md). These older views show a differently patterned
 # piece than the new main picture, so the gallery leaves them out. The files stay in img/.
-VIEWS_OFF = {"bone-inlay-chest-1": "abcde", "bone-inlay-chest-2": "abcde", "bone-inlay-coffee-table-40": "f"}
+VIEWS_OFF = {"bone-inlay-chest-1": "abcde", "bone-inlay-chest-2": "abcde", "bone-inlay-coffee-table-40": "f",
+             # f has white marks on the top; OW-43: b has smudged patches, e is now the main picture (the same file)
+             "bone-inlay-side-table-42": "f", "bone-inlay-coffee-table-43": "be"}
 
 
 def mto_pics(f):
@@ -969,7 +986,7 @@ body:has(dialog[open]){overflow:hidden}
 .p.cc .sh{font-size:12.5px;line-height:1.4;letter-spacing:.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .p.cc .sh{margin-bottom:10px}
 .p.cc .pr{margin:auto 0 0;min-height:32px;display:flex;align-items:center;font-size:17px}
-.p.cc .pr.ask{align-self:flex-start;max-width:100%;height:32px;padding:0 10px;border:1px solid var(--green);border-radius:var(--r);font:600 12.5px/1 var(--sans);letter-spacing:0;color:var(--green);white-space:nowrap;box-sizing:border-box}
+.p.cc .pr.ask{cursor:pointer;align-self:flex-start;max-width:100%;height:32px;padding:0 10px;border:1px solid var(--green);border-radius:var(--r);font:600 12.5px/1 var(--sans);letter-spacing:0;color:var(--green);white-space:nowrap;box-sizing:border-box}
 .p.cc .pr.ask span{font:inherit;color:inherit}
 .p.cc .pr:not(.ask) span{margin-left:.3em}
 .p.cc .pr.ask svg{flex:none}
@@ -1349,6 +1366,17 @@ JS = r"""
     var tk;g.addEventListener('scroll',function(){clearTimeout(tk);tk=setTimeout(function(){if(Date.now()<lock)return;mark(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},80)},{passive:true});
     w.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show(cur+1,true)}else if(ev.key==='ArrowLeft'){show(cur-1,true)}});
   });
+
+  /* a card's "Price on WhatsApp" button opens WhatsApp with that design; the rest of the card still opens its page */
+  $$('a.p .pr.ask').forEach(function(b){var a=b.closest('a.p'),h=$('h3',a);if(!h)return;
+    var m=/(?:^|\/)design-([a-z0-9-]+)\.html/.exec(a.getAttribute('href')||''),name=h.textContent.trim();
+    var what=m?'design '+m[1].toUpperCase()+': '+name:name;
+    b.setAttribute('role','link');b.setAttribute('tabindex','0');b.setAttribute('aria-label','Ask the price of '+what+' on WhatsApp');
+    function go(ev){ev.preventDefault();ev.stopPropagation();
+      var w=d.createElement('a');w.href='https://wa.me/__WA__?text='+encodeURIComponent('Hello Woodkari, please send me the price of '+what+'.\nQuantity:\nMy city and PIN code: ');
+      w.hidden=true;d.body.appendChild(w);w.click();w.parentNode.removeChild(w)} /* a real link, so the click is counted like any WhatsApp link */
+    b.addEventListener('click',go);
+    b.addEventListener('keydown',function(ev){if(ev.key==='Enter')go(ev)})});
 
   /* My list: shortlist of designs kept in this browser; one WhatsApp or mail message with codes, names, pieces and city */
   (function(){
@@ -1873,7 +1901,7 @@ def page_home():
 <section class="sec" id="bulk"><div class="wrap split" style="align-items:start">
 <div>
 <h2>For hotels, shops and gifting.</h2>
-<p class="lead">Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
+<p class="lead">Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.</p>
 <div class="row"><a class="btn pri" href="{e(wa(BULK_MSG))}">{WA_ICON}Discuss your order</a></div>
 <p><a class="lnk" href="bulk.html">Bulk orders in detail</a></p>
 </div>
@@ -1888,7 +1916,7 @@ def page_home():
 <p>Photos and a clip from our workshop.</p>
 </div>
 <div class="shots">
-<figure class="vid"><video muted playsinline loop controls preload="none" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-3.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
+<figure class="vid"><video muted playsinline loop controls preload="none" poster="{UP}img/workshop-clip-poster.webp" width="1280" height="720" aria-label="Short silent clip of work in our workshop" data-ws-clip><source src="{UP}img/workshop-clip-3.mp4" type="video/mp4"></video><figcaption>Short clip from the workshop, without sound.</figcaption></figure>
 {shot(2, "s2", "Hands on wooden planks held together by a black strap.", "Joining planks in our workshop", 800, 450, "(min-width:900px) 33vw, 92vw")}
 {shot(3, "s3", "Wood held against a belt-driven wheel.", "Wood held at a belt-driven wheel in our workshop", 800, 535, "(min-width:900px) 33vw, 92vw")}
 </div></section>
@@ -2396,7 +2424,8 @@ def page_lst(it):
 
 # nouns for the "Show all N ..." buttons
 GROUP_NOUN = {"trays": "trays", "tableware": "tableware pieces", "home-decor": "home decor pieces", "boxes": "boxes", "furniture": "furniture pieces", "bathroom": "bathroom pieces"}
-DESIGNS_PRICE_LINE = "Some designs show a price. For the others, ask us on WhatsApp with the design number."
+DESIGNS_PRICE_LINE = ("Bulk orders from 25 pieces of one design; a first order of 10 pieces works. Some items have their own minimum, shown on their page. "
+                      "Some designs show a price. For the others, tap Add to list and send us the list on WhatsApp. We reply with the rate.")
 
 
 def more_btn(n, noun):
@@ -2444,6 +2473,7 @@ def page_designs():
         chips += f'<a href="#c-{gp}">{e(g)}<span>{n}</span></a>'
         more = more_btn(n, GROUP_NOUN[gp]) if n > 8 else ""
         groups.append(f'<section class="sec mto c8" id="c-{gp}"{" data-more=8" if n > 8 else ""}><div class="wrap">{"".join(anchors.get(gp, []))}\n<div class="hdr"><div><h2>{e(g)}</h2></div></div>\n<div class="grid four">{"".join(h for _, h in its)}</div>{more}\n</div></section>')
+    resin_names = ", ".join(f'<a href="{p["slug"]}.html">{e(p["name"])}</a>' for p in PRODUCTS if p["cat"] == "resin")
     return head("Made to Order Trays, Bowls, Boards, Candle Stands | Woodkari",
                 f"{ALL_N} designs made on order: mango wood trays, painted trays and bowls, resin bathroom sets and tableware, wooden boards, candle stands and inlay chests.",
                 "designs.html", "m-og.jpg") + f"""<body>
@@ -2452,6 +2482,7 @@ def page_designs():
 <section><div class="wrap mh">
 <h1>Made on order.</h1>
 <p>{ALL_N} designs. {HONEST} {DESIGNS_PRICE_LINE}</p>
+<p><a href="resin-trays.html">Resin trays</a>: {resin_names}.</p>
 <nav class="chips" aria-label="Kinds of pieces">{chips}</nav>
 </div></section>
 {chr(10).join(groups)}
@@ -2656,7 +2687,7 @@ def page_about():
     return policy_page("About Woodkari | India", "Woodkari Exports makes wooden and resin trays and boxes in India.", "about.html",
         "About Woodkari", "Woodkari Exports is a maker of wooden and resin trays and boxes in India.",
         [("What we make", "We make wooden trays and boxes. We cut the wood on a CNC router, engrave by laser and finish the wooden pieces by hand. Our resin trays are made with other makers near our workshop."),
-         ("Who we make for", "Most of our work is bulk orders for hotels, gifting companies and shops. A first order of 10 pieces of one design works. Orders start on WhatsApp or by email.")], trust=True)
+         ("Who we make for", "We take bulk orders from hotels, gifting companies and shops. A first order of 10 pieces of one design works. Orders start on WhatsApp or by email.")], trust=True)
 
 
 def page_bulk():
@@ -2669,7 +2700,7 @@ def page_bulk():
 <section><div class="wrap bh">
 <div>
 <h1>Bulk orders, from 25 pieces.</h1>
-<p>Bulk is most of our work. We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
+<p>We have done this work since 2008. For hotels, gifting companies, shops and importers: tell us the piece and the number, and we send the price on WhatsApp.</p>
 <div class="row"><a class="btn pri" href="{e(wa(msg))}">{WA_ICON}Ask on WhatsApp</a><a class="btn line" href="mailto:{EMAIL}?subject=Bulk%20order">{MAIL}Email us</a></div>
 </div>
 <div class="fig"><img src="{UP}img/bulk-hero.webp" alt="Mango wood room tray with two cups of tea on a wooden table" width="1200" height="744"><span class="tag">Design picture</span></div>
@@ -3053,7 +3084,7 @@ def llms_txt(pages=None):
     L = ["# Woodkari Exports", "",
          "> Woodkari Exports, Sambhal, Uttar Pradesh. Wooden and resin trays and boxes, making since 2008. Bulk orders from 25 pieces; a first order of 10 pieces of one design works.", "",
          "Woodkari is a workshop in India, at work since 2008. Normally 15 to 20 people work on our orders. We cut the wood on a CNC router, engrave by laser and finish our wooden pieces by hand. Our resin trays are made with other makers near our workshop.", "",
-         "Bulk is most of our work. Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
+         "Hotels, gifting companies, shops and importers can order our trays and boxes from 25 pieces of a design. Made to order; sizes on request.", "",
          'Design pictures show the look of a piece; wood grain and resin differ a little on every piece. Photos marked "from our workshop" are real photos.', "",
          "## Contact", "",
          f"- WhatsApp: {WA_PRINTED} ({wa(HELLO).split('?')[0]})", f"- Email: {EMAIL}",
@@ -3341,6 +3372,7 @@ def main():
     check_materials()
     lst_images()  # before the photo check: a new web copy must exist to be compared with its passed sha1
     check_photos(pages)
+    __import__("site_claims").stop_if_claims(pages)
     for name, s in pages.items():
         open(os.path.join(OUT, name), "w", encoding="utf-8").write(s)
     print("built", OUT, len(PRODUCTS) + 3 + ALL_N, "pages")

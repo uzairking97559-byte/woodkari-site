@@ -6,7 +6,7 @@ Usage: python3 build/mto_images.py                 -> main pictures (img/m-<name
        python3 build/mto_images.py ow OW-01 OW-03  -> acacia catalogue items, pictures a-f (img/m-ow-01-a.webp 1200 px + img/m-ow-01-a-600.webp)
 Source: agency-research/businesses/woodkari/photos/ai/real/<name>.png (Friday, WK-DESIGNS-3 and WK-ANGLES-41);
         agency-research/businesses/woodkari/photos/ai/catalogue/OW-xx-a.png ... -f.png for the acacia catalogue (a = main picture on white)."""
-import os, sys
+import os, shutil, sys
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = "/home/user/agency-research/businesses/woodkari/photos/ai/real"
@@ -44,7 +44,15 @@ def main_src(name, old):
     return os.path.join(NEW_MAIN_DIR, NEW_MAIN[name] + "_v0_s1.jpg") if name in NEW_MAIN else old
 
 
+# this main picture is a copy of one of its own checked views; a re-run keeps it
+COPY_MAIN = {"bone-inlay-coffee-table-43": "e"}
+
+
 def make(name):
+    if name in COPY_MAIN:
+        for suffix in ("", "-600"):
+            shutil.copyfile(os.path.join(ROOT, "img", f"m-{name}-{COPY_MAIN[name]}{suffix}.webp"), os.path.join(ROOT, "img", f"m-{name}{suffix}.webp"))
+        return
     im = Image.open(main_src(name, os.path.join(SRC, name + ".png"))).convert("RGB")
     for size, suffix in ((1200, ""), (600, "-600")):
         sq(im).resize((size, size), Image.LANCZOS).save(os.path.join(ROOT, "img", f"m-{name}{suffix}.webp"), "WEBP", quality=78, method=6)

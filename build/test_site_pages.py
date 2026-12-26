@@ -79,6 +79,9 @@ class Pages(unittest.TestCase):
         for c in off:
             self.assertEqual(glob.glob(os.path.join(ROOT, "img", "m-%s-*" % c.lower())), [], c)
             s = read("design-%s.html" % c.lower())
+            if 'http-equiv="refresh"' in s:  # held off the site: a redirect, so no picture and nothing to order
+                self.assertIn("# held: " + c, read("build/listings_live.txt"), c)
+                continue
             self.assertIn("Picture coming soon. Ask us on WhatsApp.", s, c)
             self.assertNotIn('"image"', s, c)
         for f in glob.glob(os.path.join(ROOT, "*.html")) + [os.path.join(ROOT, n) for n in ("search.json", "llms.txt", "sitemap.xml")]:

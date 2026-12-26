@@ -3341,6 +3341,7 @@ def main():
     check_materials()
     lst_images()  # before the photo check: a new web copy must exist to be compared with its passed sha1
     check_photos(pages)
+    __import__("site_claims").stop_if_claims(pages)
     for name, s in pages.items():
         open(os.path.join(OUT, name), "w", encoding="utf-8").write(s)
     print("built", OUT, len(PRODUCTS) + 3 + ALL_N, "pages")

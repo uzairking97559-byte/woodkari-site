@@ -158,7 +158,7 @@ MTO = [
         ("resin-tableware-5", "Bowls and vase, teal"), ("resin-tableware-6", "Bowls, platter and servers, blue marble look")]),
     ("boards", "WB", "Wooden boards", "Chopping and serving boards, engraved by laser or with a resin pour.", [
         ("wooden-chopping-board-1", "Board, engraved sprig"), ("wooden-chopping-board-2", "Dark board, engraved flowers"),
-        ("wooden-chopping-board-3", "Board with white resin pour, 2 wooden spatulas"), ("wooden-chopping-board-4", "Board, engraved lotus"),
+        ("wooden-chopping-board-3", "Board with white resin pour and 2 spatulas"), ("wooden-chopping-board-4", "Board, engraved lotus"),
         ("wooden-chopping-board-5", "Board, engraved leaf branch"), ("wooden-chopping-board-6", "Slim board, engraved herb"),
         ("wooden-chopping-board-7", "Board with pink resin pour")]),
     ("candles", "CS", "Candle stands", "Wooden tealight holders and candle stands.", [
@@ -185,7 +185,7 @@ MTO_START = {"tables": 38}
 # approved text of a design, used as the page text instead of "Design <code>. <group line>"
 MTO_TEXT = {
     "RB-4": "Design RB-4. Salad bowl with two servers, three small bowls and a cake stand, in resin. The slab in the picture is for display, not included.",
-    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two wooden spatulas, with small chips set in the handle tip.",
+    "WB-3": "Design WB-3. Chopping and serving board with a resin pour and two spatulas, with small chips set in the handle tip.",
     "OW-38": "Round drum coffee table with a sunburst pattern on top and stripes down the side. Bone inlay, black and white. Two sizes: 36 in across × 16 in high, or 30 in across × 16 in high. Made to order in India.",
     "OW-40": "Eight-sided coffee table with a pattern of nested lines on the top and sides. Bone inlay, black and white. 40 in across, 17 in high. Made to order in India.",
     "OW-41": "Small round stool or side table with a honeycomb pattern all over. Bone inlay, black and white. 16 in across, 18 in high. Made to order in India.",
@@ -231,7 +231,7 @@ MTO_PRICE = {
     'WB-5': (499, 'Ask us about delivery.', 'About board 14 × 9 in, engraved'),
     'WB-6': (499, 'Ask us about delivery.', 'About board 14 × 9 in, engraved'),
     'WB-7': (1499, 'Ask us about delivery.', 'About board 14 × 9 in with pink resin pour'),
-    'WB-3': (1899, 'Ask us about delivery.', 'About board 14 × 9 in with white resin pour + 2 wooden spatulas'),
+    'WB-3': (1899, 'Ask us about delivery.', 'About board 14 × 9 in with white resin pour + 2 spatulas'),
     'CS-2': (999, 'Ask us about delivery.', 'About set of 3 holders 6-10 in'),
     'CS-3': (999, 'Ask us about delivery.', 'About set of 3 holders 6-10 in'),
     'CS-1': (699, 'Ask us about delivery.', 'About 7 hexagon blocks 3 in'),
@@ -1709,7 +1709,7 @@ def sub_of(key, name="", cat=""):
              "d-coaster": "coasters", "d-tissue": "tissue-boxes", "d-roundbox": "gift-and-storage-boxes", "d-board": "boards", "d-cutlery": "kitchen-and-bar", "d-trivet": "kitchen-and-bar",
              "OW-01": "wooden-trays", "OW-18": "wooden-trays", "OW-32": "wooden-trays", "OW-33": "wooden-trays", "OW-37": "wooden-trays", "OW-03": "bowls", "OW-08": "boards",
              "OW-16": "coasters", "OW-25": "candle-holders", "OW-36": "gift-and-storage-boxes", "IC-N01": "jewellery-boxes",
-             "PT-6": "bowls", "PT-8": "boards", "N100-096": "kitchen-and-bar", "N100-097": "bathroom", "NP-30": "jars-and-jugs", "N100-093": "jars-and-jugs", "N100-094": "jars-and-jugs", "SB-080": "inlay-trays", "SB-103": "inlay-trays"}
+             "PT-6": "bowls", "PT-8": "boards", "N100-096": "kitchen-and-bar", "N100-097": "bathroom", "NP-30": "jars-and-jugs", "N100-093": "jars-and-jugs", "N100-094": "jars-and-jugs", "SB-080": "inlay-trays", "UZ-026": "inlay-trays", "SB-103": "inlay-trays"}
     if key in fixed:
         return fixed[key]
     if key.startswith("PX-") or key.startswith("PT-"):

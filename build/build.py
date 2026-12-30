@@ -195,7 +195,7 @@ MTO_TEXT = {
     "IC-7": "4-drawer dyed bone inlay chest. Bone inlay on wood. Three sizes: H30 × W30 × D16 in, H32 × W40 × D16 in, or H32 × W46 × D18 in. Made to order in India. Size confirmed on order."}
 # alt text of a design picture (from next_batch_inlay_chests.csv image_alt, without the size)
 MTO_ALT = {"IC-6": "Stripe pattern 3-drawer bone inlay chest, made to order", "IC-7": "4-drawer dyed bone inlay chest, made to order"}
-MTO_HOLD = {"OW-39"}  # designs kept off the site (OW-39 merged into OW-38 as its 30 in size, 18 Nov)
+MTO_HOLD = {"OW-39", "WB-3"}  # designs kept off the site (OW-39 merged into OW-38 as its 30 in size, 18 Nov)
 # one listing with several sizes: code -> [(size label, price)]; the card shows "From <lowest>"
 MTO_SIZES = {"OW-38": [("36 × 16 in", 90900), ("30 × 16 in", 70900)],
              "IC-6": [("W39 × D16 × H34 in", 55900), ("W42 × D16 × H34 in", 58900), ("W48 × D16 × H34 in", 64900)],
@@ -349,6 +349,8 @@ OW = [
          views=["on a white background", "top view", "close-up of a compartment and the corner", "side view",
                 "in use, holding tea bags, sugar cubes, cardamom and biscuits", "three boxes stacked"]),
 ]
+# 28 Dec A982: off the site until a maker says yes (metal tops)
+OW = [x for x in OW if x["code"] != "OW-25"]
 # Boxes, made to order (19 Nov batch, D-279). READ from agency-research businesses/woodkari/site/next_batch_inlay_chests.csv:
 # only rows with a price and a real size (not "andaza"), box prices checked against each other (a larger box never costs less).
 # sizes = [(size, price)]; pics = [(letter, alt text)]; the "e" size picture is used only where its labels equal a listed size.
@@ -374,8 +376,8 @@ PXL = [
          pics=[('a', 'Printed oval tray, no handle, made to order'), ('b', 'Printed oval tray, no handle, made to order, second view'), ('e', 'Printed oval tray, no handle, made to order, 250x150 mm')]),
     dict(code="PX-05", grp="painted", name='Gold-print floral painted tray, rectangular', sizes=[('10x14x2 in', 1199)],
          pics=[('a', 'Gold-print floral painted tray, rectangular, made to order'), ('b', 'Gold-print floral painted tray, rectangular, made to order, second view'), ('e', 'Gold-print floral painted tray, rectangular, made to order, 10x14x2 in')]),
-    dict(code="PX-06", grp="painted", name='Meena rectangular tray', sizes=[('12x8 in', 2399)],
-         pics=[('a', 'Meena rectangular tray, made to order'), ('b', 'Meena rectangular tray, made to order, second view'), ('e', 'Meena rectangular tray, made to order, 12x8 in')]),
+    dict(code="PX-06", grp="painted", name='Meena rectangular tray', sizes=[('Custom size on request', 2399)],
+         pics=[('a', 'Meena rectangular tray, made to order'), ('b', 'Meena rectangular tray, made to order, second view')]),  # 28 Dec A982: view e has a size drawn on it; 31 Dec: no fixed size printed, size not proven
     dict(code="PX-08", grp="painted", name='Large printed painted tray', sizes=[('16x12 in', 3599)],
          pics=[('a', 'Large printed painted tray, made to order'), ('b', 'Large printed painted tray, made to order, second view'), ('e', 'Large printed painted tray, made to order, 16x12 in')]),
     dict(code="PX-09", grp="painted", name='Small printed gift tray', sizes=[('8x10 in', 899)],
@@ -515,7 +517,8 @@ def shown_moq(title, moq):
 
 # audit F052, D-278: the picture was invented by AI (audit 3 Dec, overrides_3dec.json). No page, card, link or
 # search entry even if listings_live.txt names the code; the old page address goes to the category page.
-HIDE = {"N100-008": "inlay-trays.html", "N100-014": "resin-trays.html", "N100-038": "boxes.html", "N100-039": "boxes.html"}
+HIDE = {"N100-008": "inlay-trays.html", "N100-014": "resin-trays.html", "N100-038": "boxes.html", "N100-039": "boxes.html",
+        "SB-099": "boards.html"}  # 28 Dec A982: picture reads as stone, no maker found
 LST_SKIPPED = []  # codes in listings_live.txt that got no page (audit F438: the build stops)
 
 

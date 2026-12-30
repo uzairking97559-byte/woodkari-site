@@ -57,9 +57,17 @@ def make(name):
     for size, suffix in ((1200, ""), (600, "-600")):
         sq(im).resize((size, size), Image.LANCZOS).save(os.path.join(ROOT, "img", f"m-{name}{suffix}.webp"), "WEBP", quality=78, method=6)
 
+# 28 Dec (D-1109): these catalogue main pictures come from photos/ai/site_ow, so a re-run keeps them.
+NEW_OW_DIR = "/home/user/agency-research/businesses/woodkari/photos/ai/site_ow"
+NEW_OW = {"OW-18", "OW-33", "OW-36", "OW-37"}
+
+
 def make_ow(code):
     for x in "abcdef":
-        im = Image.open(os.path.join(CAT, f"{code}-{x}.png")).convert("RGB")
+        p = os.path.join(CAT, f"{code}-{x}.png")
+        if x == "a" and code in NEW_OW:
+            p = os.path.join(NEW_OW_DIR, code.lower().replace("-", "") + "_new_s1.jpg")
+        im = Image.open(p).convert("RGB")
         for size, suffix in ((1200, ""), (600, "-600")):
             sq(im).resize((size, size), Image.LANCZOS).save(os.path.join(ROOT, "img", f"m-{code.lower()}-{x}{suffix}.webp"), "WEBP", quality=78, method=6)
 

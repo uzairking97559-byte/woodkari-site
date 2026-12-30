@@ -306,6 +306,7 @@ OW_MATERIAL_MANGO = "Mango wood. Other woods on request."
 OW_SIZE = "We confirm the size on WhatsApp."
 OW_BULK_FROM = 25  # pieces: the lower price each starts here (single-piece items)
 OW_BULK_MIN = 500  # pieces: the minimum for the "bulk only" items
+# 28 Dec (D-1109): OW-18, 33, 36 and 37 have a new main picture; skip="bcdef" leaves the older views out. The files stay in img/.
 OW = [
     dict(code="OW-01", size="14 × 10 × 1.5 in (36 × 25 × 3.8 cm)", name="Scalloped-edge rectangular tray", price=None, bulk=None,
          what="A rectangular tray with a scalloped edge.",
@@ -324,7 +325,7 @@ OW = [
          views=["on a white background, coasters standing in the stand and one lying beside it", "top view",
                 "close-up of the coasters in the slots", "side view",
                 "in use on a kitchen counter, a cup of coffee on one coaster", "two sets side by side"]),
-    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", name="Rectangular tray with handle cut-outs and sloped walls", price=None, bulk=None,
+    dict(code="OW-18", size="16 × 11 × 2 in (41 × 28 × 5 cm)", skip="bcdef", name="Rectangular tray with handle cut-outs and sloped walls", price=None, bulk=None,
          what="A rectangular tray with sloped walls and handle cut-outs.",
          views=["on a white background", "top view", "close-up of a handle cut-out", "side view",
                 "in use, carrying a teapot, two cups of tea and biscuits", "two trays stacked"]),
@@ -336,15 +337,15 @@ OW = [
          what="A round, flat tray with a low rim.",
          views=["on a white background", "top view", "close-up of the low rim", "side view",
                 "in use, carrying a teapot and two cups of tea", "three trays stacked"]),
-    dict(code="OW-33", size="16 × 11 × 2.5 in (41 × 28 × 6.4 cm)", name="Rectangular tray with oval handle cut-outs", price=None, bulk=800,
+    dict(code="OW-33", size="16 × 11 × 2.5 in (41 × 28 × 6.4 cm)", skip="bcdef", name="Rectangular tray with oval handle cut-outs", price=None, bulk=800,
          what="A rectangular tray with oval handle cut-outs.",
          views=["on a white background", "top view", "close-up of an oval handle cut-out", "side view",
                 "in use, holding a loaf of bread, a jar of jam and a knife", "three trays stacked"]),
-    dict(code="OW-36", wood="mango", size="8 × 8 × 3 in (20 × 20 × 7.6 cm)", name="9-compartment wooden box with glass lid", price=2799, bulk=530, pack=2,
+    dict(code="OW-36", wood="mango", size="8 × 8 × 3 in (20 × 20 × 7.6 cm)", skip="bcdef", name="9-compartment wooden box with glass lid", price=2799, bulk=530, pack=2,
          what="Square box with nine compartments under a glass lid, for spices, dry fruit or small items.",
          views=["on a white background", "top view", "close-up of the corner and the glass lid", "side view",
                 "in use, holding nine different spices", "three boxes stacked"]),
-    dict(code="OW-37", wood="mango", size="4.75 × 4.75 × 1.25 in (12 × 12 × 3.2 cm)", name="4-compartment open wooden box", price=3399, bulk=None, pack=10,
+    dict(code="OW-37", wood="mango", size="4.75 × 4.75 × 1.25 in (12 × 12 × 3.2 cm)", skip="bcdef", name="4-compartment open wooden box", price=3399, bulk=None, pack=10,
          what="Small open tray with four compartments, for tea bags, sugar or snacks.",
          views=["on a white background", "top view", "close-up of a compartment and the corner", "side view",
                 "in use, holding tea bags, sugar cubes, cardamom and biscuits", "three boxes stacked"]),
@@ -2272,7 +2273,7 @@ def page_ow(it):
         live = any(ds_link(code, x[0], k) for x in packs for k in ("advance", "full"))
         notes = (f'<p class="note">Price is GST included, with delivery in India.</p>\n<p class="note">{e(ds["adv"])}</p>\n'
                  '<p class="note">Made to order. After you pay, we message you on WhatsApp to confirm your order and the making time. You can cancel for free until we start making.</p>\n'
-                 '<p class="note">The box comes empty. Dry fruit or sweets in pictures are not included. Wood colour and grain vary from piece to piece.</p>\n')
+                 '<p class="note">The box comes empty. Wood colour and grain vary from piece to piece.</p>\n')
         if not live:
             # no link yet: the page as before (pack list and one "Order now" WhatsApp button)
             lst = ('<ul class="obp">' + "".join(f"<li><b>{e(nm)}</b><span>{e(rupee(pr) + ' · ' + pb + ' · GST included')}</span></li>" for _, pr, _, nm, pb in packs[1:]) + "</ul>\n") if len(packs) > 1 else ""
